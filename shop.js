@@ -23,7 +23,7 @@
   const pageSize = 16;
   const firstProducts = ['p7', 'p35', 'p122', 'p78', 'p101', 'p129', 'p52', 'p142'];
   const maxQuantity = 999;
-  const orderKey = 'fish-city-food-order';
+  const orderKey = 'fish-city-shop-order-v1';
   const selectedWeight = readQuantity(new URL(location.href).searchParams.get('weight') || '', 'кг');
   const currency = new Intl.NumberFormat('ru-BY', {
     minimumFractionDigits: 2,

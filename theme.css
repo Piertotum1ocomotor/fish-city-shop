@@ -1,22 +1,28 @@
-/* Color-only previews. Geometry, typography, imagery and interaction are inherited unchanged. */
-body.food-palette.palette-blue-lemon{
- --palette-ink:#052b72;--palette-primary:#052b72;--palette-accent:#A62D22;
- --palette-paper:#FFF9EB;--palette-hero:#F3CA38;--palette-occasion:#FFF9EB;
- --palette-catalog:#FFFFFF;--palette-calculator:#E4EDCF;--palette-card:#FFF9EB;
- --palette-sizes:#F3CA38;--palette-delivery:#FFF9EB;--palette-footer:#E4EDCF;
- --palette-line:#052b7240;--palette-line-soft:#052b7226;--palette-hover:#052b7214;
- --palette-muted:#29477B;--palette-error:#9A261D;--palette-backdrop:#052b7280;
- --palette-ring-glow:#052b7206;--palette-steam:#5A66504A;--palette-glow:#F3CA3855;
+/* Fish City · Голубой и коралловый */
+:root {
+  --palette-ink: #182B34;
+  --palette-primary: #052B72;
+  --palette-accent: #A3432B;
+  --palette-paper: #F7FAF9;
+  --palette-hero: #85D6EE;
+  --palette-occasion: #F7FAF9;
+  --palette-catalog: #FFFFFF;
+  --palette-calculator: #F8DDCF;
+  --palette-card: #FFF9F3;
+  --palette-sizes: #AFE4F2;
+  --palette-delivery: #F7FAF9;
+  --palette-footer: #DDF2F6;
+  --palette-muted: #3B555F;
+  --palette-error: #A12D25;
+  --palette-steam: #4A66704A;
+  --palette-glow: #FFB99455;
+  --palette-line: #182B3440;
+  --palette-line-soft: #182B3426;
+  --palette-hover: #052B7214;
+  --palette-backdrop: #182B3480;
+  --palette-ring-glow: #182B3406;
 }
-body.food-palette.palette-tomato-pistachio{
- --palette-ink:#452820;--palette-primary:#A62D22;--palette-accent:#A62D22;
- --palette-paper:#FFF5DF;--palette-hero:#D8E4AB;--palette-occasion:#FFDCC2;
- --palette-catalog:#FFF5DF;--palette-calculator:#EFC85B;--palette-card:#FFF5DF;
- --palette-sizes:#D8E4AB;--palette-delivery:#FFF5DF;--palette-footer:#D8E4AB;
- --palette-line:#45282040;--palette-line-soft:#45282026;--palette-hover:#A62D2214;
- --palette-muted:#654238;--palette-error:#A12219;--palette-backdrop:#45282080;
- --palette-ring-glow:#45282006;--palette-steam:#67543D4A;--palette-glow:#EFC85B55;
-}
+
 body.food-palette{--navy:var(--palette-ink);--cyan:var(--palette-accent);color:var(--palette-ink);background-color:var(--palette-paper)}
 body.food-palette .skip:focus{color:var(--palette-ink);background-color:var(--palette-paper)}
 body.food-palette a:focus-visible,body.food-palette button:focus-visible,body.food-palette input:focus-visible,body.food-palette select:focus-visible{outline-color:var(--palette-paper);box-shadow:0 0 0 6px var(--palette-ink)}
@@ -104,4 +110,59 @@ body.food-palette .calculated-weight{background-color:var(--palette-hero);color:
 }
 @media(max-width:700px){
  body.food-palette .orbit-ring{box-shadow:0 0 0 10px var(--palette-ring-glow)}
+}
+
+/* Разделы, карточки товаров и информация о заказе. */
+body.shop-page {
+  background-color: var(--palette-catalog);
+  color: var(--palette-ink);
+}
+.shop-page :is(.category-hero, .landing-hero, .landing-service-hero) {
+  background-color: var(--palette-hero);
+  color: var(--palette-ink);
+}
+.shop-page :is(.category-hero, .landing-hero-copy, .landing-service-hero) h1 {
+  color: var(--palette-ink);
+}
+.shop-page :is(.landing-guide, .catalog-toolbar, .live-options, .landing-service-grid>div,
+  .payment-page .landing-guide-grid article, .product-view-media, .calculated-weight) {
+  background-color: var(--palette-footer);
+}
+.shop-page .product-view-media::before { background-color: var(--palette-sizes); }
+.shop-page :is(.recommend-media, .product-media, .product-placeholder) {
+  background-color: var(--palette-paper);
+}
+.shop-page .combo-section { background-color: var(--palette-calculator); }
+.shop-page .combo-section .recommend-card { border-color: var(--palette-line); }
+.shop-page :is(.recommend-badge, .product-stock, .order-error) { color: var(--palette-accent); }
+.shop-page .eyebrow { color: var(--palette-accent); }
+.shop-page :is(.category-hero, .landing-service-hero, .landing-hero) .eyebrow { color: var(--palette-ink); }
+.shop-page .product-meta, .shop-page .landing-breadcrumbs li+li::before { color: var(--palette-muted); }
+.shop-page .shop-footer { background-color: var(--palette-footer); color: var(--palette-ink); }
+.shop-page :is(.footer-wordmark, .shop-footer-phone, .recommend-link, .catalog-heading>a) {
+  color: var(--palette-primary);
+}
+.shop-page :is(.search-field input, .field select, .purchase-quantity, .catalog-groups button) {
+  color: var(--palette-ink);
+  background-color: var(--palette-catalog);
+}
+.shop-page .catalog-groups button:hover { border-color: var(--palette-primary); }
+.shop-page :is(.product-stepper-button, .purchase-step, .catalog-groups button[aria-pressed=true]) {
+  background-color: var(--palette-primary);
+  color: white;
+  border-color: var(--palette-primary);
+}
+body.food-palette .button-outline {
+  background-color: transparent;
+  color: var(--palette-ink);
+  border-color: var(--palette-primary);
+}
+body.food-palette :is(.fc-menu-toggle, .search-field input, .field select, .order-quantity-input, .delivery-panel select, .stepper button) {
+  border-color: var(--palette-muted);
+}
+body.food-palette .fc-header a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-thickness: 2px;
+  text-decoration-color: var(--palette-accent);
 }

@@ -1,8 +1,0 @@
-/* Aqua Splash x Fish City: screen approximation #85CED1; brand navy #052B72. Color-only scope. */
-body.food-palette.palette-aqua-splash{
- --palette-ink:#173139;--palette-primary:#052B72;--palette-accent:#052B72;--palette-paper:#FFFFFF;--palette-hero:#85CED1;--palette-occasion:#F3FAFA;--palette-catalog:#FFFFFF;--palette-calculator:#D9EFF0;--palette-card:#FFFFFF;--palette-sizes:#85CED1;--palette-delivery:#FFFFFF;--palette-footer:#E5F5F5;--palette-muted:#314D55;--palette-error:#A52E25;--palette-steam:#45676A4A;--palette-glow:#CBE9EB55;--palette-line:#17313940;--palette-line-soft:#17313926;--palette-hover:#052B7214;--palette-backdrop:#17313980;--palette-ring-glow:#17313906;--palette-control:#436873;
-}
-body.food-palette.palette-aqua-splash .stepper,body.food-palette.palette-aqua-splash .stepper button,body.food-palette.palette-aqua-splash .delivery-panel select,body.food-palette.palette-aqua-splash .fc-menu-toggle{border-color:var(--palette-control)}
-body.food-palette.palette-aqua-splash .fc-brand,body.food-palette.palette-aqua-splash .delivery-phone{color:var(--palette-primary)}
-body.food-palette.palette-aqua-splash .button,body.food-palette.palette-aqua-splash .fc-header .order-open,body.food-palette.palette-aqua-splash .category-links a:hover{color:#FFFFFF}
-body.food-palette.palette-aqua-splash .outline-white,body.food-palette.palette-aqua-splash .shop-dialog .button-outline{color:var(--palette-ink)}
