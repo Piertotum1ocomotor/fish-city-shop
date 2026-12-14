@@ -163,7 +163,7 @@ function updateGuests(announce=true){
  }
  const previous=lastValid;lastValid=count;guests.removeAttribute('aria-invalid');error.textContent='';less.disabled=count===1;more.disabled=count===999;
  sideWeight.textContent=format.format(count/2);mainWeight.textContent=format.format(count);
- for(const [link,weight] of [[sideChoice,count/2],[mainChoice,count]]){link.hidden=false;link.href=BASE+'varenye-raki.html?weight='+weight+'#catalog';link.textContent='Выбрать '+format.format(weight)+' кг';}
+ for(const [link,weight] of [[sideChoice,count/2],[mainChoice,count]]){link.hidden=false;link.href=BASE+'varenye-raki.html?weight='+weight+'&guests='+count+'&meal='+(link===sideChoice?'side':'main')+'#catalog';link.textContent='Выбрать '+format.format(weight)+' кг';}
  sideChoice.setAttribute('aria-label',sideChoice.textContent+' к другим блюдам');mainChoice.setAttribute('aria-label',mainChoice.textContent+' как главное блюдо');
  if(announce)document.getElementById('calc-status').textContent='К другим блюдам — '+format.format(count/2)+' кг. Раки как главное блюдо — '+count+' кг.';
  document.dispatchEvent(new CustomEvent('fishcity:guests',{detail:{count,previous,valid:true}}));
@@ -172,6 +172,8 @@ guests.addEventListener('input',()=>updateGuests());
 less.addEventListener('click',()=>{guests.value=String(Math.max(1,lastValid-1));updateGuests();});
 more.addEventListener('click',()=>{guests.value=String(Math.min(999,lastValid+1));updateGuests();});
 document.getElementById('guest-form').addEventListener('submit',event=>{event.preventDefault();updateGuests();});
+const returningGuests=Number(new URL(location.href).searchParams.get('guests'));
+if(Number.isInteger(returningGuests)&&returningGuests>=1&&returningGuests<=999)guests.value=String(returningGuests);
 updateGuests(false);
 motionPreference.addEventListener('change',()=>{
  heroRun++;clearTimeout(heroMetaTimer);heroEffects.forEach(effect=>effect.cancel());heroEffects=[];heroTransition=false;hero.removeAttribute('aria-busy');settleHero(availableHero(requestedScene),false);
@@ -193,4 +195,3 @@ fetch('products.json').then(r=>{if(!r.ok)throw new Error('products');return r.js
  a.append(photo,category,title,price,link);grid.append(a);
  }
 }).catch(()=>{const a=document.createElement('a');a.className='button navy';a.href=BASE+'catalog.html';a.textContent='Открыть товары в каталоге';document.getElementById('product-grid').append(a);});
-
