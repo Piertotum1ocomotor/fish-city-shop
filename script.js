@@ -56,11 +56,15 @@ async function startHero(announce){
  requestAnimationFrame(async()=>{
   if(token!==heroRun)return;
   const timing={duration:1100,easing:'ease-in-out',fill:'forwards'};
+  const exitText=[{opacity:1},{opacity:0,offset:.48},{opacity:0}];
+  const enterText=[{opacity:0},{opacity:0,offset:.52},{opacity:1}];
   heroEffects=[
-   heroScenes[from].animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(-16px)'}],timing),
-   heroScenes[to].animate([{opacity:0,transform:'translateX(16px)'},{opacity:1,transform:'translateX(0)'}],timing),
-   heroCaptions[from].animate([{opacity:1,transform:'translateX(0)'},{opacity:0,transform:'translateX(-12px)'}],timing),
-   heroCaptions[to].animate([{opacity:0,transform:'translateX(12px)'},{opacity:1,transform:'translateX(0)'}],timing)
+   heroScenes[from].animate([{opacity:1},{opacity:0}],timing),
+   heroScenes[to].animate([{opacity:0},{opacity:1}],timing),
+   heroScenes[from].querySelector('.headline').animate(exitText,timing),
+   heroScenes[to].querySelector('.headline').animate(enterText,timing),
+   heroCaptions[from].animate(exitText,timing),
+   heroCaptions[to].animate(enterText,timing)
   ];
   heroMetaTimer=setTimeout(()=>{if(token===heroRun)heroMetadata(to,announce);},550);
   try{await Promise.all(heroEffects.map(effect=>effect.finished));}catch{return;}
@@ -87,7 +91,7 @@ Promise.all(sceneReady).then(()=>{heroReady=true;scheduleHero();});
 const orbitItems=[
 {title:'Варёные раки',kicker:'ГОТОВО К ПОДАЧЕ',image:'assets/home/p146.webp',alt:'Варёные раки в деревянной коробке',copy:'Выберите размер и общий вес для ужина или компании.',facts:['5 размеров: от 20–40 г до 100+ г','Цена за килограмм; вес выбирается в карточке'],products:['p7','p9'],cta:'Выбрать варёных раков',href:'varenye-raki.html'},
 {title:'Рыба',kicker:'ДЛЯ ДОМАШНЕЙ КУХНИ',image:'assets/home/p35.webp',alt:'Радужная форель на льду',copy:'Выберите целую рыбу, стейки или филе под свой рецепт.',facts:['Живая, охлаждённая и замороженная рыба','Цена за кг или упаковку указана в карточке'],products:['p35','p52'],cta:'Выбрать рыбу',href:'ryba.html'},
-{title:'Камчатский краб',kicker:'ЦЕЛЫЙ КРАБ И КОНЕЧНОСТИ',image:'assets/crab-cutout.png',alt:'Целый варёно-мороженый камчатский краб',copy:'В разделе есть целый краб, конечности и салатное мясо.',facts:['Варёно-мороженые продукты','В подборке цена указана за килограмм'],products:['p110','p101'],cta:'Посмотреть краба',href:'products/p110.html'},
+{title:'Камчатский краб',kicker:'ЦЕЛЫЙ КРАБ И КОНЕЧНОСТИ',image:'assets/optimized/crab-cutout.webp',alt:'Целый варёно-мороженый камчатский краб',copy:'В разделе есть целый краб, конечности и салатное мясо.',facts:['Варёно-мороженые продукты','В подборке цена указана за килограмм'],products:['p110','p101'],cta:'Посмотреть краба',href:'products/p110.html'},
 {title:'Креветки',kicker:'ВЫБЕРИТЕ КАЛИБР И ФАСОВКУ',image:'assets/home/p122.webp',alt:'Очищенные креветки на льду',copy:'Сравните калибр, фасовку и способ обработки.',facts:['В подборке калибры 16/20 и 50/70','Упаковки 1 кг и 0,45 кг; цена за упаковку'],products:['p122','p123'],cta:'Выбрать креветки',href:'krevetki.html'},
 {title:'Икра',kicker:'К СТОЛУ И В ПОДАРОК',image:'assets/home/p78.webp',alt:'Икра горбуши Охотоморье',copy:'Красная и чёрная икра. Проверьте объём выбранной банки.',facts:['В подборке банки 110 г и 200 г','Цена указана за одну банку'],products:['p78','p79'],cta:'Выбрать икру',href:'ikra.html'}
 ];
@@ -143,7 +147,7 @@ orbitButtons.forEach((button,index)=>{
   if(next!==undefined){event.preventDefault();chooseOrbit(next,true);}
  });
 });
-for(const item of orbitItems){const image=new Image();image.src=item.image;}
+
 
 const guests=document.getElementById('guests'),error=document.getElementById('guest-error');
 const sideWeight=document.getElementById('side-weight'),mainWeight=document.getElementById('main-weight');
@@ -159,7 +163,7 @@ function updateGuests(announce=true){
  }
  const previous=lastValid;lastValid=count;guests.removeAttribute('aria-invalid');error.textContent='';less.disabled=count===1;more.disabled=count===999;
  sideWeight.textContent=format.format(count/2);mainWeight.textContent=format.format(count);
- for(const [link,weight] of [[sideChoice,count/2],[mainChoice,count]]){link.hidden=false;link.href=BASE+'varenye-raki.html?weight='+weight;link.textContent='Выбрать '+format.format(weight)+' кг';}
+ for(const [link,weight] of [[sideChoice,count/2],[mainChoice,count]]){link.hidden=false;link.href=BASE+'varenye-raki.html?weight='+weight+'#catalog';link.textContent='Выбрать '+format.format(weight)+' кг';}
  sideChoice.setAttribute('aria-label',sideChoice.textContent+' к другим блюдам');mainChoice.setAttribute('aria-label',mainChoice.textContent+' как главное блюдо');
  if(announce)document.getElementById('calc-status').textContent='К другим блюдам — '+format.format(count/2)+' кг. Раки как главное блюдо — '+count+' кг.';
  document.dispatchEvent(new CustomEvent('fishcity:guests',{detail:{count,previous,valid:true}}));
@@ -172,11 +176,6 @@ updateGuests(false);
 motionPreference.addEventListener('change',()=>{
  heroRun++;clearTimeout(heroMetaTimer);heroEffects.forEach(effect=>effect.cancel());heroEffects=[];heroTransition=false;hero.removeAttribute('aria-busy');settleHero(availableHero(requestedScene),false);
  orbitEffects.forEach(effect=>effect.cancel());scheduleHero();
-});
-document.getElementById('city').addEventListener('change',event=>{
- const minsk=event.target.value==='minsk';
- document.getElementById('delivery-price').textContent=minsk?'от 15 BYN':'от 20 BYN';
- document.getElementById('delivery-copy').textContent=minsk?'Курьером в течение 2 часов после оформления. Оплата при получении наличными или картой.':'Отправляем маршрутным транспортом после полной оплаты. Дату и стоимость согласуем по адресу.';
 });
 const categoryNames={raki:'Варёные раки','ohlazhdennaya-ryba':'Охлаждённая рыба',krevetki:'Креветки',ikra:'Икра'};
 fetch('products.json').then(r=>{if(!r.ok)throw new Error('products');return r.json();}).then(products=>{
@@ -194,3 +193,4 @@ fetch('products.json').then(r=>{if(!r.ok)throw new Error('products');return r.js
  a.append(photo,category,title,price,link);grid.append(a);
  }
 }).catch(()=>{const a=document.createElement('a');a.className='button navy';a.href=BASE+'catalog.html';a.textContent='Открыть товары в каталоге';document.getElementById('product-grid').append(a);});
+

@@ -8,25 +8,28 @@
 <title>Fish City — раки, рыба и морепродукты с доставкой по Минску и Беларуси</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/crayfish-cutout.png" as="image">
+<link rel="preload" href="assets/optimized/crayfish-cutout.webp" as="image">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="header.css">
 <link rel="stylesheet" href="shop.css?v=e97bf7bc1e17">
 <link rel="stylesheet" href="cooker-v4.css">
-<link rel="stylesheet" href="theme.css?v=bd7285a9d3f4">
+<link rel="stylesheet" href="theme.css?v=5adb115f1ae6">
 <script src="header.js" defer></script>
-<script src="script.js" defer></script>
-<script src="cooker-v4.js" defer></script>
-<script src="shop.js?v=44054f357ca3" defer></script>
+<script src="script.js?v=e8b0b96ccd6a" defer></script>
+<script src="cooker-v4.js?v=2a84c39bc2c4" defer></script>
+<script src="shop.js?v=54d60dc6d542" defer></script>
 </head>
 <body class="food-palette palette-sky-coral">
 <a class="skip" href="#main">К содержимому</a>
 <header class="fc-header" data-fc-header>
   <div class="fc-utility"><div class="fc-wrap fc-utility-inner">
-    <nav class="fc-utility-links" aria-label="Информация о заказе">
+    <nav class="fc-utility-links" aria-label="Информация о заказе"><a class="full-menu" href="catalog.html">Весь каталог</a>
       <a href="dostavka.html">Доставка</a><a href="index.html#calculator">Сколько взять</a><a href="oplata.html">Оплата</a><a href="kontakty.html">Контакты</a>
     </nav>
-    <div class="fc-contact"><a class="fc-phone" href="tel:+375299737895">+375 (29) 973-78-95</a>
+    <form class="quick-search" role="search" action="catalog.html#catalog">
+    <input type="search" name="q" maxlength="120" placeholder="Поиск продуктов" aria-label="Поиск по всему каталогу" required>
+    <button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></button>
+  </form><div class="fc-contact"><a class="fc-phone" href="tel:+375299737895">+375 (29) 973-78-95</a>
       <div class="fc-socials" aria-label="Социальные сети Fish City">
         <a href="https://www.instagram.com/fishcity.by/" aria-label="Fish City в Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
         <a href="https://t.me/Fish_City_By" aria-label="Fish City в Telegram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11 21 4l-4 16-6-5-4 3 .5-6Z"/><path d="m7.5 12 9-5-5.5 8"/></svg></a>
@@ -35,10 +38,13 @@
   </div></div>
   <div class="fc-wrap fc-primary">
     <a class="fc-brand" href="index.html" aria-label="Fish City — главная"><img src="assets/logo.svg" width="100" height="65" alt=""><span>Fish City</span></a>
-    <button class="fc-menu-toggle" type="button" aria-expanded="false" aria-controls="fc-navigation"><span>Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true">+</span></button>
+    <button class="fc-menu-toggle" aria-label="Каталог продуктов и поиск" type="button" aria-expanded="false" aria-controls="fc-navigation"><span class="fc-menu-title">Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true"><i></i></span></button>
     <button class="order-open" type="button" aria-controls="order-dialog" aria-haspopup="dialog">Корзина <span id="order-count">0</span></button>
     <div class="fc-navigation" id="fc-navigation">
-      <nav class="fc-categories" aria-label="Продукты">
+      <form class="quick-search" role="search" action="catalog.html#catalog">
+    <input type="search" name="q" maxlength="120" placeholder="Поиск продуктов" aria-label="Поиск по всему каталогу" required>
+    <button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></button>
+  </form><nav class="fc-categories" aria-label="Продукты"><a class="full-menu" href="catalog.html">Весь каталог</a>
         <a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a><a href="ryba.html">Рыба</a><a href="krevetki.html">Креветки</a><a href="moreprodukty.html">Морепродукты</a><a href="ikra.html">Икра</a><a href="podarochnye-nabory.html">Подарочные наборы</a>
       </nav>
       <nav class="fc-mobile-utility" aria-label="Информация о заказе на мобильном">
@@ -54,20 +60,20 @@
 <div class="hero-stage">
 <h1 id="hero-title" class="sr-only">Варёные раки, рыба и морепродукты с доставкой</h1>
 <button class="hero-arrow hero-prev" type="button" aria-label="Предыдущий слайд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button><button class="hero-arrow hero-next" type="button" aria-label="Следующий слайд"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
-<div class="hero-scene is-active" data-hero-scene="0" aria-hidden="false"><div class="headline" aria-hidden="true"><span>ВАРЁНЫЕ РАКИ,</span><span>РЫБА И</span><span>МОРЕПРОДУКТЫ</span></div><div class="hero-scene-art"><img class="hero-scene-main" src="assets/crayfish-cutout.png" alt="Два варёных рака Fish City" width="1536" height="1024" fetchpriority="high"><img class="hero-scene-extra" src="assets/crayfish-single.png" alt="Ещё один варёный рак" width="887" height="1774"></div></div>
-<div class="hero-scene" data-hero-scene="1" aria-hidden="true" inert><div class="headline" aria-hidden="true"><span>ЖИВАЯ И</span><span>ОХЛАЖДЁННАЯ</span><span>РЫБА</span></div><div class="hero-scene-art"><img class="hero-scene-main" src="assets/fish-cutout.png" alt="Две охлаждённые радужные форели Fish City" width="2160" height="720"></div></div>
-<div class="hero-scene" data-hero-scene="2" aria-hidden="true" inert><div class="headline" aria-hidden="true"><span>КРЕВЕТКИ</span><span>ДЛЯ ВАШИХ</span><span>РЕЦЕПТОВ</span></div><div class="hero-scene-art"><img class="hero-scene-main" src="assets/shrimp-cutout-v4.png" alt="Три очищенные креветки Fish City" width="1536" height="1024"></div></div>
+<div class="hero-scene is-active" data-hero-scene="0" aria-hidden="false"><div class="headline" aria-hidden="true"><span>ВАРЁНЫЕ РАКИ,</span><span>РЫБА И</span><span>МОРЕПРОДУКТЫ</span></div><div class="hero-scene-art"><img class="hero-scene-main" src="assets/optimized/crayfish-cutout.webp" alt="Два варёных рака Fish City" width="1536" height="1024" fetchpriority="high"><img class="hero-scene-extra" src="assets/optimized/crayfish-single.webp" alt="Ещё один варёный рак" width="887" height="1774"></div></div>
+<div class="hero-scene" data-hero-scene="1" aria-hidden="true" inert><div class="headline" aria-hidden="true"><span>ЖИВАЯ И</span><span>ОХЛАЖДЁННАЯ</span><span>РЫБА</span></div><div class="hero-scene-art"><img class="hero-scene-main" src="assets/optimized/fish-cutout.webp" alt="Две охлаждённые радужные форели Fish City" width="2160" height="720"></div></div>
+<div class="hero-scene" data-hero-scene="2" aria-hidden="true" inert><div class="headline" aria-hidden="true"><span>КРЕВЕТКИ</span><span>ДЛЯ ВАШИХ</span><span>РЕЦЕПТОВ</span></div><div class="hero-scene-art"><img class="hero-scene-main" src="assets/optimized/shrimp-cutout-v4.webp" alt="Три очищенные креветки Fish City" width="1536" height="1024"></div></div>
 </div><div class="hero-bottom"><div class="hero-description"><div class="hero-caption-stack">
-<p data-hero-caption="0" class="hero-caption is-active" aria-hidden="false">Варёные раки на компанию, рыба и морепродукты для домашней кухни.</p>
-<p data-hero-caption="1" class="hero-caption" aria-hidden="true" inert>Живая и охлаждённая рыба, стейки и филе. Выберите продукт для своего рецепта.</p>
-<p data-hero-caption="2" class="hero-caption" aria-hidden="true" inert>Креветки для домашней кухни. Сравните калибр, фасовку и способ обработки.</p>
+<p data-hero-caption="0" class="hero-caption is-active" aria-hidden="false">Раков сварим с укропом и сушёным апельсином. Выберите размер и вес.</p>
+<p data-hero-caption="1" class="hero-caption" aria-hidden="true" inert>Выберите целую рыбу, филе или стейки для сковороды и гриля.</p>
+<p data-hero-caption="2" class="hero-caption" aria-hidden="true" inert>Сравните калибр креветок, вес упаковки и способ обработки.</p>
 </div><a class="button navy" id="hero-cta" href="varenye-raki.html">Выбрать раков</a></div><span class="hero-position" id="hero-position" aria-hidden="true">01 / 03</span></div>
 <p class="sr-only" id="hero-status" role="status"></p>
 </section>
 <div class="checker" aria-hidden="true"></div>
 </div>
 
-<aside class="service-strip" aria-label="Доставка и стоимость"><div class="wrap"><a href="#delivery">Минск в пределах МКАД — от 15 BYN</a><a href="#delivery">Города Беларуси — от 20 BYN</a><a href="#delivery">Условия доставки</a></div></aside>
+<aside class="service-strip" aria-label="Доставка и стоимость"><div class="wrap"><a data-zone="minsk" href="#delivery">Минск в пределах МКАД — от 15 BYN</a><a data-zone="belarus" href="#delivery">Города Беларуси — от 20 BYN</a><a href="#delivery">Условия доставки</a></div></aside>
 
 <section class="occasion navy-section" aria-labelledby="occasion-title">
 <div class="wrap">
@@ -77,14 +83,14 @@
 <div class="orbit-visual">
 <div class="orbit-ring" aria-hidden="true"></div>
 <div class="orbit-photo"><img id="orbit-image" src="assets/home/p146.webp" alt="Варёные раки в деревянной коробке" width="800" height="533" loading="lazy"></div>
-<img class="dill-tape dill-tape-left" src="assets/dill-sprig.png" alt="" aria-hidden="true">
-<img class="dill-tape dill-tape-right" src="assets/dill-sprig.png" alt="" aria-hidden="true">
+<img loading="lazy" class="dill-tape dill-tape-left" src="assets/optimized/dill-sprig.webp" alt="" aria-hidden="true">
+<img loading="lazy" class="dill-tape dill-tape-right" src="assets/optimized/dill-sprig.webp" alt="" aria-hidden="true">
 <div class="orbit-wheel" role="tablist" aria-label="Выберите продукт" style="--wheel-turn:0deg">
-<button type="button" id="orbit-tab-0" class="orbit-option selected" role="tab" aria-selected="true" aria-controls="orbit-panel" tabindex="0" data-orbit="0" style="--button-angle:0deg"><img src="assets/crayfish-single.png" alt=""><span>Варёные раки</span></button>
-<button type="button" id="orbit-tab-1" class="orbit-option" role="tab" aria-selected="false" aria-controls="orbit-panel" tabindex="-1" data-orbit="1" style="--button-angle:72deg"><img src="assets/fish-cutout.png" alt=""><span>Рыба</span></button>
-<button type="button" id="orbit-tab-2" class="orbit-option" role="tab" aria-selected="false" aria-controls="orbit-panel" tabindex="-1" data-orbit="2" style="--button-angle:144deg"><img src="assets/crab-cutout.png" alt=""><span>Краб</span></button>
-<button type="button" id="orbit-tab-3" class="orbit-option" role="tab" aria-selected="false" aria-controls="orbit-panel" tabindex="-1" data-orbit="3" style="--button-angle:216deg"><img src="assets/shrimp-cutout-v4.png" alt=""><span>Креветки</span></button>
-<button type="button" id="orbit-tab-4" class="orbit-option" role="tab" aria-selected="false" aria-controls="orbit-panel" tabindex="-1" data-orbit="4" style="--button-angle:288deg"><img src="assets/roe-cutout-v4.png" alt=""><span>Икра</span></button>
+<button type="button" id="orbit-tab-0" class="orbit-option selected" role="tab" aria-selected="true" aria-controls="orbit-panel" tabindex="0" data-orbit="0" style="--button-angle:0deg"><img loading="lazy" src="assets/optimized/crayfish-single.webp" alt=""><span>Варёные раки</span></button>
+<button type="button" id="orbit-tab-1" class="orbit-option" role="tab" aria-selected="false" aria-controls="orbit-panel" tabindex="-1" data-orbit="1" style="--button-angle:72deg"><img loading="lazy" src="assets/optimized/fish-cutout.webp" alt=""><span>Рыба</span></button>
+<button type="button" id="orbit-tab-2" class="orbit-option" role="tab" aria-selected="false" aria-controls="orbit-panel" tabindex="-1" data-orbit="2" style="--button-angle:144deg"><img loading="lazy" src="assets/optimized/crab-cutout.webp" alt=""><span>Краб</span></button>
+<button type="button" id="orbit-tab-3" class="orbit-option" role="tab" aria-selected="false" aria-controls="orbit-panel" tabindex="-1" data-orbit="3" style="--button-angle:216deg"><img loading="lazy" src="assets/optimized/shrimp-cutout-v4.webp" alt=""><span>Креветки</span></button>
+<button type="button" id="orbit-tab-4" class="orbit-option" role="tab" aria-selected="false" aria-controls="orbit-panel" tabindex="-1" data-orbit="4" style="--button-angle:288deg"><img loading="lazy" src="assets/optimized/roe-cutout-v4.webp" alt=""><span>Икра</span></button>
 </div>
 </div>
 <div class="orbit-content" id="orbit-panel" role="tabpanel" aria-labelledby="orbit-tab-0" tabindex="0"><p class="eyebrow" id="orbit-kicker">ГОТОВО К ПОДАЧЕ</p><h3 id="orbit-title">Варёные раки</h3><p id="orbit-description">Выберите размер и общий вес для ужина или компании.</p><ul class="orbit-facts" id="orbit-facts"><li>5 размеров: от 20–40 г до 100+ г</li><li>Цена за килограмм; вес выбирается в карточке</li></ul><div class="orbit-products" id="orbit-products"><a class="orbit-product" href="products/p7.html"><img src="assets/products/p7.webp" alt="" width="120" height="100" loading="lazy"><span><strong>Рак мелкий 20-40 г</strong><span class="orbit-product-price">109,00 BYN <small>/ кг</small></span></span></a><a class="orbit-product" href="products/p9.html"><img src="assets/products/p9.webp" alt="" width="120" height="100" loading="lazy"><span><strong>Рак средний 40-60 г</strong><span class="orbit-product-price">142,00 BYN <small>/ кг</small></span></span></a></div><a class="button white" id="orbit-cta" href="varenye-raki.html">Выбрать варёных раков</a></div>
@@ -116,10 +122,10 @@
   <div class="cooker-v4-heading"><span class="cooker-v4-tag">Варим для компании</span><span id="cooker-v4-guests">Гостей за столом: 4</span></div>
   <div class="cooker-v4-stage" aria-hidden="true">
     <div class="cooker-v4-glow"></div>
-    <img class="cooker-v4-pot" src="assets/pot-boiling-v4-clean.png" alt="" width="1536" height="1024" loading="lazy">
+    <img class="cooker-v4-pot" src="assets/optimized/pot-boiling-v4-clean.webp" alt="" width="1536" height="1024" loading="lazy">
     <div class="cooker-v4-water"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="cooker-v4-pile" id="cooker-v4-pile"></div>
-    <div class="cooker-v4-drop" id="cooker-v4-drop" hidden><img class="cooker-v4-falling" src="assets/crayfish-single.png" alt="" width="887" height="1774"></div>
+    <div class="cooker-v4-drop" id="cooker-v4-drop" hidden><img class="cooker-v4-falling" src="assets/optimized/crayfish-single.webp" alt="" width="887" height="1774"></div>
     <div class="cooker-v4-splash" id="cooker-v4-splash"><i></i><i></i><i></i></div>
     <div class="cooker-v4-steam"><i></i><i></i><i></i></div>
   </div>
@@ -131,8 +137,8 @@
 <!-- cooker-v4:end --></div>
 <div class="calc-panel">
 <form id="guest-form" novalidate><label for="guests">Сколько вас будет?</label><div class="stepper"><button type="button" id="less" aria-label="Убрать одного гостя">−</button><input id="guests" value="4" inputmode="numeric" autocomplete="off" aria-describedby="guest-error" aria-label="Количество гостей"><button type="button" id="more" aria-label="Добавить одного гостя">+</button></div><p id="guest-error" class="error"></p></form>
-<div class="weight-result weight-result-side"><span>К другим блюдам</span><div><strong id="side-weight">2</strong><span>кг</span></div><a id="side-choice" class="button white" href="varenye-raki.html?weight=2">Выбрать 2 кг</a></div>
-<div class="weight-result weight-result-main"><span>Раки — главное блюдо</span><div><strong id="main-weight">4</strong><span>кг</span></div><a id="main-choice" class="button outline-white" href="varenye-raki.html?weight=4">Выбрать 4 кг</a></div>
+<div class="weight-result weight-result-side"><span>К другим блюдам</span><div><strong id="side-weight">2</strong><span>кг</span></div><a id="side-choice" class="button white" href="varenye-raki.html?weight=2#catalog">Выбрать 2 кг</a></div>
+<div class="weight-result weight-result-main"><span>Раки — главное блюдо</span><div><strong id="main-weight">4</strong><span>кг</span></div><a id="main-choice" class="button outline-white" href="varenye-raki.html?weight=4#catalog">Выбрать 4 кг</a></div>
 <p class="calc-note">Вес ориентировочный: 0,5 или 1 кг на гостя. Учитывайте аппетит и другие блюда. Выберите вес, затем размер раков — вес перенесётся в корзину после добавления товара.</p>
 <p class="sr-only" id="calc-status" role="status" aria-atomic="true"></p>
 </div>
@@ -153,7 +159,7 @@
 
 <section class="delivery navy-section" id="delivery" aria-labelledby="delivery-title"><div class="checker" aria-hidden="true"></div><div class="wrap delivery-grid">
 <div><span class="eyebrow">УСЛОВИЯ ПОЛУЧЕНИЯ</span><h2 id="delivery-title">Доставка по Минску и Беларуси</h2><p class="delivery-intro">Добавьте продукты в корзину.<br>Наличие, вес, сумму и время получения<br>подтвердим по телефону.</p></div>
-<div class="delivery-panel"><label for="city">Куда доставить?</label><select id="city"><option value="minsk">Минск в пределах МКАД</option><option value="belarus">Другой город Беларуси</option></select><div class="delivery-info" aria-live="polite"><strong id="delivery-price">от 15 BYN</strong><p id="delivery-copy">Курьером в течение 2 часов после оформления. Оплата при получении наличными или картой.</p></div><a class="button white" href="dostavka.html">Все условия доставки</a><a class="delivery-phone" href="tel:+375299737895">+375 (29) 973-78-95</a><p class="calc-note">Для пригородов и точного адреса уточните условия по телефону.</p></div>
+<div class="delivery-panel"><label for="city">Куда доставить?</label><select id="city"><option value="minsk">Минск в пределах МКАД</option><option value="belarus">Другой город Беларуси</option></select><div class="delivery-info" aria-live="polite"><strong id="delivery-price">от 15 BYN</strong><p id="delivery-copy">Курьером в пределах МКАД. Время согласуем при заказе. Оплата при получении наличными или картой.</p></div><a class="button white" href="dostavka.html">Все условия доставки</a><a class="delivery-phone" href="tel:+375299737895">+375 (29) 973-78-95</a><p class="calc-note">Для пригородов и точного адреса уточните условия по телефону.</p></div>
 </div></section>
 </main>
 <div class="palette-footer-shell">
