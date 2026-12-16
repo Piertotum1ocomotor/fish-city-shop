@@ -382,7 +382,12 @@
     cooked:p=>/вар[её]но-морож/i.test(p.title),breaded:p=>/панировк/i.test(p.title),
     raki:p=>/рак(?:ами|ов)/i.test(p.title),crab:p=>/краб/i.test(p.title),caviar:p=>/икр/i.test(p.title)
   };
-  let findProducts, blankSearch=false;
+  let findProducts;
+  // null means browsing. An explicitly submitted blank search is the empty string.
+  let submittedQuery=null;
+  function dismissBlankSearch(){
+    if(submittedQuery==='')submittedQuery=null;
+  }
   let categoryId='', showUnavailable=false;
   function chooseType(id) {
     categoryId=quick=preparation='';
@@ -408,7 +413,7 @@
         const b=button('market-tab',label,()=>{
           if(!defaultGroup){group=id;chooseType('');buildTypes()}
           else chooseType(id);
-          blankSearch=false;
+          dismissBlankSearch();
           updateFilters();
         });
         b.dataset.tab=id;bar.append(b);
@@ -423,7 +428,7 @@
     if(types.hidden)return;
     for(const [id,label] of quickSets[group]){
       const tab=button('type-option',label,()=>{
-        chooseType(id);blankSearch=false;updateFilters();
+        chooseType(id);dismissBlankSearch();updateFilters();
       });
       tab.dataset.tab=id;
       types.append(tab);
@@ -454,14 +459,14 @@
   }
   function wireRequest(){
     const form=byId('request-form'), product=byId('request-product'), tel=byId('request-phone');
-    const result=byId('request-result'), copy=byId('request-text');
+    const result=byId('request-result');
     function clear(){
-      result.textContent='';copy.value='';copy.hidden=true;
+      result.textContent='';
       tel.setCustomValidity('');product.setCustomValidity('');
     }
     form.addEventListener('input',clear);
     form.addEventListener('reset',clear);
-    form.addEventListener('submit',async event=>{
+    form.addEventListener('submit',event=>{
       event.preventDefault();
       const wanted=product.value.trim(), number=tel.value.trim();
       const digits=number.replace(/\D/g,'');
@@ -469,24 +474,16 @@
       if(!/^\+?[0-9\s()-]+$/.test(number)||digits.length<9||digits.length>15||
          (number.startsWith('+375')&&digits.length!==12))tel.setCustomValidity('Проверьте номер телефона с кодом оператора.');
       if(!form.reportValidity())return;
-      const text='Здравствуйте! Помогите подобрать продукт. Ищу '+wanted+'. Перезвоните, пожалуйста, по номеру '+number+'.';
-      try{
-        await navigator.clipboard.writeText(text);
-        if(form.closest('[hidden]')||tel.value.trim()!==number||product.value.trim()!==wanted)return;
-        result.textContent='Заявка скопирована. Вставьте её в чат Fish City и нажмите «Отправить».';
-      }catch{
-        if(form.closest('[hidden]')||tel.value.trim()!==number||product.value.trim()!==wanted)return;
-        result.textContent='Скопируйте текст ниже и отправьте его в Telegram.';
-        copy.hidden=false;copy.value=text;copy.focus();copy.select();
-      }
+      // The request form has no receiving service yet. Never confirm a delivery here.
+      result.textContent='Заявка не отправлена. Пока заказать подбор можно по телефону.';
     });
   }
   function showRequest(visible,query,elsewhere){
     const box=byId('product-request');
     const input=byId('request-product');
-    const text=query.terms.length?search.value.trim():'';
+    const text=visible&&query.terms.length?submittedQuery:'';
     if(box.hidden!==!visible||input.defaultValue!==text){
-      input.defaultValue=visible?text:'';
+      input.defaultValue=text;
       byId('request-form').reset();
     }
     box.hidden=!visible;
@@ -494,7 +491,7 @@
     link.hidden=!elsewhere;
     if(elsewhere){
       const next=categoryUrl('','');
-      next.searchParams.set('q',search.value.trim());next.hash='catalog';
+      next.searchParams.set('q',submittedQuery);next.hash='catalog';
       link.href=next.href;link.textContent='Найти во всём каталоге →';
     }
   }
@@ -530,12 +527,12 @@
     if(onlySaved)chip('Избранное',()=>onlySaved=false);
     byId('only-saved').setAttribute('aria-pressed',String(onlySaved));
     sort.parentElement.classList.toggle('sorted',sort.value!=='default');
-    reset.hidden=!(group!==defaultGroup||preparation!==defaultPreparation||categoryId||search.value||blankSearch||quick||tags.childElementCount);
+    reset.hidden=!(group!==defaultGroup||preparation!==defaultPreparation||categoryId||submittedQuery!==null||quick||tags.childElementCount);
   }
   function wireFacets(){
     quickButtons();
     wireRequest();
-    byId('only-saved').onclick=()=>{onlySaved=!onlySaved;blankSearch=false;updateFilters()};
+    byId('only-saved').onclick=()=>{onlySaved=!onlySaved;dismissBlankSearch();updateFilters()};
     const modal=byId('market-weight');
     modal.querySelector('.dismiss').onclick=()=>modal.close();
     modal.addEventListener('click',e=>{
@@ -567,9 +564,9 @@
       opener.closest('.product-order')?.querySelector('.product-stepper-button:last-child')?.focus({preventScroll:true});
     };
     let fromSearch=null;
-    const {terms}=findProducts(search.value);
+    const {terms}=findProducts(submittedQuery||'');
     const grams=terms.find(w=>/^\d+г$/.test(w));
-    if(grams&&terms.length>1&&!/\d\s*[-–—]\s*\d/.test(search.value))
+    if(grams&&terms.length>1&&!/\d\s*[-–—]\s*\d/.test(submittedQuery||''))
       fromSearch=readQuantity(Number(grams.slice(0,-1))/1000,'кг');
     renderWeight(calculatedQuantity(p)||fromSearch||.5);
     modal.showModal();
@@ -729,11 +726,11 @@
     const entry=categories.get(requestedCategory);
     if(!group&&entry&&!defaultGroup)group=entry.group;
     categoryId=entry?.group===group?requestedCategory:'';
-    search.value = (params.get('q') || '').slice(0, 120);
+    submittedQuery=params.has('q')?params.get('q').slice(0,120).trim():null;
+    search.value=submittedQuery||'';
     const requestedSort = params.get('sort') || 'default';
     sort.value = sortOptions.includes(requestedSort) && Array.from(sort.options).some(option => option.value === requestedSort)
       ? requestedSort : 'default';
-    blankSearch=params.has('q')&&!search.value.trim();
     showUnavailable = params.get('unavailable') === '1';
     const kind=params.get('kind');
     quick=kind&&Object.hasOwn(specific,kind)&&quickSets[group].some(([k])=>k===kind)?kind:'';
@@ -745,7 +742,7 @@
 
   function currentFilters() {
     return {
-      group, preparation, category: categoryId, q: search.value.trim(),
+      group, preparation, category: categoryId, q: submittedQuery||'',
       sort: sort.value === 'default' ? '' : sort.value,
       unavailable: showUnavailable ? '1' : '',kind:quick,min:budgetLow,max:budgetHigh,per:measure,saved:onlySaved?'1':''
     };
@@ -759,7 +756,7 @@
     }
     if (catalog.dataset.catalogGroup && !group) url.searchParams.set('group', 'all');
     if (catalog.dataset.catalogPreparation && group === catalog.dataset.catalogGroup && !preparation) url.searchParams.set('preparation', 'all');
-    if(blankSearch||search.value&&!search.value.trim())url.searchParams.set('q','');
+    if(submittedQuery==='')url.searchParams.set('q','');
     url.searchParams.delete('product');
     if (url.href !== location.href) history.replaceState(history.state, '', url);
     const clearWeight = document.querySelector('[data-weight-reset]');
@@ -778,8 +775,8 @@
 
   function render(append = false) {
 
-    const query=findProducts(search.value);
-    const searching=Boolean(search.value||blankSearch);
+    const query=findProducts(submittedQuery||'');
+    const searching=submittedQuery!==null;
     const found=Array.from(products.values()).filter(p=>!searching||query.scores.has(p.id));
     const scoped=found.filter(inScope);
     matches=scoped.filter(p=>showUnavailable||p.available);
@@ -815,7 +812,8 @@
     }
     if(canBuy&&query.onlyIngredients)message+=' · Совпадение в составе';
     status.textContent=message;
-    showRequest(!canBuy||query.onlyIngredients,query,elsewhere);
+    const showHelp=searching && submittedQuery===search.value.trim() && (!canBuy||query.onlyIngredients);
+    showRequest(showHelp,query,elsewhere);
     if(append&&shown>=cards.length&&document.activeElement===more&&fresh.length)fresh[0].querySelector('.product-link').focus({preventScroll:true});
     more.hidden=shown>=cards.length;
     if(!more.hidden)more.textContent='Показать ещё '+Math.min(pageSize,cards.length-shown)+' · '+shown+' из '+cards.length;
@@ -1430,10 +1428,18 @@
   }
 
   function wireCatalogInteractions() {
-    search.addEventListener('input', () => {blankSearch=false;updateFilters()});
+    search.addEventListener('input', () => {
+      // Only reset a cleared search or dismiss an earlier unsuccessful one.
+      // Drafts never feed the results, navigation links, or portion estimates.
+      if(submittedQuery!==null&&(!search.value||!byId('product-request').hidden)){
+        submittedQuery=null;
+        updateFilters();
+      }
+    });
     search.form.addEventListener('submit', event => {
       event.preventDefault();
-      blankSearch=!search.value.trim();
+      submittedQuery=search.value.trim();
+      search.value=submittedQuery;
       updateFilters();
       search.blur();
     });
@@ -1448,7 +1454,7 @@
       preparation = defaultPreparation;
       quick=budgetLow=budgetHigh=measure='';onlySaved=false;
       search.value = '';
-      categoryId='';blankSearch=false;buildTypes();
+      categoryId='';submittedQuery=null;buildTypes();
       sort.value = 'default';
       showUnavailable = false;
       updateFilters();

@@ -9,13 +9,13 @@
 <link rel="stylesheet" href="style.css?v=899e64388047">
 <link rel="stylesheet" href="header.css?v=b749967a5b52">
 <link rel="stylesheet" href="shop.css?v=e97bf7bc1e17">
-<link rel="stylesheet" href="theme.css?v=f76b7aa7bdc6">
+<link rel="stylesheet" href="theme.css?v=ebeb11ea581c">
 <link rel="stylesheet" href="checkout.css?v=c4759f8174f6">
-<link rel="stylesheet" href="market.css?v=1d865f353785">
+<link rel="stylesheet" href="market.css?v=c91eeef92959">
 <script src="header.js" defer></script>
 <script src="catalog-cards.js?v=b1997d929403" defer></script>
 <script src="catalog-search.js?v=ab58420050bc" defer></script>
-<script src="shop.js?v=d044e106eee0" defer></script>
+<script src="shop.js?v=1eeb04caf204" defer></script>
 </head>
 <body class="food-palette market-page">
 <a class="skip" href="#catalog">К товарам</a>
@@ -39,8 +39,8 @@
   </div></div>
   <div class="fc-wrap fc-primary">
     <a class="fc-brand" href="index.html" aria-label="Fish City — главная"><img src="assets/logo.svg" width="100" height="65" alt=""><span>Fish City</span></a>
-    <button class="fc-menu-toggle" aria-label="Меню сайта" type="button" aria-expanded="false" aria-controls="fc-navigation"><span class="fc-menu-title">Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true"><i></i></span></button>
     <button class="order-open" type="button" aria-controls="order-dialog" aria-haspopup="dialog"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-basket"/></svg>Корзина <span id="order-count">0</span></button>
+    <button class="fc-menu-toggle" aria-label="Меню сайта" type="button" aria-expanded="false" aria-controls="fc-navigation"><span class="fc-menu-title">Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true"><i></i></span></button>
     <div class="fc-navigation" id="fc-navigation">
       <nav class="fc-categories" aria-label="Продукты"><a href="catalog.html">Каталог</a><a href="raki.html">Раки</a><a href="ryba.html">Рыба</a><a href="krevetki.html">Креветки</a><a href="moreprodukty.html" aria-current="page">Морепродукты</a><a href="ikra.html">Икра</a><a href="podarochnye-nabory.html">Наборы</a></nav>
       <nav class="fc-mobile-utility" aria-label="Информация о заказе на мобильном">
@@ -66,8 +66,8 @@
         <div id="quick-options" role="group" aria-label="Быстрый выбор"></div>
         <div class="market-tools">
           <form class="market-search" role="search" action="#catalog">
-            <button id="find-products" type="submit" aria-label="Найти товары"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-search"/></svg></button>
             <input type="search" id="catalog-search" name="q" aria-label="Поиск в разделе" placeholder="Поиск в разделе" maxlength="120" autocomplete="off" enterkeyhint="search">
+            <button id="find-products" type="submit">Искать</button>
           </form>
           <label class="market-sort" title="Сортировка"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg><span>Сортировка</span><select id="catalog-sort" aria-label="Сортировка">
             <option value="default">Сортировка</option><option value="price-asc">Сначала дешевле</option>
@@ -98,13 +98,8 @@
         <label>Телефон для звонка
           <input id="request-phone" type="tel" inputmode="tel" placeholder="+375 (__) ___-__-__" maxlength="25" required>
         </label>
-        <p class="request-note" id="request-note">Скопируйте заявку и отправьте её нам в Telegram.</p>
-        <div class="request-actions">
-          <button class="market-primary" type="submit" aria-describedby="request-note">Скопировать заявку</button>
-          <a href="https://t.me/Fish_City_By" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Открыть Telegram</a>
-        </div>
+        <button class="market-primary" type="submit">Отправить заявку</button>
         <p id="request-result" role="status"></p>
-        <textarea id="request-text" aria-label="Текст заявки для копирования" readonly hidden></textarea>
       </form>
     </aside>
   </section>

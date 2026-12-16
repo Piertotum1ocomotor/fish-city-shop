@@ -184,12 +184,12 @@ body.food-palette .fc-header a[aria-current="page"] {
 @media(max-width:1000px){
  .fc-utility-inner>.quick-search{display:none}
  .fc-utility-inner{min-height:42px}
- .fc-header .fc-primary{grid-template-columns:auto 1fr auto;gap:0 10px;padding-block:6px 10px;min-height:auto}
- .fc-header .fc-brand{grid-column:2;gap:5px}
+ .fc-header .fc-primary{grid-template-columns:1fr auto auto;gap:0 10px;padding-block:6px 10px;min-height:auto}
+ .fc-header .fc-brand{grid-column:1;justify-self:start;gap:5px}
  .fc-brand img{width:38px}
  .fc-brand>span{font-size:23px}
- .fc-header .order-open{grid-column:3;font-size:13px;padding:9px 12px}
- .fc-header .fc-menu-toggle{grid-area:1/1;margin:0;padding:0;justify-content:center;border-radius:50%;width:44px;height:44px;border:1px solid var(--palette-line)}
+ .fc-header .order-open{grid-column:2;font-size:13px;padding:9px 12px}
+ .fc-header .fc-menu-toggle{grid-area:1/3;margin:0;padding:0;justify-content:center;border-radius:50%;width:44px;height:44px;border:1px solid var(--palette-line)}
  .fc-menu-title{display:none}
  .fc-menu-symbol{width:19px;display:grid;gap:4px}
  .fc-menu-symbol:before,.fc-menu-symbol:after,.fc-menu-symbol i{content:"";height:2px;border-radius:2px;background:currentColor}

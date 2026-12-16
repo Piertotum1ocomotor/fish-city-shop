@@ -29,8 +29,8 @@
   </div></div>
   <div class="fc-wrap fc-primary">
     <a class="fc-brand" href="index.html" aria-label="Fish City — главная"><img src="assets/logo.svg" width="100" height="65" alt=""><span>Fish City</span></a>
-    <button class="fc-menu-toggle" aria-label="Меню сайта" type="button" aria-expanded="false" aria-controls="fc-navigation"><span class="fc-menu-title">Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true"><i></i></span></button>
     <button class="order-open" type="button" aria-controls="order-dialog" aria-haspopup="dialog">@bag@Корзина <span id="order-count">0</span></button>
+    <button class="fc-menu-toggle" aria-label="Меню сайта" type="button" aria-expanded="false" aria-controls="fc-navigation"><span class="fc-menu-title">Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true"><i></i></span></button>
     <div class="fc-navigation" id="fc-navigation">
       <nav class="fc-categories" aria-label="Продукты">@nav@</nav>
       <nav class="fc-mobile-utility" aria-label="Информация о заказе на мобильном">
@@ -56,8 +56,8 @@
         <div id="quick-options" role="group" aria-label="Быстрый выбор"></div>
         <div class="market-tools">
           <form class="market-search" role="search" action="#catalog">
-            <button id="find-products" type="submit" aria-label="Найти товары">@search@</button>
             <input type="search" id="catalog-search" name="q" aria-label="@placeholder@" placeholder="@placeholder@" maxlength="120" autocomplete="off" enterkeyhint="search">
+            <button id="find-products" type="submit">Искать</button>
           </form>
           <label class="market-sort" title="Сортировка">@sorticon@<span>Сортировка</span><select id="catalog-sort" aria-label="Сортировка">
             <option value="default">Сортировка</option><option value="price-asc">Сначала дешевле</option>
@@ -88,13 +88,8 @@
         <label>Телефон для звонка
           <input id="request-phone" type="tel" inputmode="tel" placeholder="+375 (__) ___-__-__" maxlength="25" required>
         </label>
-        <p class="request-note" id="request-note">Скопируйте заявку и отправьте её нам в Telegram.</p>
-        <div class="request-actions">
-          <button class="market-primary" type="submit" aria-describedby="request-note">Скопировать заявку</button>
-          <a href="https://t.me/Fish_City_By" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">Открыть Telegram</a>
-        </div>
+        <button class="market-primary" type="submit">Отправить заявку</button>
         <p id="request-result" role="status"></p>
-        <textarea id="request-text" aria-label="Текст заявки для копирования" readonly hidden></textarea>
       </form>
     </aside>
   </section>
