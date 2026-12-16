@@ -407,10 +407,9 @@ def build_catalog():
         images="".join(f'<img class="food-{n}" src="assets/optimized/{food}.webp" alt="">' for n,food in enumerate(art))
         images+='<img class="market-dill" src="assets/optimized/dill-sprig.webp" alt="">'
         fields=dict(title=name,nav=nav,crumbs=crumbs,group=group,prep=prep,styles=styles,icons=icons,shop=revisions["shop"],
-                    cards=revision("catalog-cards.js"),calculator=calc,art=images,artclass="art-"+(group or "all"),
+                    cards=revision("catalog-cards.js"),finder=revision("catalog-search.js"),calculator=calc,art=images,artclass="art-"+(group or "all"),
                     bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),heart=icon("heart"),
                     search=icon("search"),placeholder="Поиск в разделе" if group else "Поиск по каталогу",**copy[key])
-        fields["sliders"]='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>'
         fields["sorticon"]='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>'
         (ROOT/(key+".html")).write_text(re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template),encoding="utf-8")
 
