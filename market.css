@@ -237,7 +237,7 @@ html:has(.market-dialog[open]){overflow:hidden}
   .market-state{min-height:39px;gap:7px 11px;margin:0;padding:7px 0}
   .market-list #catalog-status,.market-state #catalog-reset{font-size:.795rem}
   #catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}
-  .market-page .product-media{border-radius:13px;aspect-ratio:1.07}
+  .market-page .product-media{border-radius:13px;aspect-ratio:1.2}
   .market-cover .market-save{width:35px;height:35px;top:7px;right:7px}
   .market-cover .market-save svg{width:19px}
   .market-page .product-title{font-size:clamp(.95rem,3.65vw,1.07rem);margin-top:10px;letter-spacing:-.023em}

@@ -34,7 +34,6 @@
   });
   const decimal = new Intl.NumberFormat('ru-BY', { maximumFractionDigits: 3 });
   const alphabet = new Intl.Collator('ru', { sensitivity: 'base', numeric: true });
-  const originals = {"p6": "home/p6", "p35": "home/p35", "p78": "home/p78", "p122": "home/p122", "p129": "home/p129", "p146": "home/p146", "p18": "products/u2", "p19": "products/u2", "p20": "products/u2", "p21": "products/u4", "p22": "products/u4", "p23": "products/u4", "p29": "products/u9", "p30": "products/u9", "p31": "products/u9", "p32": "products/u11", "p33": "products/u11", "p34": "products/u11", "p36": "home/p35", "p37": "home/p35", "p148": "products/u14", "p149": "products/u14"};
   const routes = { fish: 'ryba', shrimp: 'krevetki', seafood: 'moreprodukty', roe: 'ikra', gifts: 'podarochnye-nabory', crayfish: 'raki' };
   const sizesPage = Boolean(catalog?.dataset.catalogPreparation);
   const defaultGroup = catalog?.dataset.catalogGroup || '';
@@ -227,7 +226,6 @@
     if (!product.image) return node('span', 'product-placeholder', 'Фото отсутствует');
     const image = node('img', className);
     image.src = new URL(product.image, siteRoot).href;
-    if (product.imageWidth <= 240) image.classList.add('small-source');
     image.alt = '';
     image.decoding = 'async';
     if (lazy) image.loading = 'lazy';
@@ -671,9 +669,9 @@
       photo.setAttribute('aria-label','Подробнее · '+p.title);
       photo.tabIndex=-1;
       const img=imageFor(p,'product-image',true);
-      if(isWeighedCrayfish(p)){
-        if(p.preparation==='boiled'&&defaultGroup==='crayfish')img.src=new URL('assets/dish.webp',siteRoot);
-        if(p.preparation==='live')img.src=new URL('assets/home/p6.webp',siteRoot);
+      if(cray){
+        const coverPhoto=p.preparation==='boiled'?'dish':'live';
+        img.src=new URL('assets/photos/'+coverPhoto+'.webp',siteRoot);
       }
       photo.append(img);
       const cover=node('div','market-cover');cover.append(photo,saved);
@@ -1528,7 +1526,7 @@
     if (catalog && canonicalSection(new URL(location.href).searchParams)) return;
     if (status) status.textContent = 'Загружаем каталог…';
     try {
-      const response = await fetch(new URL('catalog-data.json', siteRoot));
+      const response = await fetch(new URL('catalog-data.json?v=db5256b869da', siteRoot));
       if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
       const data = await response.json();
       categories = new Map(data.categories.map(entry => [entry.id, entry]));
@@ -1537,12 +1535,6 @@
         const entry = categories.get(product.category);
         const format = normalized(product.format);
         const productPreparation = entry.group === 'crayfish' ? { 'живые': 'live', 'вареные': 'boiled' }[format] || '' : '';
-        const large = originals[product.id];
-        if (large) {
-          product.image = 'assets/' + large + '.webp';
-          product.imageWidth = 800;
-          product.imageHeight = ['home/p35','home/p122','home/p146'].includes(large) ? 533 : 600;
-        }
         const item={...product,preparation:productPreparation,fish:fishRange(product)};
         if(catalog)item.searchIndex=fishCitySearch.index(item,listing(item),entry.group);
         return [item.id,item];

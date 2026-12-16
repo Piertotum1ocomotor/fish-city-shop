@@ -16,8 +16,13 @@ data = json.loads(read("catalog-data.json"))
 products = {p["id"]: p for p in data["products"]}
 categories = {c["id"]: c for c in data["categories"]}
 template = read("scripts/product.html")
-shop_js = read("shop.js")
-originals = json.loads(re.search(r"const originals = (.*);", shop_js)[1])
+# Keep storefront and carousel requests in sync with their generated data.
+for script in ("shop.js", "script.js"):
+    current=read(script)
+    updated=re.sub(r"(catalog-data|products)\.json\?v=[a-f0-9]+",
+                   lambda m: m[1]+".json?v="+revision(m[1]+".json"), current)
+    if updated!=current:
+        (ROOT/script).write_text(updated, encoding="utf-8")
 boxes = json.loads(read("scripts/boxes.json"))
 pairings = {}
 for rule in json.loads(read("scripts/pairings.json")):
@@ -70,9 +75,7 @@ def tid(s):
 def icon(name):
     return f'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-{name}"/></svg>'
 def img(p):
-    return "../"+("assets/"+originals[p["id"]]+".webp" if p["id"] in originals else p["image"])
-def compact(p):
-    return p["id"] not in originals and p["imageWidth"]<=300
+    return "../"+p["image"]
 def facts(p):
     return {k.strip():v.strip() for k,_,v in (part.partition(":") for part in p["details"].split(";")) if v.strip() not in ["","-"]}
 def choice(p):
@@ -191,20 +194,31 @@ def photo_list(p,group,cray):
     expand='<span class="expand">'+icon("expand")+'</span>'
     live=cray and p["format"]=="Живые"
     if cray:
-        source=img(products["p6"]) if live else "../assets/dish.webp"
+        source={"image":"assets/photos/live.webp","imageWidth":640,"imageHeight":480,
+                "imageFull":"assets/photos/live-full.webp","fullWidth":1229,"fullHeight":922} if live else {
+                "image":"assets/photos/dish.webp","imageWidth":640,"imageHeight":427,
+                "imageFull":"assets/dish.webp","fullWidth":1536,"fullHeight":1024}
         alt="Живые узкопалые раки" if live else "Вариант подачи с укропом и апельсином"
         last=products["p16" if live else "p146"]
         badge="Специи для варки" if live else "Подарочный бокс"
-        shots=[(source,alt,label+expand,""),(("../"+p["image"]) if live else img(p),e(p["title"]+" · "+p["format"]),"",'id="grade-photo"'),
-               (img(last),badge+" заказывается отдельно" if not live else "Смесь специй продаётся отдельно",'<span class="gift-label">'+badge+'</span>',"")]
+        shots=[(source,alt,label+expand,""),(p,e(p["title"]+" · "+p["format"]),"",'id="grade-photo"'),
+               (last,badge+" заказывается отдельно" if not live else "Смесь специй продаётся отдельно",'<span class="gift-label">'+badge+'</span>',"")]
     else:
-        shots=[(img(p),e(p["title"] if p["id"] not in boxes else title(p,group)+" · "+boxes[p["id"]][0]),expand,"")]
+        shots=[(p,e(p["title"] if p["id"] not in boxes else title(p,group)+" · "+boxes[p["id"]][0]),expand,"")]
     photo=""
     dots=""
-    for n,(url,alt,extra,attr) in enumerate(shots):
+    for n,(asset,alt,extra,attr) in enumerate(shots):
         cls="photo main-pic" if n==0 else "photo"
-        if n==0:attr+=' fetchpriority="high"'
-        photo+=f'<button class="{cls}" data-large="{n}" aria-label="Увеличить фото · {alt}"><img src="{url}" alt="{alt}" {attr}>{extra}</button>'
+        url=img(asset)
+        full="../"+asset["imageFull"]
+        width,height=asset["imageWidth"],asset["imageHeight"]
+        layout=""
+        if n==0:
+            sizes="(max-width: 760px) calc(100vw - 36px), (max-width: 1150px) 46vw, "+("640px" if cray else "510px")
+            attr=(f'fetchpriority="high" srcset="{url} {width}w, {full} {asset["fullWidth"]}w" sizes="{sizes}"')
+            if not cray:
+                layout=f' style="--photo-ratio:{asset["fullWidth"]}/{asset["fullHeight"]}"'
+        photo+=f'<button class="{cls}" data-large="{n}"{layout} aria-label="Увеличить фото · {alt}"><img src="{url}" data-full="{full}" width="{width}" height="{height}" alt="{alt}" {attr}>{extra}</button>'
         dots+=f'<button data-dot="{n}" aria-label="Фото {n+1}" aria-pressed="{str(not n).lower()}"></button>'
     return photo,('<div class="dots">'+dots+'</div>' if len(shots)>1 else "")
 
@@ -326,7 +340,7 @@ def build(p):
     cray=group=="crayfish" and i!="p16"
     name=title(p,group)
     lead=intro(p,group)
-    page_type=("cray " + ("live" if p["format"]=="Живые" else "boiled")) if cray else "single"+(" compact" if compact(p) else "")
+    page_type=("cray " + ("live" if p["format"]=="Живые" else "boiled")) if cray else "single"
     if len(name)>25:page_type+=" long"
     crumbs=f'<a href="../{route}.html">{category}</a><span>{e(name)}</span>'
     price='<div class="unit unavailable">Временно нет в продаже</div>'
@@ -337,7 +351,7 @@ def build(p):
     shipping=detail("truck","Доставка и самовывоз" if cray else "Доставка",'<p id="delivery-note">Курьер в пределах МКАД. Время согласуем при заказе.</p>'+pickup+'<p><button class="text" data-open="delivery">Выбрать город доставки</button></p>','<span id="shipping-price">от 15 BYN</span>')
     upsell=""
     if cray and p["format"]=="Живые":
-        upsell=f'<div class="cook"><img src="../assets/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
+        upsell=f'<div class="cook"><img src="../assets/photos/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
     fields=dict(revisions,id=i,title=e(p["title"]+" · "+p["format"] if cray else name+" · "+choice(p) if i in groups else name),
         meta=e(name+" · "+lead),name=e(name),lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
         variants=variants(p,group),purchase=purchase(p,cray),crumbs=crumbs,upsell=upsell,pickup=pickup,
@@ -420,7 +434,7 @@ for p in products.values():
 for path in ROOT.glob("*.html"):
     page=read(path)
     updated=re.sub(r'shop\.js\?v=[a-f0-9]+','shop.js?v='+revisions["shop"],page)
-    for file in ("theme.css","checkout.css","shop.css"):
+    for file in ("theme.css","checkout.css","shop.css","script.js"):
         updated=re.sub(re.escape(file)+r"\?v=[a-f0-9]+",file+"?v="+revision(file),updated)
     if updated!=page:path.write_text(updated,encoding="utf-8")
 print("Built",len(products),"product pages")

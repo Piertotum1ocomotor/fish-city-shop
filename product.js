@@ -11,7 +11,7 @@
     const count = shots.children.length;
     index = (n + count) % count;
     const img = shots.children[index].querySelector('img');
-    byId('full').src = img.src;
+    byId('full').src = img.dataset.full || img.src;
     byId('full').alt = img.alt;
     byId('photo-title').textContent = img.alt;
     byId('photo-n').textContent = count > 1 ? (index+1)+' / '+count : '';
@@ -275,7 +275,10 @@
       if(isCray){
         all('.size').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===current.id)));
         const img=byId('grade-photo');
-        img.src=new URL(current.preparation==='live'?'assets/products/'+current.id+'.webp':current.image,siteRoot).href;
+        img.src=new URL(current.image,siteRoot).href;
+        img.dataset.full=new URL(current.imageFull || current.image,siteRoot).href;
+        img.width=current.imageWidth;
+        img.height=current.imageHeight;
         img.alt=names[sizes.indexOf(current)]+' раки, '+sizeOf(current).weight;
         img.parentElement.setAttribute('aria-label','Увеличить фото · '+img.alt);
         byId('serves').textContent=weight===.5?'На одного к другим блюдам':weight===1?'На одного или двоих':'На '+Math.ceil(weight)+'–'+weight*2+' человек';
