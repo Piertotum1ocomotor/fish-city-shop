@@ -1,0 +1,295 @@
+"""Regenerate all static product pages from the Fish City catalogue. Python 3.10+."""
+import hashlib
+import json
+import re
+from html import escape as e
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+def read(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+def revision(path):
+    return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12]
+
+data = json.loads(read("catalog-data.json"))
+products = {p["id"]: p for p in data["products"]}
+categories = {c["id"]: c for c in data["categories"]}
+template = read("scripts/product.html")
+shop_js = read("shop.js")
+originals = json.loads(re.search(r"const originals = (.*);", shop_js)[1])
+boxes = json.loads(read("scripts/boxes.json"))
+routes = {"fish": ("ryba", "Рыба"), "seafood": ("moreprodukty", "Морепродукты"),
+          "roe": ("ikra", "Икра"), "shrimp": ("krevetki", "Креветки"),
+          "crayfish": ("raki", "Раки"), "gifts": ("podarochnye-nabory", "Наборы")}
+revisions = {k:revision(v) for k,v in dict(css="product.css", cart="checkout.css", ui="product.js", shop="shop.js").items()}
+icon_path = "../assets/product-icons.svg?v=" + revision("assets/product-icons.svg")
+# Variants correspond to distinct SKUs, even when their prices are the same.
+families = [
+    [6,8,10,12,14], [7,9,11,13,15],
+    [18,19,20], [21,22,23], [25,24,26], [29,30,31], [32,33,34], [35,36,37,38,39], [46,47],
+    [74,75,77,76], [78,79,80], [81,82,83], [84,85,86], [87,88,89], [91,92,93], [94,95,96,97,98,99],
+    [102,101,103,104,105], [120,118], [125,124,123], [148,149], [152,153], [158,159]
+]
+groups = {"p"+str(n): ["p"+str(i) for i in family if products["p"+str(i)]["available"]]
+          for family in families for n in family}
+box_names = {
+    144:"Бокс с раками и икрой", 145:"Бокс с раками и двумя видами краба",
+    146:"Раки в коробке «Сердце»",147:"Бокс с орехами и колбасками",
+    148:"Деревянный бокс с раками",149:"Деревянный бокс с раками",
+    150:"Бокс «Звезда» с крабом",151:"Бокс «Звезда» с раками",
+    152:"Бокс с раками и крабом",153:"Бокс с раками и крабом",
+    154:"Две банки икры и ложка",155:"Подарочный набор с раками и икрой",
+    156:"Набор из трёх банок икры",157:"Подарочный бокс с орехами",
+    158:"Варёные раки в коробке",159:"Варёные раки в коробке"
+}
+box_options = {148:"0,5 кг",149:"1 кг",152:"7 раков",153:"15 раков",158:"15 раков",159:"20 раков"}
+upgrades = {"p158":["p153","p155"], "p159":["p144","p145"]}
+flavours = {"p144":["keta","pink"],"p154":["keta","pink"],"p155":["keta","pink","sockeye"]}
+roe = dict(keta="Кета",pink="Горбуша",sockeye="Нерка")
+
+def num(x):
+    return f"{x:g}".replace(".", ",")
+def money(x):
+    return (str(int(x)) if float(x).is_integer() else f"{x:.2f}".replace(".",","))+" BYN"
+def tid(s):
+    return re.sub(r"(?<=\d)(?=к?г\b)", " ", re.sub(r"(?<=\d)\.(?=\d)",",",s.replace("“","«").replace("”","»"))).replace("охлажд.","охлаждённая").replace("варено-морож.,","в/м,")
+def icon(name):
+    return f'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#ic-{name}"/></svg>'
+def img(p):
+    return "../"+("assets/"+originals[p["id"]]+".webp" if p["id"] in originals else p["image"])
+def compact(p):
+    return p["id"] not in originals and p["imageWidth"]<=300
+def facts(p):
+    return {k.strip():v.strip() for k,_,v in (part.partition(":") for part in p["details"].split(";")) if v.strip() not in ["","-"]}
+def choice(p):
+    n=int(p["id"][1:])
+    if n in box_options: return box_options[n]
+    if p["category"]=="kraby":return facts(p).get("Размерный ряд","")
+    if p["category"]=="krevetki":
+        return re.search(r"\d+/\d+",p["title"])[0]+" · "+tid(p["format"])
+    if p["category"]=="raki":
+        return re.search(r"\d+(?:-\d+|\+)",p["title"])[0].replace("-","–")+" г"
+    s=tid(p["format"]).replace("-","–")
+    if re.fullmatch(r"\d{3,}(?:–\d+|\+) г",s):
+        return re.sub(r"\d+", lambda m:num(int(m[0])/1000),s[:-2])+" кг"
+    return s
+
+def title(p,group):
+    n=int(p["id"][1:])
+    if not p["available"]: return tid(p["title"]).replace('Осетр','Осётр').replace('Осётр ленский охлаждённая','Осётр ленский охлаждённый').replace('Рукал (ленка) охлаждённая','Рукал (ленка) охлаждённый')
+    if p["id"] in boxes: return box_names[n]
+    if group=="crayfish":
+        return p["format"]+" раки" if n!=16 else "Специи для варки раков"
+    name=tid(p["title"])
+    names={
+        53:"Стейки марлина на коже без костей",54:"Стейки рыбы-меч на коже без кости",
+        66:"Масляная рыба холодного копчения",113:"Гренландские креветки",114:"Креветки в панировке Torpedo Vici",
+        115:"Северные креветки «Магаданская» 50/80",116:"Чёрные тигровые креветки 13/15",
+        117:"Аргентинские креветки (лангустины)",119:"Креветки ваннамей 26/30",
+        121:"Креветки ваннамей 31/40",122:"Креветки ваннамей 16/20",
+        127:"Вонголе в раковине 31/40",128:"Мидии «Гигант Киви» 1/2",
+        129:"Мидии в раковине 40–60",130:"Мидии в половинках раковин 30/40",
+        132:"Патагонский кальмар лолиго",133:"Филе кальмара в трубках",134:"Кольца кальмара в панировке",
+        138:"Молодые очищенные осьминоги",142:"Филе морского гребешка 10/20 Premium"
+    }
+    if n in names:return names[n]
+    if group=="roe":return re.sub(r",? \d+ г$","",name).replace("Черная","Чёрная")
+    if 18<=n<=47:
+        name=re.split(r" \d+(?:,\d+)?[-+]",name)[0].replace("Осетр","Осётр")
+        if n in [29,30,31,32,33,34]:name=name.replace("охлаждённая","охлаждённый")
+        return name
+    if n in range(101,106):return "Конечности камчатского краба"
+    if n in [120,118]:return "Креветки ваннамей в панцире"
+    if n in [123,124,125]:return "Королевские креветки"
+    if n in [67,68,69,70]:return name.split(",")[0]
+    if n in [106,107,108,109,110,111]:return re.sub(r",? варено-морож.*|,? в/м.*","",name).replace(" (Опилио)","") + (" · лом" if n in [106,108] else " целый" if n==110 else "")
+    return re.sub(r",? \d+(?:,\d+)? к?г$","",name) if p["format"] else name
+
+def intro(p,group):
+    i=p["id"]
+    if not p["available"]:return "Сейчас этот вариант недоступен. Ниже можно выбрать другой товар."
+    if i in boxes:return " · ".join(boxes[i])
+    if i=="p16":return "Готовая сухая смесь с укропом, чёрным перцем и сушёным апельсином."
+    if group=="crayfish":
+        return ("Варим с укропом, сушёным апельсином, лавровым листом и перцем." if p["format"]=="Варёные" else "Узкопалые раки для домашней варки.")
+    f=facts(p)
+    if group=="roe":
+        return " · ".join(filter(None,[tid(p["format"]),{"стекло":"Стеклянная банка","железная банка":"Металлическая банка","пластик":"Пластиковая упаковка"}.get(f.get("Упаковка"),f.get("Упаковка","").capitalize())]))
+    if p["category"]=="kraby":return " · ".join(filter(None,["Варёно-мороженый краб","Размер "+choice(p) if choice(p) else "Цена за килограмм"]))
+    if "Состав" in f: return f["Состав"].replace("/",", ").capitalize()+"."
+    orig=f.get("Страна") or ("Беларусь" if f.get("Производитель")=="РБ" else "")
+    split=f.get("Вид разделки","").replace("непотрошеный","без потрошения").replace("потрошеный","выпотрошенная рыба")
+    if p["category"] in ["zhivaya-ryba","ohlazhdennaya-ryba","zamorozhennaya-ryba"] and (p["format"] or i=="p45"):
+        return " · ".join(filter(None,["Одна рыба "+(choice(p) or "400–600 г"),split,orig]))
+    if group=="shrimp":
+        if i=="p113":split="глазированные"
+        prep="Варёно-мороженые" if "варено" in p["title"] else "Замороженные"
+        return " · ".join(filter(None,[prep,split,tid(p["format"]),orig]))
+    prep="Варёно-мороженые" if i in ["p127","p128","p129"] else "Замороженные" if i in ["p53","p54","p130","p134","p138"] else "Замороженный" if i in ["p132","p133","p66"] else ""
+    if i=="p138":return "Замороженные · 400 г · "+orig
+    if i=="p66":return "Замороженная · "+orig+" · На вес" if orig else "Замороженная · На вес"
+    return " · ".join(filter(None,[prep,orig,split,tid(p["format"]), "На вес" if p["unit"]=="кг" else "За штуку" if p["unit"]=="шт." else "За упаковку"]))
+
+def variants(p,group):
+    i=p["id"]
+    family=groups.get(i,[])
+    if i in flavours:
+        items="".join(f'<button class="chip" aria-pressed="false" data-roe="{v}">{roe[v]}</button>' for v in flavours[i])
+        return f'<div class="label"><h2 id="roe-pick">Выберите икру</h2></div><div class="chips" role="group" aria-labelledby="roe-pick">{items}</div>'
+    if len(family)<2:return ""
+    if group=="crayfish":
+        options=""
+        for j,key in enumerate(family):
+            label=choice(products[key])
+            options+=f'<button class="size" data-id="{key}" aria-pressed="{str(key==i).lower()}"><svg style="height:{28+4*j}px" viewBox="0 0 64 72" aria-hidden="true"><use href="#cray"/></svg><span>{label}</span></button>'
+        return f'<div class="label"><h2>Размер рака</h2><button class="text" data-open="compare">{icon("ruler")}Как выбрать?</button></div><div id="scales" role="group" aria-label="Вес одного рака">{options}</div>'
+    label={"fish":"Вес одной рыбы","roe":"Вес банки","gifts":"Раки в наборе","shrimp":"Калибр и вес упаковки"}.get(group,"Размер")
+    options=""
+    for key in family:
+        text=e(choice(products[key]))
+        active=' aria-current="page"' if key==i else ''
+        options+=f'<a class="chip" data-variant="{key}" href="{key}.html"{active}>{text}</a>'
+    return f'<div class="label"><h2>{label}</h2></div><nav class="chips" aria-label="{label}">{options}</nav>'
+
+def photo_list(p,group,cray):
+    label='<span class="serves">'+icon("people")+'<span id="serves">На 2–4 человек</span></span>' if cray else ""
+    expand='<span class="expand">'+icon("expand")+'</span>'
+    live=cray and p["format"]=="Живые"
+    if cray:
+        source=img(products["p6"]) if live else "../assets/dish.webp"
+        alt="Живые узкопалые раки" if live else "Вариант подачи с укропом и апельсином"
+        last=products["p16" if live else "p146"]
+        badge="Специи для варки" if live else "Подарочный бокс"
+        shots=[(source,alt,label+expand,""),(("../"+p["image"]) if live else img(p),e(p["title"]+" · "+p["format"]),"",'id="grade-photo"'),
+               (img(last),badge+" заказывается отдельно" if not live else "Смесь специй продаётся отдельно",'<span class="gift-label">'+badge+'</span>',"")]
+    else:
+        shots=[(img(p),e(p["title"] if p["id"] not in boxes else title(p,group)+" · "+boxes[p["id"]][0]),expand,"")]
+    photo=""
+    dots=""
+    for n,(url,alt,extra,attr) in enumerate(shots):
+        cls="photo main-pic" if n==0 else "photo"
+        if n==0:attr+=' fetchpriority="high"'
+        photo+=f'<button class="{cls}" data-large="{n}" aria-label="Увеличить фото · {alt}"><img src="{url}" alt="{alt}" {attr}>{extra}</button>'
+        dots+=f'<button data-dot="{n}" aria-label="Фото {n+1}" aria-pressed="{str(not n).lower()}"></button>'
+    return photo,('<div class="dots">'+dots+'</div>' if len(shots)>1 else "")
+
+def purchase(p,cray):
+    if not p["available"]:return '<a class="primary available-options" href="#similar">Посмотреть другие варианты</a>'
+    label={"кг":"Вес заказа","шт.":"Количество","упак.":"Количество упаковок"}[p["unit"]]
+    calc='<button class="text" data-open="calc">'+icon("calc")+'Сколько взять?</button>' if cray else ''
+    extra=""
+    if cray and p["format"]=="Живые" and products["p16"]["available"]:
+        extra=f'<label class="spices"><input type="checkbox" id="spice-option"><span>Добавить специи для варки</span><b>+{money(products["p16"]["price"])}</b></label>'
+    return f'''<div class="label"><h2 id="quantity-label">{label}</h2>{calc}</div>
+<div class="portions"><div class="step" id="weight"><button data-by="-1" aria-label="Уменьшить количество">{icon("minus")}</button><strong><input id="quantity" aria-labelledby="quantity-label" maxlength="6" value="1" inputmode="numeric"><span id="unit"></span></strong><button data-by="1" aria-label="Увеличить количество">{icon("plus")}</button></div><div class="count" id="pieces" aria-live="polite"></div></div>
+<p id="quantity-error" role="alert"></p>{extra}
+<div class="buy" id="buy"><button class="primary" id="add" disabled>{icon("bag")}<span id="add-text">В корзину</span><span id="cost" aria-live="polite"></span></button></div>
+<noscript><a class="text" href="tel:+375299737895">Позвонить для заказа</a></noscript>'''
+
+def detail(sym,label,body,hint=''):
+    return f'<details><summary>{icon(sym)}<b>{label}</b><span>{hint}</span>{icon("down")}</summary>{body}</details>'
+
+def info(p,cray):
+    if cray:
+        if p["format"]=="Варёные":
+            return detail("pot","Состав и приготовление","<p>Варим узкопалых раков с солью, укропом, сушёным апельсином, лавровым листом и перцем горошком. Раки готовы к подаче.</p><p>Количество зависит от размера. Точный вес и сумму уточним при подтверждении.</p>")
+        return detail("pot","О раках и специях",'<p>Узкопалые раки для самостоятельного приготовления. Вес одного рака указан в граммах, количество в заказе ориентировочное.</p><p><a class="text" href="p16.html">Состав смеси специй</a></p>')
+    if p["id"] in boxes:
+        items=boxes[p["id"]]
+        body='<ul>'+''.join('<li>'+e(item)+'</li>' for item in items)+'</ul>'
+        if any("напитка" in item for item in items):body+='<p>Название и объём напитка уточним при подтверждении.</p>'
+        return detail("bag","Что в наборе",body)
+    facts_html="".join(f'<div><dt>{e(k)}</dt><dd>{e(tid(v))}</dd></div>' for k,v in facts(p).items())
+    desc="".join('<p>'+e(line.strip())+'</p>' for line in p["description"].splitlines() if line.strip() and not line.startswith("Этот изысканный продукт предлагает"))
+    block=detail("ruler","Характеристики","<dl>"+facts_html+"</dl>") if facts_html else ""
+    if desc:block+=detail("food","О продукте",desc)
+    return block
+
+def recs(p,group):
+    key=p['id']
+    matches=[x["id"] for x in products.values() if x["available"] and x["category"]==p["category"] and x["id"]!=key and x["id"] not in groups.get(key,[]) and x["id"]!="p16"]
+    term=p["title"].split(" ")[0:2]
+    matches.sort(key=lambda k:-sum(s in products[k]["title"].split() for s in term))
+    if not p["available"]:
+        if key in ("u14","u15"):
+            matches=["p148","p149","p146"] if key=="u14" else ["p149","p148","p146"]
+        return cards("Похожие товары",matches[:3],"similar")
+    if key=="p16":return cards("Живые раки для варки",["p6","p8","p10"])
+    if group=="crayfish" and p["format"]=="Живые":return ""
+    if group=="crayfish" or group=="gifts":
+        regular=["p78","p72","p67"] if key not in flavours else ["p72","p67","p71"]
+    elif group=="roe":regular=["p72","p7","p67"]
+    elif p["category"]=="holodnoe-kopchenie":regular=["p78","p9","p84"]
+    elif group=="fish": regular=["p122","p129","p78"]
+    elif group=="shrimp": regular=["p129","p142","p135"]
+    elif p["category"]=="kraby":regular=["p9","p115","p78"]
+    elif p["category"]=="ustricy": regular=["p78","p110","p72"]
+    else: regular=["p122","p142","p129","p135"]
+    result=""
+    if key in upgrades:
+        result=cards("Больше в одном боксе",upgrades[key],"upgrades",p["price"])
+    result+=cards("К ракам на стол" if group=="crayfish" else "Добавить к столу",[x for x in regular if x!=key][:3])
+    if group!="crayfish" and matches:
+        result+=cards("Ещё в разделе",matches[:3],"similar")
+    return result
+
+def cards(label,items,kind="extras",base=None):
+    links=[]
+    for i in items:
+        p=products[i]
+        if not p["available"]:continue
+        g=categories[p["category"]]["group"]
+        name=title(p,g)
+        if g=="crayfish":name+=" · "+choice(p)
+        elif i in boxes:name+=" · "+boxes[i][0]
+        elif p["category"]=="kraby" and choice(p):name+=" · "+choice(p)
+        elif p["format"]:name+=" · "+tid(p["format"])
+        extra=""
+        if base is not None:extra='<span class="bonus">+'+money(p["price"]-base)+' за набор</span>'
+        price=money(p['price'])
+        if i in flavours or kind!="extras":
+            action=f'<a href="{i}.html" class="text">{"Выбрать икру" if i in flavours else "Выбрать"}</a>'
+        else:
+            action=f'<button class="circle extra" data-extra="{i}" aria-label="Добавить · {e(name)}">{icon("plus")}</button>'
+        links.append(f'<article><a href="{i}.html"><img src="{img(p)}" alt="" loading="lazy">{extra}<h3>{e(name)}</h3></a><div><b>{price} <small>/ {p["unit"]}</small></b>{action}</div></article>')
+    return f'<section class="also {kind}" id="{kind}"><h2>{label}</h2><div class="recs">{"".join(links)}</div></section>' if links else ""
+
+def build(p):
+    i=p["id"]
+    group=categories[p["category"]]["group"]
+    route,category=routes[group]
+    cray=group=="crayfish" and i!="p16"
+    name=title(p,group)
+    lead=intro(p,group)
+    page_type=("cray " + ("live" if p["format"]=="Живые" else "boiled")) if cray else "single"+(" compact" if compact(p) else "")
+    if len(name)>25:page_type+=" long"
+    crumbs=f'<a href="../{route}.html">{category}</a><span>{e(name)}</span>'
+    price='<div class="unit unavailable">Временно нет в продаже</div>'
+    if p["available"]:
+        price=f'<div class="unit"><strong id="rate">{money(p["price"])}</strong><span>/ {p["unit"]}</span></div>'
+    photos,dots=photo_list(p,group,cray)
+    pickup='<p><b>Самовывоз</b> — Минск, ул. Киевская, 12, пн–сб с 9:00 до 19:30. Возможность и время самовывоза раков согласуем заранее.</p>' if cray else ""
+    shipping=detail("truck","Доставка и самовывоз" if cray else "Доставка",'<p id="delivery-note">Курьер в пределах МКАД. Время согласуем при заказе.</p>'+pickup+'<p><button class="text" data-open="delivery">Выбрать город доставки</button></p>','<span id="shipping-price">от 15 BYN</span>')
+    upsell=""
+    if cray and p["format"]=="Живые":
+        upsell=f'<div class="cook"><img src="../assets/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
+    fields=dict(revisions,id=i,title=e(p["title"]+" · "+p["format"] if cray else name+" · "+choice(p) if i in groups else name),
+        meta=e(name+" · "+lead),name=e(name),lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
+        variants=variants(p,group),purchase=purchase(p,cray),crumbs=crumbs,upsell=upsell,pickup=pickup,
+        facts=info(p,cray),recommendations=recs(p,group),
+        howmany='<button data-open="calc">Сколько взять?</button>' if cray else '<a href="../index.html#calculator">Сколько раков взять?</a>',
+        calc=read("scripts/calculator.html") if cray else "")
+    fields["class"]=page_type
+    page=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template)
+    page=page.replace(f'<a href="../{route}.html">{category}</a>',f'<a href="../{route}.html" aria-current="location">{category}</a>')
+    page=page.replace('<use href="#',f'<use href="{icon_path}#')
+    (ROOT/"products"/(i+".html")).write_text(page,encoding="utf-8")
+
+for p in products.values():
+    build(p)
+for path in ROOT.glob("*.html"):
+    page=read(path)
+    updated=re.sub(r'shop\.js\?v=[a-f0-9]+','shop.js?v='+revisions["shop"],page)
+    if updated!=page:path.write_text(updated,encoding="utf-8")
+print("Built",len(products),"product pages")

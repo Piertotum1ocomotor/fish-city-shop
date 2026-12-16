@@ -54,6 +54,7 @@
       try { localStorage.setItem(zoneKey, zone); } catch {}
     }
     const current = zones[zone];
+    document.dispatchEvent(new Event('fishcity:zonechange'));
     if (byId('city')) {
       byId('city').value = zone;
       byId('delivery-price').textContent = 'от ' + current.fee + ' BYN';
@@ -187,23 +188,6 @@
     ['p158', 'Коробка с 15 раками S'],
     ['p159', 'Коробка с 20 раками S']
   ]);
-  const boxContents = {
-    p144: ['20 варёных раков S', '100 г икры на выбор', '2 бутылки напитка', 'Топпер'],
-    p145: ['20 варёных раков S','Краб-стригун','Камчатский краб M','2 бутылки напитка'],
-    p146: ['22 варёных рака S','Деревянная коробка в форме сердца'],
-    p147: ['Бутылка напитка','Орехи','Колбаски','Бокс на 7 отделений'],
-    p148: ['0,5 кг варёных раков S','2 бутылки напитка','Деревянный бокс'],
-    p149: ['1 кг варёных раков S','2 бутылки напитка','Деревянный бокс'],
-    p150: ['2 краба-стригуна','Бутылка напитка','Деревянная коробка в форме звезды'],
-    p151: ['10 раков S','Орехи','Бутылка напитка','Бокс в форме звезды'],
-    p152: ['7 варёных раков S','Краб-стригун'],
-    p153: ['15 варёных раков S','Краб-стригун'],
-    p154: ['2 банки красной икры по 100 г','Ложка'],
-    p155: ['15 варёных раков S','100 г икры на выбор'],
-    p156: ['3 банки красной икры по 100 г'],
-    p157: ['Банка деликатеса','Орехи'],
-    p158: ['15 варёных раков S'], p159: ['20 варёных раков S']
-  };
   function variantKey(id, type) { return type ? id + '~' + type : id; }
   function skuFor(key) {
     const [id, type] = key.split('~');
@@ -215,46 +199,6 @@
     const type = variantOf(key);
     return type ? 'Икра · ' + roeLabels[type] : '';
   }
-  function productFacts(product) {
-    const facts = node('div','fc-facts');
-    if (boxContents[product.id]) {
-      facts.append(node('strong','','В наборе'));
-      const list = node('ul','');
-      for (const item of boxContents[product.id]) list.append(node('li','',item));
-      facts.append(list);
-      if (boxContents[product.id].some(item => item.includes('напитка'))) facts.append(node('p','','Название и объём напитка уточним при подтверждении.'));
-    }
-    if (product.preparation === 'boiled') {
-      facts.append(node('strong','','С укропом и сушёным апельсином'), node('p','','Варим с солью, лавровым листом и перцем. Температуру при доставке и то, входит ли бульон в вес, уточните при заказе.'));
-    }
-    return facts;
-  }
-  function sizeLinks(product, input) {
-    const list = node('nav','size-picker');
-    list.setAttribute('aria-label','Вес одного рака');
-    for (const entry of products.values()) {
-      if (!entry.available || entry.preparation !== product.preparation || !isWeighedCrayfish(entry)) continue;
-      const size = sizeOf(entry);
-      const link = productLink('', entry, size.weight);
-      link.setAttribute('aria-label', size.weight + ', ' + priceLabel(entry));
-      if (entry.id === product.id) link.setAttribute('aria-current','page');
-      list.append(link);
-    }
-    function preserveWeight() {
-      for (const a of list.children) {
-        const url = new URL(a.href);
-        const qty = readQuantity(input.value,'кг');
-        if (qty) url.searchParams.set('weight', qty);
-        else url.searchParams.delete('weight');
-        a.href = url.href;
-      }
-    }
-    input.addEventListener('input', preserveWeight);
-    document.addEventListener('fishcity:orderchange', preserveWeight);
-    preserveWeight();
-    return list;
-  }
-
   function productName(product) {
     return [product.title, product.format].filter(Boolean).join(' — ');
   }
@@ -314,8 +258,7 @@
     if (!selectedWeight) return;
     const page = location.pathname.split('/').pop().replace(/\.html$/, '');
     const crayfishPage = ['raki', 'varenye-raki', 'zhivye-raki'].includes(page);
-    const selectedProduct = productPage && productFor(productPage.querySelector('[data-product-purchase]')?.dataset.productPurchase);
-    if (!crayfishPage && !catalog && !isWeighedCrayfish(selectedProduct)) return;
+    if (!crayfishPage && !catalog) return;
     for (const link of document.querySelectorAll('a[href]')) {
       const url = new URL(link.href);
       if (url.origin !== siteRoot.origin) continue;
@@ -346,9 +289,8 @@
     clear.href = cleanUrl.href;
     clear.dataset.weightReset = '';
     if (!fromCalculator) note.append(clear);
-    const anchor = catalog?.querySelector('.catalog-heading') || productPage?.querySelector('.product-view-purchase') || document.querySelector('.landing-breadcrumbs');
-    if (productPage) return;
-    anchor.after(note);
+    const anchor = catalog?.querySelector('.catalog-heading') || document.querySelector('.landing-breadcrumbs');
+    anchor?.after(note);
   }
 
   function productOrderControls(product) {
@@ -601,134 +543,19 @@
       const value = here.searchParams.get(key);
       if (value) back.searchParams.set(key, key === 'q' ? value.slice(0, 120) : value);
     }
-    if (selectedWeight && isWeighedCrayfish(productFor(productPage.querySelector('[data-product-purchase]')?.dataset.productPurchase))) back.searchParams.set('weight', selectedWeight);
+    if (selectedWeight && isWeighedCrayfish(productFor(productPage.dataset.productPurchase))) back.searchParams.set('weight', selectedWeight);
     if (here.searchParams.has('section')) {
       const page = here.searchParams.get('section');
       if ([...Object.values(routes),'varenye-raki','zhivye-raki'].includes(page)) back.pathname = new URL(page + '.html',siteRoot).pathname;
     }
     returnLink.href = back.href;
 
-    const purchase = productPage.querySelector('[data-product-purchase]');
-    const product = purchase && productFor(purchase.dataset.productPurchase);
-    if (hasOrder && product?.available && !purchase.dataset.ready) {
-      purchase.dataset.ready = 'true';
-      const unit = countUnit(product);
-      const label = node('label', 'purchase-quantity-label', product.fish ? 'Количество рыб, шт.' : unit === 'кг' ? 'Вес, кг · шаг 0,5' : 'Количество, ' + unit);
-      const input = node('input', 'purchase-quantity');
-      input.type = 'text'; input.inputMode = unit === 'кг' ? 'decimal' : 'numeric';
-      const types = roeOptions.get(product.id);
-      const requested = new URL(location.href).searchParams.get('roe');
-      let type = types ? (types.includes(requested) ? requested : types.find(t => order.has(variantKey(product.id, t))) || '') : '';
-      const chosenKey = () => variantKey(product.id,type);
-      let lastSaved = order.get(chosenKey());
-      const pieceCount = node('span','piece-count');
-      if (boxContents[product.id] || product.preparation === 'boiled') purchase.before(productFacts(product));
-      if (types) {
-        const fieldset = node('fieldset','roe-picker');
-        fieldset.append(node('legend','','Выберите икру'));
-        for (const option of types) {
-          const pill = node('label','');
-          const radio = node('input','');
-          radio.type = 'radio'; radio.name = 'roe'; radio.value = option;
-          radio.checked = option === type;
-          radio.addEventListener('change', () => {
-            const previous = lastSaved;
-            type = option;
-            lastSaved = order.get(chosenKey());
-            if (lastSaved || previous) input.value = decimal.format(lastSaved || 1);
-            refresh();
-          });
-          pill.append(radio,node('span','',roeLabels[option]));
-          fieldset.append(pill);
-        }
-        purchase.before(fieldset);
-      }
-      input.value = decimal.format(lastSaved || calculatedQuantity(product) || 1);
-      input.maxLength = 8; input.id = 'purchase-quantity'; label.htmlFor = input.id;
-      const step = stepFor(product);
-      const minimum = step;
-      const minus = button('purchase-step', '−', () => change(-step));
-      const plus = button('purchase-step', '+', () => change(step));
-      minus.setAttribute('aria-label', 'Уменьшить количество на ' + decimal.format(step) + ' ' + unit);
-      plus.setAttribute('aria-label', 'Увеличить количество на ' + decimal.format(step) + ' ' + unit);
-      const stepper = node('div','purchase-stepper'); stepper.append(minus,input,plus);
-      function change(delta) {
-        const current = readQuantity(input.value, unit) || 1;
-        input.value = decimal.format(Math.max(minimum, Math.min(maxQuantity, Math.round((current + delta) * 1000) / 1000)));
-        refresh();
-      }
-      const error = node('p', 'order-error'); error.id = 'purchase-error'; error.setAttribute('aria-live','polite');
-      input.setAttribute('aria-describedby', error.id);
-      const total = node('p', 'purchase-total'); total.setAttribute('aria-live','polite');
-      const add = button('button product-add', '', () => {
-        const quantity = readQuantity(input.value, unit);
-        if (quantity === null) return;
-        if (types && !type) return;
-        if (order.get(chosenKey()) === quantity) openOrder(add);
-        else {
-          setOrderQuantity(chosenKey(), quantity);
-          const spice = byId('spice-option');
-          if (spice?.checked && productFor('p16')?.available) setOrderQuantity('p16', order.get('p16') || 1);
-          refresh();
-        }
-      });
-      const useWeight = button('apply-calculation','', () => {
-        input.value = decimal.format(selectedWeight);
-        input.dispatchEvent(new Event('input'));
-      });
-      if (calculatedQuantity(product)) useWeight.textContent = 'Применить ' + decimal.format(selectedWeight) + ' кг по ссылке';
-      function refresh() {
-        const quantity = readQuantity(input.value, unit);
-        useWeight.hidden = !calculatedQuantity(product) || selectedWeight === quantity;
-        add.disabled = quantity === null || Boolean(types && !type);
-        pieceCount.textContent = quantity ? portion(product,quantity) + ' в ' + decimal.format(quantity) + ' кг' : '';
-        minus.disabled = quantity !== null && quantity <= minimum;
-        plus.disabled = quantity !== null && quantity >= maxQuantity;
-        input.setAttribute('aria-invalid', String(quantity === null));
-        error.textContent = quantity === null ? invalidQuantity(unit) : '';
-        total.textContent = quantity === null ? '' : 'Ориентир · ' + lineAmount(product, quantity);
-        const cookedLink = document.querySelector('[data-cooked-link]');
-        if (cookedLink && quantity !== null) { const url = new URL(cookedLink.href); url.searchParams.set('weight', quantity); cookedLink.href = url.href; }
-        add.textContent = types && !type ? 'Сначала выберите икру' : order.get(chosenKey()) === quantity ? 'В корзине · Открыть' : order.has(chosenKey()) ? 'Обновить количество' : 'Добавить в корзину';
-      }
-      input.addEventListener('input', refresh);
-      document.addEventListener('fishcity:orderchange', () => {
-        const saved = order.get(chosenKey());
-        if (lastSaved !== saved) {
-          input.value = decimal.format(saved || calculatedQuantity(product) || 1);
-          lastSaved = saved;
-        }
-        refresh();
-      });
-      if (isWeighedCrayfish(product)) {
-        const info = node('div','size-info');
-        info.append(node('strong','','Вес одного рака'),pieceCount);
-        purchase.before(info,sizeLinks(product,input));
-        document.querySelector('.recommendations.alternatives')?.remove();
-      }
-      if (product.fish) purchase.before(node('p','fish-info','Расчёт за целую рыбу. Точный вес, возможность разделки и сумму уточним при заказе.'));
-      purchase.replaceChildren(label, stepper, total, error, add, useWeight); refresh();
-      wireSpiceOption(product, add);
-    }
-  }
-
-
-  function wireSpiceOption(product, add) {
-    const checkbox = byId('spice-option');
-    if (!checkbox) return;
-    checkbox.checked = order.has('p16');
-    checkbox.addEventListener('change', () => {
-      const feedback = byId('spice-feedback');
-      if (order.has(product.id) && checkbox.checked) {
-        setOrderQuantity('p16', 1);
-        feedback.textContent = 'Специи добавлены отдельно: 1 шт., 5,00 BYN.';
-      } else if (!checkbox.checked && order.has('p16')) {
-        setOrderQuantity('p16', 0);
-        feedback.textContent = 'Специи убраны из корзины.';
-      } else {
-        feedback.textContent = checkbox.checked ? 'Добавим 1 упаковку специй вместе с раками: +5,00 BYN.' : '';
-      }
-    });
+    document.dispatchEvent(new CustomEvent('fishcity:ready', {detail: {
+      productFor, countUnit, stepFor, readQuantity, rangeCents, selectedWeight, maxQuantity,
+      sizeOf, currency, decimal, variantKey, roeOptions, node, button, imageFor,
+      quantityOf: key => order.get(key), setOrderQuantity, openOrder, orderDialog, siteRoot,
+      zones, zoneId: () => zone, chooseZone
+    }}));
   }
 
   function rememberCatalogPosition(event) {
@@ -800,12 +627,6 @@
     else order.set(id, quantity);
     saveOrder();
     updateOrderMarkers();
-    if (id === 'p16') {
-      const option = byId('spice-option');
-      if (option) option.checked = quantity > 0;
-      const feedback = byId('spice-feedback');
-      if (feedback) feedback.textContent = quantity > 0 ? 'Специи добавлены отдельной позицией: ' + decimal.format(quantity) + ' шт., ' + lineAmount(productFor(id), quantity) + '.' : 'Специи убраны из корзины.';
-    }
     document.dispatchEvent(new Event('fishcity:orderchange'));
   }
 
@@ -933,6 +754,11 @@
     copy.append(link);
     const caption = node('p','fc-hint');
     function updateCaption(qty) {
+      if (isWeighedCrayfish(product)) {
+        const url = new URL(link.href);
+        url.searchParams.set('weight',qty);
+        link.href = url.href;
+      }
       const detail = isWeighedCrayfish(product) ? portion(product,qty) : product.fish ? 'За целую рыбу' : product.format;
       caption.textContent = [detail,priceLabel(product)].filter(Boolean).join(' · ');
     }
@@ -1418,6 +1244,7 @@
         return [product.id, { ...product, preparation: productPreparation, searchIndex, fish: fishRange(product) }];
       }));
     } catch {
+      if (productPage) document.dispatchEvent(new Event('fishcity:offline'));
       if (!catalog) return;
       status.textContent = 'Каталог не загрузился.';
       grid.replaceChildren(
@@ -1456,7 +1283,7 @@
       });
     }
     if (productPage) updateProductPage();
-    applyWeightSelection();
+    else applyWeightSelection();
     if (!catalog) return;
     const previousPosition = catalogPosition();
     if (previousPosition) shown = previousPosition.shown;
