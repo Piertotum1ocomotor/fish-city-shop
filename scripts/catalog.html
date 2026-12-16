@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex,nofollow">
+<meta name="description" content="@meta@">
+<title>@title@ | Fish City</title><link rel="icon" href="assets/logo.svg">
+<link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+@styles@
+<script src="header.js" defer></script>
+<script src="catalog-cards.js?v=@cards@" defer></script>
+<script src="shop.js?v=@shop@" defer></script>
+</head>
+<body class="food-palette market-page">
+<a class="skip" href="#catalog">К товарам</a>
+@icons@
+<header class="fc-header" data-fc-header>
+  <div class="fc-utility"><div class="fc-wrap fc-utility-inner">
+    <nav class="fc-utility-links" aria-label="Информация о заказе">
+      <a href="dostavka.html">Доставка</a><a href="index.html#calculator">Сколько взять</a><a href="oplata.html">Оплата</a><a href="kontakty.html">Контакты</a>
+    </nav>
+    <div class="fc-contact"><a class="fc-phone" href="tel:+375299737895">+375 (29) 973-78-95</a>
+      <div class="fc-socials" aria-label="Социальные сети Fish City">
+        <a href="https://www.instagram.com/fishcity.by/" aria-label="Fish City в Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+        <a href="https://t.me/Fish_City_By" aria-label="Fish City в Telegram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11 21 4l-4 16-6-5-4 3 .5-6Z"/><path d="m7.5 12 9-5-5.5 8"/></svg></a>
+      </div>
+    </div>
+  </div></div>
+  <div class="fc-wrap fc-primary">
+    <a class="fc-brand" href="index.html" aria-label="Fish City — главная"><img src="assets/logo.svg" width="100" height="65" alt=""><span>Fish City</span></a>
+    <button class="fc-menu-toggle" aria-label="Меню сайта" type="button" aria-expanded="false" aria-controls="fc-navigation"><span class="fc-menu-title">Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true"><i></i></span></button>
+    <button class="order-open" type="button" aria-controls="order-dialog" aria-haspopup="dialog">@bag@Корзина <span id="order-count">0</span></button>
+    <div class="fc-navigation" id="fc-navigation">
+      <nav class="fc-categories" aria-label="Продукты">@nav@</nav>
+      <nav class="fc-mobile-utility" aria-label="Информация о заказе на мобильном">
+        <a href="dostavka.html">Доставка</a><a href="index.html#calculator">Сколько взять</a><a href="oplata.html">Оплата</a><a href="kontakty.html">Контакты</a>
+      </nav>
+    </div>
+  </div>
+</header>
+<main id="main">
+  <div class="market-mast">
+    <div class="market-wrap mast-inner">
+      <div class="mast-copy">
+        <nav aria-label="Хлебные крошки" class="market-crumbs"><a href="index.html">Главная</a>@crumbs@</nav>
+        <div class="mast-title"><h1 id="catalog-title">@title@</h1>@calculator@</div>
+      </div>
+      <div class="mast-art @artclass@" aria-hidden="true">@art@</div>
+    </div>
+  </div>
+  <section class="market-wrap market-list" id="catalog" data-catalog-group="@group@" data-catalog-preparation="@prep@" aria-labelledby="catalog-title">
+    <div class="catalog-heading"></div>
+    <div id="catalog-controls" hidden>
+      <div class="market-bar">
+        <div id="quick-options" role="group" aria-label="Быстрый выбор"></div>
+        <div class="market-tools">
+          <label class="market-search">@search@<input type="search" id="catalog-search" name="q" aria-label="@placeholder@" placeholder="@placeholder@" maxlength="120" autocomplete="off"></label>
+          <button id="filter-open" aria-label="Фильтры" type="button" aria-haspopup="dialog">@sliders@<span>Фильтры</span><i hidden></i></button>
+          <label class="market-sort" title="Сортировка">@sorticon@<select id="catalog-sort" aria-label="Сортировка">
+            <option value="default">Сортировка</option><option value="price-asc">Сначала дешевле</option>
+            <option value="price-desc">Сначала дороже</option><option value="name">По названию</option>
+          </select></label>
+          <button id="only-saved" type="button" aria-pressed="false" title="Только избранное" aria-label="Только избранное">@heart@</button>
+        </div>
+      </div>
+      <div class="market-state"><p id="catalog-status" role="status" aria-live="polite">Загружаем каталог…</p>
+        <div id="filter-tags"></div><button type="button" id="catalog-reset" hidden>Сбросить всё</button>
+      </div>
+      <dialog id="filter-dialog" class="market-dialog" aria-labelledby="filter-title">
+        <header><h2 id="filter-title">Фильтры</h2><button type="button" class="dismiss" aria-label="Закрыть">@close@</button></header>
+        <label id="category-field">Вид продукта<select id="catalog-category"></select></label>
+        <label id="unit-field">Цена указана<select id="market-unit"><option value="">Любой вариант</option><option value="кг">За килограмм</option><option value="упак.">За упаковку</option><option value="шт.">За штуку</option></select></label>
+        <fieldset><legend>Цена, BYN</legend><div class="price-bounds"><label>От<input id="price-low" type="text" inputmode="decimal" maxlength="9" placeholder="0"></label><label>До<input id="price-high" type="text" inputmode="decimal" maxlength="9" placeholder="Любая"></label></div>
+        <small>Для весовых товаров сравниваем цену за 1 кг, для остальных — за упаковку или штуку.</small></fieldset>
+        <label class="market-check"><input id="show-unavailable" type="checkbox">Показывать товары, которых сейчас нет</label>
+        <p id="filter-problem" role="alert"></p>
+        <div class="filter-actions"><button id="filter-clear" type="button">Очистить</button><button type="button" class="market-primary" id="filter-go">Показать товары</button></div>
+      </dialog>
+    </div>
+    <noscript>Включите JavaScript для выбора товаров или позвоните <a href="tel:+375299737895">+375 (29) 973-78-95</a>.</noscript>
+    <div id="catalog-grid"></div>
+    <div class="market-more"><button id="catalog-more" type="button" hidden>Показать ещё</button></div>
+  </section>
+@guide@
+</main>
+<dialog id="market-weight" class="market-dialog" aria-labelledby="weight-title">
+  <header><h2 id="weight-title">Выберите вес</h2><button class="dismiss" type="button" aria-label="Закрыть">@close@</button></header>
+  <div id="weight-product"></div>
+  <div id="weight-row"><button type="button" id="kg-less" aria-label="Уменьшить вес">@minus@</button><label><input type="text" inputmode="decimal" maxlength="6" id="kg" aria-label="Вес в килограммах"> кг</label><button type="button" id="kg-more" aria-label="Увеличить вес">@plus@</button></div>
+  <p id="weight-info" role="status"></p>
+  <button type="button" class="market-primary" id="weight-buy"></button>
+</dialog>
+<footer class="shop-footer"><div class="wrap"><a class="footer-wordmark" href="index.html">FISH CITY</a><p>Раки, рыба и морепродукты к вашему столу.</p><nav aria-label="Информация"><a href="catalog.html">Каталог</a><a href="dostavka.html">Доставка</a><a href="oplata.html">Оплата</a><a href="kontakty.html">Контакты</a></nav><a class="shop-footer-phone" href="tel:+375299737895">+375 (29) 973-78-95</a><p>Пн–сб, 9:00–19:30 · Минск, Киевская, 12</p><small>КФХ «БелАкваРост» · УНП 693340865</small></div></footer><dialog class="shop-dialog order-dialog" id="order-dialog" aria-labelledby="order-title"><form method="dialog" class="dialog-close"><button type="submit" aria-label="Закрыть корзину">×</button></form><div id="order-content"></div></dialog></body></html>

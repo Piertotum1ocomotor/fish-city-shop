@@ -47,21 +47,23 @@ body.food-palette .occasion{background-color:var(--palette-occasion);color:var(-
 body.food-palette .tiny-mark{color:var(--palette-accent)}
 body.food-palette .orbit-ring{border-color:var(--palette-line);box-shadow:0 0 0 16px var(--palette-ring-glow)}
 body.food-palette .orbit-ring:after{border-color:var(--palette-line-soft)}
-body.food-palette .orbit-photo{background-color:var(--palette-paper);box-shadow:0 14px 30px var(--palette-line)}
+body.food-palette .orbit-photo{background:none;box-shadow:none}
+body.food-palette .orbit-photo.is-cutout>img{padding:0}
 body.food-palette .orbit-option{color:var(--palette-ink)}
-body.food-palette .orbit-option.selected:before{border-color:var(--palette-accent);background-color:var(--palette-paper)}
+body.food-palette .orbit-option.selected:before{border-color:transparent;background:none}
+body.food-palette .orbit-option.selected span{color:var(--palette-accent)}
 body.food-palette .orbit-option:hover:before{background-color:var(--palette-hover)}
 body.food-palette .orbit-option:focus-visible{box-shadow:none}
 body.food-palette .orbit-option:focus-visible:before{outline-color:var(--palette-ink);box-shadow:0 0 0 6px var(--palette-paper)}
 body.food-palette .orbit-content:focus-visible{box-shadow:inset 3px 0 var(--palette-accent)}
 body.food-palette .orbit-facts li:before{background-color:var(--palette-accent)}
 body.food-palette .orbit-product{border-color:var(--palette-line)}
-body.food-palette .orbit-product>img{background-color:var(--palette-paper)}
+body.food-palette .orbit-product>img{background:none;object-fit:cover;border-radius:10px}
 body.food-palette .palette-catalog-shell{background-color:var(--palette-catalog)}
 body.food-palette .catalog{background-color:transparent;color:var(--palette-ink)}
 body.food-palette .category-links a{border-color:var(--palette-line)}
 body.food-palette .category-links a:hover{background-color:var(--palette-primary);color:#FFF9EB}
-body.food-palette .product-photo{background-color:var(--palette-card)}
+body.food-palette .product-photo{background:none;border-radius:14px}
 body.food-palette .product-category{color:var(--palette-muted)}
 body.food-palette .calculator{background-color:var(--palette-calculator);color:var(--palette-ink)}
 body.food-palette .calculator-heading h2{color:var(--palette-ink)}
@@ -442,7 +444,7 @@ body.food-palette .fc-header a[aria-current="page"] {
  .shop-page .category-hero-inner .category-composition .category-food{max-height:118px}
  .shop-page .category-dill{right:0}
  .shop-page .landing-service-hero .service-photo{padding:6px;align-self:center}
- .shop-page .landing-service-hero .service-photo img{aspect-ratio:1.1;max-height:117px;border-width:4px}
+ .shop-page .landing-service-hero .service-photo img{aspect-ratio:1.1;max-height:117px;border:0}
  .shop-page .landing-service-hero-inner .landing-actions{gap:8px;display:flex;flex-wrap:wrap}
  .shop-page .landing-service-hero-inner .landing-actions .button{padding:9px 12px;font-size:13px}
  .shop-page:not(.compare-page) .landing-choice{flex-wrap:nowrap;overflow-x:auto;padding:10px 2px 4px;scrollbar-width:thin}
@@ -490,3 +492,9 @@ body.food-palette .fc-header a[aria-current="page"] {
  .shop-page .product-view-purchase .purchase-quantity-label{font-weight:600}
 }
 
+
+/* Let the photo reach the edges of the image area on the service pages. */
+.shop-page .service-photo img{border:none;background:none;box-shadow:none;transform:none;border-radius:14px}
+.shop-page .service-photo-orbit{display:none}
+.shop-page .service-photo figcaption{transform:none;background:none;width:auto;margin:0;padding:9px 0}
+.shop-page .service-photo,.shop-page .landing-service-hero .service-photo{padding:0}
