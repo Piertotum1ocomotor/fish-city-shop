@@ -159,7 +159,8 @@
   function fishRange(product) {
     if (!['zhivaya-ryba','ohlazhdennaya-ryba','zamorozhennaya-ryba'].includes(product.category) || product.unit !== 'кг') return null;
     const match = (product.format || product.title).match(/(\d+(?:[.,]\d+)?)\s*(?:[-–]\s*(\d+(?:[.,]\d+)?)|\+)\s*(кг|г)/i);
-    if (!match) return null;
+    // Whole fish are ordered by piece even when the supplier gives no weight range.
+    if (!match) return [null,null];
     const kg = raw => Number(raw.replace(',', '.')) / (match[3] === 'г' ? 1000 : 1);
     return [kg(match[1]), match[2] ? kg(match[2]) : null];
   }
@@ -173,6 +174,12 @@
       count: count ? '≈ ' + count[1] + ' шт./кг' : '', name: product.title.split(' ')[1] };
   }
   function portion(product, qty) {
+    if (product.fish && qty) {
+      const [min,max] = product.fish;
+      if (min === null) return 'Вес уточним';
+      const format = kg => decimal.format(kg * qty);
+      return (max === null ? 'от ' + format(min) : '≈ ' + format(min) + '–' + format(max)) + ' кг';
+    }
     if (!isWeighedCrayfish(product) || !qty) return '';
     const rate = Number(product.details.match(/~(\d+)/)?.[1]);
     if (!rate) return '';
@@ -200,6 +207,7 @@
     return type ? 'Икра · ' + roeLabels[type] : '';
   }
   function productName(product) {
+    if (product.fish) return product.title;
     return [product.title, product.format].filter(Boolean).join(' — ');
   }
 
@@ -301,7 +309,7 @@
     }
     controls.dataset.cardOrderProduct = product.id;
     const start = calculatedQuantity(product) || 1;
-    const label = sizesPage ? 'В корзину' : 'Добавить в корзину';
+    const label = product.fish ? 'В корзину · 1 шт.' : sizesPage ? 'В корзину' : 'Добавить в корзину';
     const add = button('button product-add', label, () => setOrderQuantity(product.id, start));
     add.setAttribute('aria-label', 'Добавить в корзину ' + productName(product));
     const stepper = node('div', 'product-stepper');
@@ -378,7 +386,7 @@
       copy.append(node('p','product-meta', portion(product,order.get(product.id) || calculatedQuantity(product) || 1) + ' в ' + decimal.format(order.get(product.id) || calculatedQuantity(product) || 1) + ' кг'));
       card.classList.add('size-card');
     } else if (product.fish) {
-      copy.append(node('p','product-meta', 'За 1 рыбу · ' + lineAmount(product, 1)));
+      copy.append(node('p','product-meta', product.fish[0] === null ? 'Цена за рыбу после взвешивания' : 'За 1 рыбу · ' + lineAmount(product, 1)));
     } else if (product.format) copy.append(node('p', 'product-meta', product.format));
     if (!product.available) copy.append(node('p', 'product-stock', 'Недоступно'));
     const bottom = node('div', 'product-bottom');
@@ -552,7 +560,7 @@
 
     document.dispatchEvent(new CustomEvent('fishcity:ready', {detail: {
       productFor, countUnit, stepFor, readQuantity, rangeCents, selectedWeight, maxQuantity,
-      sizeOf, currency, decimal, variantKey, roeOptions, node, button, imageFor,
+      sizeOf, portion, currency, decimal, variantKey, roeOptions, node, button, imageFor,
       quantityOf: key => order.get(key), setOrderQuantity, openOrder, orderDialog, siteRoot,
       zones, zoneId: () => zone, chooseZone
     }}));
@@ -640,7 +648,7 @@
 
   // Money is rounded per line, in kopecks. An open weight range has no upper bound.
   function rangeCents(product, quantity) {
-    if (product.price === null) return null;
+    if (product.price === null || product.fish?.[0] === null) return null;
     const rate = Math.round(product.price * 100);
     return (product.fish || [1,1]).map(weight => weight === null ? null : Math.round(rate * quantity * weight));
   }
@@ -650,7 +658,7 @@
   }
   function lineAmount(product, quantity) {
     const range = rangeCents(product, quantity);
-    return range ? rangeLabel(range) : 'Цена по запросу';
+    return range ? rangeLabel(range) : product.fish ? 'После взвешивания' : 'Цена по запросу';
   }
   function orderSummary() {
     let low = 0, high = 0, missing = 0;
@@ -660,7 +668,7 @@
       low += amount[0];
       high = high === null || amount[1] === null ? null : high + amount[1];
     }
-    const title = missing ? 'Товары с ценой' : 'Товары';
+    const title = missing && missing < order.size ? 'Известная часть суммы' : 'Товары';
     const value = missing === order.size ? 'Уточнить при заказе' : rangeLabel([low,high]);
     const shipping = zones[zone];
     const fee = pickup ? 'По согласованию' : 'от ' + shipping.fee + ' BYN';
@@ -759,7 +767,7 @@
         url.searchParams.set('weight',qty);
         link.href = url.href;
       }
-      const detail = isWeighedCrayfish(product) ? portion(product,qty) : product.fish ? 'За целую рыбу' : product.format;
+      const detail = portion(product,qty) || product.format;
       caption.textContent = [detail,priceLabel(product)].filter(Boolean).join(' · ');
     }
     updateCaption(quantity);

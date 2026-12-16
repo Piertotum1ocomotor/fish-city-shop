@@ -19,11 +19,24 @@ template = read("scripts/product.html")
 shop_js = read("shop.js")
 originals = json.loads(re.search(r"const originals = (.*);", shop_js)[1])
 boxes = json.loads(read("scripts/boxes.json"))
+pairings = {}
+for rule in json.loads(read("scripts/pairings.json")):
+    count = len(rule["items"])
+    assert count <= 5 and (1 <= rule["first"] <= min(3, count) if count else rule["first"] == 0)
+    for code in rule["for"]:
+        assert code in products and code not in pairings and code not in rule["items"]
+        assert all(other in products for other in rule["items"])
+        pairings[code] = rule
+
+whole_categories = {"zhivaya-ryba", "ohlazhdennaya-ryba", "zamorozhennaya-ryba"}
+def whole(p):
+    return p["category"] in whole_categories and p["unit"] == "кг"
+
 routes = {"fish": ("ryba", "Рыба"), "seafood": ("moreprodukty", "Морепродукты"),
           "roe": ("ikra", "Икра"), "shrimp": ("krevetki", "Креветки"),
           "crayfish": ("raki", "Раки"), "gifts": ("podarochnye-nabory", "Наборы")}
 revisions = {k:revision(v) for k,v in dict(css="product.css", cart="checkout.css", ui="product.js", shop="shop.js").items()}
-icon_path = "../assets/product-icons.svg?v=" + revision("assets/product-icons.svg")
+icons = read("assets/product-icons.svg").replace("<svg ", '<svg width="0" height="0" aria-hidden="true" style="position:absolute" ',1)
 # Variants correspond to distinct SKUs, even when their prices are the same.
 families = [
     [6,8,10,12,14], [7,9,11,13,15],
@@ -94,6 +107,8 @@ def title(p,group):
         138:"Молодые очищенные осьминоги",142:"Филе морского гребешка 10/20 Premium"
     }
     if n in names:return names[n]
+    if n==42:return "Дорадо замороженная"
+    if n==44:return "Сибас замороженный"
     if group=="roe":return re.sub(r",? \d+ г$","",name).replace("Черная","Чёрная")
     if 18<=n<=47:
         name=re.split(r" \d+(?:,\d+)?[-+]",name)[0].replace("Осетр","Осётр")
@@ -120,7 +135,9 @@ def intro(p,group):
     if "Состав" in f: return f["Состав"].replace("/",", ").capitalize()+"."
     orig=f.get("Страна") or ("Беларусь" if f.get("Производитель")=="РБ" else "")
     split=f.get("Вид разделки","").replace("непотрошеный","без потрошения").replace("потрошеный","выпотрошенная рыба")
-    if p["category"] in ["zhivaya-ryba","ohlazhdennaya-ryba","zamorozhennaya-ryba"] and (p["format"] or i=="p45"):
+    if whole(p):
+        return " · ".join(filter(None, [orig, split])) or "Целая рыба"
+    if p["category"] in whole_categories and p["format"]:
         return " · ".join(filter(None,["Одна рыба "+(choice(p) or "400–600 г"),split,orig]))
     if group=="shrimp":
         if i=="p113":split="глазированные"
@@ -134,6 +151,23 @@ def intro(p,group):
 def variants(p,group):
     i=p["id"]
     family=groups.get(i,[])
+    if whole(p) and p["available"]:
+        weight = choice(p) or ("400–600 г" if i=="p45" else "")
+        if not weight:
+            return '<p class="fish-weight">Вес одной рыбы уточним при заказе</p>'
+        label = 'Одна рыба ' + (('от '+weight.replace('+','')) if '+' in weight else ('≈ '+weight))
+        if len(family)<2:
+            return f'<p class="fish-weight">{e(label)}</p>'
+        options = []
+        for key in family:
+            other = products[key]
+            cut = facts(other).get("Вид разделки","")
+            cut = {"потрошеный":"потрошёная","непотрошеный":"без потрошения"}.get(cut,"")
+            subtitle = f'<small>{cut}</small>' if cut else ''
+            active = ' aria-current="page"' if key == i else ''
+            options.append(f'<a data-variant="{key}" href="{key}.html"{active}><span>{e(choice(other))}{subtitle}</span><b>{money(other["price"])} / кг</b></a>')
+        return (f'<details class="fish-choices"><summary><b>{e(label)}</b><span>Другой вес</span>{icon("down")}</summary>'
+                f'<nav aria-label="Примерный вес одной рыбы">{"".join(options)}</nav></details>')
     if i in flavours:
         items="".join(f'<button class="chip" aria-pressed="false" data-roe="{v}">{roe[v]}</button>' for v in flavours[i])
         return f'<div class="label"><h2 id="roe-pick">Выберите икру</h2></div><div class="chips" role="group" aria-labelledby="roe-pick">{items}</div>'
@@ -177,6 +211,12 @@ def photo_list(p,group,cray):
 def purchase(p,cray):
     if not p["available"]:return '<a class="primary available-options" href="#similar">Посмотреть другие варианты</a>'
     label={"кг":"Вес заказа","шт.":"Количество","упак.":"Количество упаковок"}[p["unit"]]
+    after = ""
+    if whole(p):
+        label = "Количество рыб"
+        after = '<p class="weigh-note">Точную стоимость согласуем после взвешивания.</p>'
+    elif p["category"] in whole_categories:
+        label = "Количество рыб"
     calc='<button class="text" data-open="calc">'+icon("calc")+'Сколько взять?</button>' if cray else ''
     extra=""
     if cray and p["format"]=="Живые" and products["p16"]["available"]:
@@ -184,7 +224,7 @@ def purchase(p,cray):
     return f'''<div class="label"><h2 id="quantity-label">{label}</h2>{calc}</div>
 <div class="portions"><div class="step" id="weight"><button data-by="-1" aria-label="Уменьшить количество">{icon("minus")}</button><strong><input id="quantity" aria-labelledby="quantity-label" maxlength="6" value="1" inputmode="numeric"><span id="unit"></span></strong><button data-by="1" aria-label="Увеличить количество">{icon("plus")}</button></div><div class="count" id="pieces" aria-live="polite"></div></div>
 <p id="quantity-error" role="alert"></p>{extra}
-<div class="buy" id="buy"><button class="primary" id="add" disabled>{icon("bag")}<span id="add-text">В корзину</span><span id="cost" aria-live="polite"></span></button></div>
+<div class="buy" id="buy"><button class="primary" id="add" disabled>{icon("bag")}<span id="add-text">В корзину</span><span id="cost" aria-live="polite"></span></button></div>{after}
 <noscript><a class="text" href="tel:+375299737895">Позвонить для заказа</a></noscript>'''
 
 def detail(sym,label,body,hint=''):
@@ -215,45 +255,71 @@ def recs(p,group):
         if key in ("u14","u15"):
             matches=["p148","p149","p146"] if key=="u14" else ["p149","p148","p146"]
         return cards("Похожие товары",matches[:3],"similar")
-    if key=="p16":return cards("Живые раки для варки",["p6","p8","p10"])
-    if group=="crayfish" and p["format"]=="Живые":return ""
-    if group=="crayfish" or group=="gifts":
-        regular=["p78","p72","p67"] if key not in flavours else ["p72","p67","p71"]
-    elif group=="roe":regular=["p72","p7","p67"]
-    elif p["category"]=="holodnoe-kopchenie":regular=["p78","p9","p84"]
-    elif group=="fish": regular=["p122","p129","p78"]
-    elif group=="shrimp": regular=["p129","p142","p135"]
-    elif p["category"]=="kraby":regular=["p9","p115","p78"]
-    elif p["category"]=="ustricy": regular=["p78","p110","p72"]
-    else: regular=["p122","p142","p129","p135"]
     result=""
     if key in upgrades:
         result=cards("Больше в одном боксе",upgrades[key],"upgrades",p["price"])
-    result+=cards("К ракам на стол" if group=="crayfish" else "Добавить к столу",[x for x in regular if x!=key][:3])
+    if group=="crayfish" and p["format"]=="Живые":
+        return ""  # Spice checkbox next to the quantity picker.
+    if key in pairings:
+        result+=paired(key)
+        # Boiled crayfish sizes can change without a page load.
+        if group=="crayfish" and p["format"]=="Варёные":
+            for variant in groups[key]:
+                if variant != key:
+                    result+=f'<template data-pair-for="{variant}">{paired(variant)}</template>'
     if group!="crayfish" and matches:
+        shown=pairings.get(key,{}).get("items",{})
+        matches=[other for other in matches if other not in shown and other not in upgrades.get(key,[])]
         result+=cards("Ещё в разделе",matches[:3],"similar")
     return result
 
-def cards(label,items,kind="extras",base=None):
+def paired(key):
+    rule=pairings[key]
+    return cards(rule["title"],rule["items"],first=rule["first"])
+
+def cards(label,items,kind="extras",base=None,first=3):
     links=[]
     for i in items:
         p=products[i]
         if not p["available"]:continue
         g=categories[p["category"]]["group"]
         name=title(p,g)
-        if g=="crayfish":name+=" · "+choice(p)
+        if g=="crayfish" and i!="p16":name+=" · "+choice(p)
         elif i in boxes:name+=" · "+boxes[i][0]
         elif p["category"]=="kraby" and choice(p):name+=" · "+choice(p)
+        elif re.fullmatch(r"0[.,]\d+\s*кг",p["format"]):
+            name+=" · "+str(round(float(p["format"].replace(",",".").split("кг")[0])*1000))+" г"
         elif p["format"]:name+=" · "+tid(p["format"])
+        elif i=="p138":name+=" · 400 г"
         extra=""
         if base is not None:extra='<span class="bonus">+'+money(p["price"]-base)+' за набор</span>'
         price=money(p['price'])
-        if i in flavours or kind!="extras":
+        hint=""
+        if kind=="extras":
+            hint=f'<p class="pair-hint">{e(items[i])}</p>'
+        if i in flavours or kind!="extras" or whole(p):
             action=f'<a href="{i}.html" class="text">{"Выбрать икру" if i in flavours else "Выбрать"}</a>'
+        elif p["unit"]=="кг":
+            action=(f'<button class="extra weight-extra" data-extra="{i}" aria-haspopup="dialog" '
+                    f'aria-label="Выбрать вес · {e(name)}">Выбрать вес</button>')
         else:
             action=f'<button class="circle extra" data-extra="{i}" aria-label="Добавить · {e(name)}">{icon("plus")}</button>'
-        links.append(f'<article><a href="{i}.html"><img src="{img(p)}" alt="" loading="lazy">{extra}<h3>{e(name)}</h3></a><div><b>{price} <small>/ {p["unit"]}</small></b>{action}</div></article>')
-    return f'<section class="also {kind}" id="{kind}"><h2>{label}</h2><div class="recs">{"".join(links)}</div></section>' if links else ""
+        picture=f'<img src="{img(p)}" alt="" loading="lazy">'
+        if kind=="extras" and first>1:
+            picture=f'<span class="pair-pic">{picture}</span>'
+        links.append(f'<article><a href="{i}.html">{picture}{extra}<h3>{e(name)}</h3>{hint}</a><div><b>{price} <small>/ {p["unit"]}</small></b>{action}</div></article>')
+    if not links:return ""
+    head=f'<h2>{e(label)}</h2>'
+    if kind=="extras":
+        first=min(len(links),first)
+        controls=""
+        if len(links)>1:
+            controls=(f'<div class="pair-controls" hidden><button class="circle" data-dir="-1" aria-label="Предыдущее дополнение" aria-controls="pair-list">{icon("prev")}</button>'
+                      f'<button class="circle" data-dir="1" aria-label="Следующее дополнение" aria-controls="pair-list">{icon("next")}</button></div>')
+        return (f'<section class="also extras" id="extras" data-visible="{first}" aria-labelledby="pair-title">'
+                f'<div class="pair-head"><h2 id="pair-title">{e(label)}</h2>{controls}</div>'
+                f'<div class="recs" id="pair-list">{"".join(links)}</div></section>')
+    return f'<section class="also {kind}" id="{kind}">{head}<div class="recs">{"".join(links)}</div></section>'
 
 def build(p):
     i=p["id"]
@@ -283,7 +349,7 @@ def build(p):
     fields["class"]=page_type
     page=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template)
     page=page.replace(f'<a href="../{route}.html">{category}</a>',f'<a href="../{route}.html" aria-current="location">{category}</a>')
-    page=page.replace('<use href="#',f'<use href="{icon_path}#')
+    page=page.replace("<body>", "<body>"+icons)
     (ROOT/"products"/(i+".html")).write_text(page,encoding="utf-8")
 
 for p in products.values():

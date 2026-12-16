@@ -173,3 +173,97 @@ details p{overflow-wrap:anywhere}
   .live .unit{padding-bottom:6px}
   .count{font-size:.82rem}
 }
+
+/* Whole fish are sold by count at the rate per kg. */
+.fish-choices summary,.fish-weight{min-height:52px;gap:6px;font-size:1rem}
+.fish-weight{display:flex;align-items:center;font-weight:800;border-bottom:1px solid var(--line)}
+.fish-choices summary span{color:var(--blue);font-weight:800;white-space:nowrap}
+.fish-choices summary .icon{color:var(--blue)}
+.fish-choices nav{display:grid;gap:5px;margin:0 0 12px}
+.fish-choices a{display:flex;align-items:center;justify-content:space-between;font-weight:800;gap:10px;border-radius:10px;padding:9px 14px;font-size:.95rem;min-height:44px;background:#f2f7f9}
+.fish-choices a:hover{background:var(--aqua)}
+.fish-choices a[aria-current]{color:var(--red);background:var(--warm)}
+.fish-choices small{display:block;font-weight:600}
+.weigh-note{color:var(--muted);font-size:.9rem;margin-top:10px;text-align:center}
+.recipe:empty{display:none}
+.choice:has(.weigh-note) .unit{padding-bottom:13px}
+.choice:has(.weigh-note) .portions{flex-wrap:wrap}
+#pieces:empty{display:none}
+
+/* Pairings: stay on the current product while choosing an extra. */
+.pair-head,.pair-controls,.extra-summary{display:flex;align-items:center;gap:12px}
+.pair-head{justify-content:space-between;margin-bottom:22px}
+.pair-head h2{margin:0;text-wrap:balance}
+.pair-controls{flex:none;gap:8px}
+.pair-controls button{color:var(--blue);background:var(--aqua);min-width:44px;min-height:44px}
+.pair-controls button:disabled{opacity:.42}
+.pair-controls button:enabled:hover{background:var(--blue);color:#fff}
+.extras .recs{position:relative;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+.extras .recs::-webkit-scrollbar{display:none}
+.extras article{scroll-snap-align:start}
+.extras .recs h3{margin-bottom:4px}
+.pair-hint{font-size:.93rem;color:var(--muted);margin:0 0 13px}
+.extras a:focus-visible,.extras button:focus-visible{outline-offset:-3px}
+.weight-extra{font-size:.92rem;font-weight:800;min-height:44px;padding:9px 16px;border-radius:24px}
+.extra-summary{margin-bottom:18px}
+.extra-summary img{height:80px;width:88px;object-fit:cover;border-radius:12px}
+.extra-summary p{font-size:.96rem;margin-top:4px;color:var(--muted)}
+#extra-weight .step{max-width:none}
+#extra-weight .step button{width:44px;height:44px;flex:0 0 44px}
+#extra-cost:not(:empty){display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+#extra-cost:not(:empty):before{content:"";height:4px;width:4px;border-radius:50%;background:currentColor}
+#extra-weight .portions{flex-wrap:wrap}
+#extra-qty{width:3.4em;text-align:center;font:inherit;font-size:16px;padding:0;line-height:1.6;border:0}
+#extra-weight .primary{margin-top:18px;flex-wrap:wrap;padding:10px 15px;row-gap:2px}
+#extra-error:not(:empty){color:var(--palette-error);margin-top:10px;font-weight:700;font-size:.9rem}
+@media(min-width:761px){
+  .extras{--pair-gap:clamp(16px,2vw,26px);--visible:3}
+  .extras[data-visible="2"]{--visible:2}
+  .extras:is([data-visible="1"],[data-visible="2"]){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.12fr);gap:var(--pair-gap)}
+  .extras:is([data-visible="1"],[data-visible="2"]) .pair-head{align-items:start;flex-direction:column;justify-content:center;margin-bottom:0;gap:22px}
+  .extras:is([data-visible="1"],[data-visible="2"]) .pair-head h2{font-size:clamp(1.7rem,3vw,2.7rem);max-width:15ch}
+  .pair-pic{border-radius:14px;display:grid;place-items:center;width:100%;aspect-ratio:1.45;background:radial-gradient(circle,#e3f7fb 50%,#fff 50.3% 50.5%,#e2f5fa 50.8%,#d6eff6)}
+  .recs .pair-pic img{width:60%;aspect-ratio:1;box-shadow:0 7px 18px #052b7217;border-radius:11px}
+  .extras[data-visible="1"] .recs{align-items:center}
+  .extras .recs{gap:var(--pair-gap)}
+  .extras .recs article{flex:0 0 calc((100% + var(--pair-gap)) / var(--visible) - var(--pair-gap))}
+  .extras[data-visible="1"] .recs article{flex-basis:min(100%,780px);display:grid;grid-template-columns:min(33%,245px) 1fr;column-gap:24px}
+  .extras[data-visible="1"] article>a{display:grid;grid-template-columns:min(33%,245px) 1fr;column-gap:24px;grid-column:1/-1;grid-row:1/3;align-content:start}
+  .extras[data-visible="1"] img{grid-row:1/3}
+  .extras[data-visible="1"] .pair-hint{align-self:start;margin-bottom:72px}
+  .extras[data-visible="1"] img{align-self:center;aspect-ratio:1.22}
+  .extras[data-visible="1"] h3{align-self:end}
+  .extras[data-visible="1"] article>div{justify-content:start;gap:20px}
+  .extras[data-visible="1"] .recs h3{margin-top:0}
+  .extras[data-visible="1"] article>div{grid-area:2/2;z-index:1;align-self:end}
+}
+@media(max-width:760px){
+  .fish-choices summary,.fish-weight{min-height:45px;font-size:.935rem}
+  .fish-choices summary span,.fish-choices a{font-size:.855rem}
+  .weigh-note{font-size:.815rem;margin-top:8px}
+  .choice:has(.weigh-note) .unit{padding-bottom:9px}
+  .pair-head{gap:10px;margin-bottom:16px}
+  .pair-controls{gap:4px}
+  .pair-head h2{font-size:clamp(1.45rem,6.5vw,1.95rem)}
+  .pair-hint{font-size:.88rem}
+  .extras .recs article:only-child{flex:0 0 100%;max-width:450px}
+  .extras .recs article:only-child img{aspect-ratio:1.5}
+  .extras .recs article>div{gap:7px}
+  .extras .weight-extra{font-size:.84rem;padding-inline:12px}
+  .pair-pic{display:block}
+  .extras .recs b{font-size:.96rem}
+}
+@media(max-width:370px){
+  .fish-choices summary{gap:4px;font-size:.86rem}
+  .fish-choices summary span{font-size:.79rem}
+  .choice:has(.weigh-note) .primary svg{display:none}
+  .extras .recs article{flex-basis:78vw}
+  #extra-weight .count{font-size:.81rem}
+  #extra-weight .portions{gap:5px}
+  #extra-weight .primary{font-size:.95rem;gap:7px}
+}
+@media(min-width:761px) and (max-width:960px){
+  .extras .weight-extra{font-size:.815rem;padding-inline:10px}
+  .extras .recs article>div{gap:6px}
+  .extras .recs b{font-size:.915rem}
+}
