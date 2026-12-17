@@ -376,35 +376,81 @@ html:has(.market-dialog[open]){overflow:hidden}
  .market-mast:has(.art-seafood) h1{font-size:clamp(1.42rem,6.2vw,2rem)}
  .market-mast:has(.art-crayfish,.art-gifts) h1{font-size:clamp(1.5rem,7.25vw,2rem)}
 }
-#portions:not([hidden]){margin:38px 0 12px;scroll-margin-top:20px;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:clamp(20px,3vw,42px);padding:clamp(24px,3.4vw,46px);border-radius:22px;background:linear-gradient(108deg,#e6f8fc,#caeff9 68%,#9cdff1);align-items:center}
-#portions h2{font:700 clamp(1.75rem,2.5vw,2.6rem)/1.1 Oswald,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
-.portion-types,.portion-people,.party-step,.portion-result{display:flex;align-items:center;gap:10px}
-.portion-people{margin:18px 0 12px;font-weight:800;gap:18px}
-.party-step{background:white;border-radius:30px;gap:0}
-#portions button{border-radius:26px;color:var(--navy);font-weight:800;min-height:44px}
-.party-step button{width:44px;font-size:22px}
-.party-step button:hover{background:#052b7212}
-#party-count{font-weight:800;width:48px;text-align:center;font-size:18px}
-#party-error:not(:empty){font-size:14px;margin-bottom:10px;color:#922f16}
-#portions .portion-types button{background:#fff;padding:0 17px;font-size:14px}
-#portions .portion-types [aria-pressed=true]{color:#9d2b11;box-shadow:inset 0 0 0 2px #e25734;background:#fff2eb}
-.portion-result{flex-direction:column;align-items:stretch;text-align:center}
-.portion-result strong{font-size:clamp(1rem,1.6vw,1.28rem)}
-.portion-result span{font-size:.93rem;color:#314754}
-#portions .market-primary{margin-top:10px;padding:12px;line-height:1.3;font-size:1rem}
-#portions .market-primary[aria-disabled]{opacity:.52}
-@media(max-width:850px){
- #portions:not([hidden]){grid-template-columns:1fr 1fr;gap:20px 14px}
- .portion-settings{display:grid;grid-column:1/-1;justify-items:center}
- .portion-people{margin:14px 0 10px}
- .portion-result{gap:4px}
+/* Shared serving planner, with an animated pot on the home page. */
+#calculator{padding-block:clamp(20px,3vw,42px);background:#fff;scroll-margin-top:8px}
+.serving-plan:not([hidden]){
+  --plan-blue:var(--palette-primary);--plan-padding:clamp(24px,3vw,40px);
+  display:grid;gap:16px;align-items:center;
+  padding:var(--plan-padding);border-radius:24px;color:var(--palette-ink);
+  background:linear-gradient(112deg,#dff5fb,#bfeaf6);
 }
-@media(max-width:560px){
- #portions:not([hidden]){padding:22px 16px;grid-template-columns:1fr;gap:16px}
- .portion-result{display:grid;grid-template-columns:1fr auto;text-align:left;gap:4px}
- .portion-result strong{font-size:.9rem}
- .portion-result span{font-size:.8rem}
- #portions .market-primary{align-self:center;grid-area:1/2/3/3;font-size:.83rem;margin:0;padding:10px 12px;text-align:center}
+#calculator .serving-plan{grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));column-gap:clamp(16px,2vw,30px)}
+#portions:not([hidden]){margin:28px 0 12px;scroll-margin-top:20px;grid-template-columns:1.25fr 1fr 1fr}
+.serving-plan h2{margin:0;font:700 clamp(28px,3.5vw,48px)/1.13 Oswald,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
+#calculator-title,#guest-form,#serving-hint{grid-column:2/-1}
+#calculator .cooker-v4{grid-area:1/1/5/2;width:100%;margin:0 auto}
+#calculator .cooker-v4-stage{margin:0 auto;width:min(400px,100%)}
+#serving-hint{font-size:14px;line-height:1.5;color:#314754;max-width:100%;margin:0}
+#guest-form,.portion-settings,.portion-people,.party-step,.portion-types{display:flex;align-items:center}
+#guest-form{justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
+.portion-settings{flex-direction:column;align-items:flex-start;gap:14px}
+.portion-settings h2{font-size:clamp(24px,2.45vw,36px)}
+.portion-people{gap:14px;font-weight:800}
+.party-step,.portion-types{background:white;border-radius:28px;padding:3px;color:var(--plan-blue)}
+.serving-plan button{background:none;border:none;color:inherit;min-height:44px;border-radius:28px;font:inherit;font-weight:800;cursor:pointer}
+.serving-plan button:disabled{opacity:.4;cursor:default}
+.party-step input{background:none;border:0;min-width:0;width:52px;text-align:center;font:800 20px/1.3 Manrope,sans-serif;color:var(--palette-ink);padding:0;border-radius:8px;font-variant-numeric:tabular-nums}
+.party-step button{width:44px;font-size:24px;padding:0}
+.serving-plan .portion-types button{padding-inline:18px;font-size:15px}
+.serving-plan .portion-types [aria-pressed="true"]{background:var(--plan-blue);color:white}
+.portion-error{flex-basis:100%;font-size:14px;color:var(--palette-error);margin:0}
+.portion-error:empty{display:none}
+.portion-result{display:flex;flex-direction:column;align-self:stretch;align-items:stretch;gap:5px;background:#fff;border-radius:17px;padding:clamp(16px,1.7vw,24px)}
+.portion-result strong{font-size:clamp(16px,1.5vw,20px);line-height:1.3;letter-spacing:-.025em;font-weight:800}
+.portion-result span{font-size:15px;color:#425a64;margin-bottom:14px;line-height:1.4}
+.portion-choice{display:flex;justify-content:center;align-items:center;margin-top:auto;min-height:48px;padding:10px 12px;line-height:1.3;font-weight:800;font-size:16px;text-align:center;border-radius:28px;background:var(--plan-blue);color:#fff;text-decoration:none}
+.portion-choice[aria-disabled]{opacity:.52;cursor:default}
+@media(hover:hover){
+ .portion-choice[href]:hover{color:#fff;background:#0a449e}
+ .serving-plan button:enabled:not([aria-pressed=true]):hover{background:#e2f6fc}
+}
+@media(max-width:960px){
+ #calculator .serving-plan{grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr))}
+ .serving-plan .portion-types button{font-size:14px;padding-inline:12px}
+ .portion-people{gap:9px;font-size:15px}
+ .portion-result{padding:15px}
+ .portion-choice{font-size:14px}
+ #portions:not([hidden]){grid-template-columns:1.34fr 1fr 1fr;gap:12px;padding:22px 18px}
+}
+@media(max-width:800px){
+ #calculator .serving-plan,#portions:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;margin-inline:auto}
+ #calculator-title,#guest-form,#serving-hint,.portion-settings{grid-column:1/-1}
+ #calculator .cooker-v4{grid-area:2/1/3/-1;max-width:260px}
+ #calculator-title,.portion-settings h2{text-align:center;font-size:clamp(26px,5.6vw,34px)}
+ .portion-settings{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:12px}
+ .portion-settings h2,.portion-error{grid-column:1/-1}
+ .portion-error{order:3}
+ #serving-hint{text-align:center;margin-inline:auto}
+}
+@media(max-width:525px){
+ #calculator .serving-plan,#portions:not([hidden]){padding:20px 14px 16px;border-radius:20px;gap:10px}
+ #calculator .cooker-v4{width:min(65%,210px)}
+ #calculator-title,.portion-settings h2{font-size:clamp(23px,7.1vw,32px)}
+ #guest-form,.portion-settings{display:flex;flex-direction:column;align-items:stretch;gap:10px}
+ .portion-people{justify-content:space-between;padding-inline:4px;font-size:17px}
+ .serving-plan .portion-types button{flex:1;font-size:15px}
+ .party-step,.portion-types{padding:2px}
+ .portion-result{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:13px;border-radius:15px}
+ .portion-result strong{font-size:15px}
+ .portion-result span{font-size:13px;margin:0}
+ .portion-choice{grid-area:1/2/3/3;margin:0;font-size:14px;min-height:44px;min-width:8.8em;padding-inline:10px}
+ #serving-hint{font-size:13px;text-align:left;margin:2px 3px 0}
+}
+@media(max-width:374px){
+ #calculator .serving-plan,#portions:not([hidden]){padding-inline:10px}
+ .portion-result{gap:3px 6px;padding:10px}
+ .portion-result strong{font-size:14px}
+ .portion-choice{font-size:13px;padding-inline:9px;min-width:8.1em}
 }
 .market-page .shop-footer .wrap{width:min(1240px,91%);display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 24px}
 .market-page .shop-footer :is(nav,p,small){margin:0}

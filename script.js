@@ -150,20 +150,32 @@ orbitButtons.forEach((button,index)=>{
 
 
 const guests=document.getElementById('guests'),error=document.getElementById('guest-error');
-const sideWeight=document.getElementById('side-weight'),mainWeight=document.getElementById('main-weight');
+const cookingOptions=document.querySelectorAll('#guest-form [data-kind]');
+function syncCooking() {
+ const live=document.querySelector('#guest-form [data-kind="live"]').getAttribute('aria-pressed')==='true';
+ document.getElementById('serving-hint').textContent=live
+   ? 'Для домашней варки выберите размер раков и добавьте специи по вкусу.'
+   : 'Варим с укропом и сушёным апельсином. Размер раков выберете на следующем шаге.';
+ return live?'p6':'p7';
+}
+for(const option of cookingOptions)option.addEventListener('click',()=>{
+ for(const button of cookingOptions)button.setAttribute('aria-pressed',String(button===option));
+ updateGuests();
+});
 const sideChoice=document.getElementById('side-choice'),mainChoice=document.getElementById('main-choice');
 const less=document.getElementById('less'),more=document.getElementById('more');
 const format=new Intl.NumberFormat('ru-BY',{maximumFractionDigits:1});
 let lastValid=4;
 function updateGuests(announce=true){
+ const product=syncCooking();
  const raw=guests.value.trim(),count=Number(raw),valid=/^\d{1,3}$/.test(raw)&&count>=1&&count<=999;
  if(!valid){
-  guests.setAttribute('aria-invalid','true');error.textContent='Укажите целое число от 1 до 999.';sideWeight.textContent=mainWeight.textContent='—';sideChoice.hidden=mainChoice.hidden=true;less.disabled=more.disabled=false;document.getElementById('calc-status').textContent=error.textContent;
+  guests.setAttribute('aria-invalid','true');error.textContent='Укажите целое число от 1 до 999.';for(const link of [sideChoice,mainChoice]){link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.textContent='Выбрать вес';}less.disabled=more.disabled=false;document.getElementById('calc-status').textContent=error.textContent;
   document.dispatchEvent(new CustomEvent('fishcity:guests',{detail:{count:lastValid,previous:lastValid,valid:false}}));return;
  }
  const previous=lastValid;lastValid=count;guests.removeAttribute('aria-invalid');error.textContent='';less.disabled=count===1;more.disabled=count===999;
- sideWeight.textContent=format.format(count/2);mainWeight.textContent=format.format(count);
- for(const [link,weight] of [[sideChoice,count/2],[mainChoice,count]]){link.hidden=false;link.href=BASE+'products/p7.html?weight='+weight+'&guests='+count+'&meal='+(link===sideChoice?'side':'main');link.textContent='Выбрать '+format.format(weight)+' кг';}
+
+ for(const [link,weight] of [[sideChoice,count/2],[mainChoice,count]]){link.removeAttribute('aria-disabled');link.href=BASE+'products/'+product+'.html?weight='+weight+'&guests='+count+'&meal='+(link===sideChoice?'side':'main');link.textContent='Выбрать '+format.format(weight)+' кг';}
  sideChoice.setAttribute('aria-label',sideChoice.textContent+' к другим блюдам');mainChoice.setAttribute('aria-label',mainChoice.textContent+' как главное блюдо');
  if(announce)document.getElementById('calc-status').textContent='К другим блюдам — '+format.format(count/2)+' кг. Раки как главное блюдо — '+count+' кг.';
  document.dispatchEvent(new CustomEvent('fishcity:guests',{detail:{count,previous,valid:true}}));

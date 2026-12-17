@@ -1,4 +1,4 @@
-<section id="portions" aria-labelledby="portions-title" hidden>
+<section id="portions" class="serving-plan" aria-labelledby="portions-title" hidden>
   <div class="portion-settings">
     <h2 id="portions-title">Сколько раков взять?</h2>
     <div class="portion-people">
@@ -9,12 +9,12 @@
         <button type="button" id="party-more" aria-label="На одного гостя больше">+</button>
       </div>
     </div>
-    <p id="party-error" role="status"></p>
+    <p id="party-error" class="portion-error" role="status"></p>
     <div class="portion-types" role="group" aria-label="Каких раков выбрать">
       <button type="button" data-kind="boiled" aria-pressed="true">Варёные</button>
       <button type="button" data-kind="live" aria-pressed="false">Живые</button>
     </div>
   </div>
-  <div class="portion-result"><strong>К другим блюдам</strong><span>По 500 г на гостя</span><a class="market-primary" data-portion="side"></a></div>
-  <div class="portion-result"><strong>Как главное блюдо</strong><span>По 1 кг на гостя</span><a class="market-primary" data-portion="main"></a></div>
+  <div class="portion-result"><strong>К другим блюдам</strong><span>По 500 г на гостя</span><a class="portion-choice" data-portion="side"></a></div>
+  <div class="portion-result"><strong>Основное блюдо</strong><span>По 1 кг на гостя</span><a class="portion-choice" data-portion="main"></a></div>
 </section>

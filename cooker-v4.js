@@ -48,9 +48,10 @@
   const finalScale=pileBox.height*1.3/drop.offsetHeight;
   const finalPose=`translate(-50%,${landing}px) rotate(${target[2]}deg) scale(${finalScale})`;
   const options={duration:1150,easing:'cubic-bezier(.25,.4,.35,1)',fill:'forwards'};
+  const lift=stageBox.width<=260?Math.min(12,stageBox.height*.08):stageBox.height*.28;
   const move=drop.animate([
-   {opacity:0,transform:'translate(-50%,-100px) rotate(-18deg) scale(.9)'},
-   {offset:.18,opacity:1,transform:'translate(-50%,-65px) rotate(4deg) scale(.94)'},
+   {opacity:0,transform:`translate(-50%,${-lift}px) rotate(-18deg) scale(.72)`},
+   {offset:.18,opacity:1,transform:`translate(-50%,${-.65*lift}px) rotate(4deg) scale(.84)`},
    {offset:.72,opacity:1,transform:`translate(-50%,${landing-3}px) rotate(${target[2]-7}deg) scale(${finalScale*1.07})`},
    {opacity:1,transform:finalPose}
   ],options);

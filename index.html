@@ -15,10 +15,10 @@
 <link rel="stylesheet" href="cooker-v4.css">
 <link rel="stylesheet" href="theme.css?v=f24643562981">
 <script src="header.js" defer></script>
-<script src="script.js?v=e828a60d569e" defer></script>
-<script src="cooker-v4.js?v=2a84c39bc2c4" defer></script>
+<script src="script.js?v=da330c225e78" defer></script>
+<script src="cooker-v4.js?v=db07f79ad6ee" defer></script>
 <script src="shop.js?v=b5974f657f20" defer></script>
-<link rel="stylesheet" href="checkout.css?v=c4759f8174f6"><link rel="stylesheet" href="market.css?v=b37db78a8ffb"></head>
+<link rel="stylesheet" href="checkout.css?v=c4759f8174f6"><link rel="stylesheet" href="market.css?v=9332ec7819d0"></head>
 <body class="food-palette palette-sky-coral market-page">
 <a class="skip" href="#main">К содержимому</a>
 <header class="fc-header" data-fc-header>
@@ -115,11 +115,13 @@
 </section>
 </div>
 
-<section class="calculator" id="calculator" aria-labelledby="calculator-title">
-<div class="wrap"><header class="calculator-heading"><span class="eyebrow">ПЛАНИРУЕМ ВЕС ЗАКАЗА</span><h2 id="calculator-title">Сколько раков взять?</h2><p>Укажите число гостей и сравните два варианта: к другим блюдам или как основное блюдо.</p></header><div class="calculator-grid"><div class="calc-intro"><!-- cooker-v4:start -->
+<section id="calculator" aria-labelledby="calculator-title">
+  <div class="wrap serving-plan">
+    <h2 id="calculator-title">Сколько раков взять?</h2>
+    <!-- cooker-v4:start -->
 <div class="cooker-v4" data-cooker-v4>
   <svg class="cooker-v4-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><clipPath id="cooker-v4-silhouette" clipPathUnits="objectBoundingBox"><path transform="scale(.0006510416667 .0009765625)" d="M230 292 C230 210 470 147 763 147 C1055 147 1295 210 1295 292 L1310 425 L1286 807 C1278 894 1054 968 769 969 C485 969 248 895 236 807 L212 425 L218 355 Z"/><path transform="scale(.0006510416667 .0009765625)" d="M230 299 C170 278 92 250 55 267 C15 283 5 326 22 366 C44 415 124 449 214 478 L220 421 C161 403 96 380 74 354 C62 341 65 320 80 315 C98 307 166 329 222 344 Z"/><path transform="scale(.0006510416667 .0009765625)" d="M1306 299 C1366 278 1444 250 1481 267 C1521 283 1531 326 1514 366 C1492 415 1412 449 1322 478 L1316 421 C1375 403 1440 380 1462 354 C1474 341 1471 320 1456 315 C1438 307 1370 329 1314 344 Z"/><path transform="scale(.0006510416667 .0009765625)" d="M596 961 C596 945 940 945 940 961 L950 1017 C912 1027 624 1027 586 1017 Z"/><path transform="scale(.0006510416667 .0009765625)" d="M528 978 L556 963 L584 980 L570 1024 L520 1024 Z"/><path transform="scale(.0006510416667 .0009765625)" d="M1008 978 L980 963 L952 980 L966 1024 L1016 1024 Z"/></clipPath></defs></svg>
-  <div class="cooker-v4-heading"><span class="cooker-v4-tag">Варим для компании</span><span id="cooker-v4-guests">Гостей за столом: 4</span></div>
+  <span id="cooker-v4-guests" hidden></span>
   <div class="cooker-v4-stage" aria-hidden="true">
     <div class="cooker-v4-glow"></div>
     <img class="cooker-v4-pot" src="assets/optimized/pot-boiling-v4-clean.webp" alt="" width="1536" height="1024" loading="lazy">
@@ -129,20 +131,28 @@
     <div class="cooker-v4-splash" id="cooker-v4-splash"><i></i><i></i><i></i></div>
     <div class="cooker-v4-steam"><i></i><i></i><i></i></div>
   </div>
-  <details class="cooker-v5-details" open><summary>О приготовлении</summary>
-  <p class="cooker-v4-note">Варёные — с укропом и сушёным апельсином.<br>Для своего рецепта выбирайте живых раков.</p>
-  <div class="cooker-v4-links"><a href="varenye-raki.html">Выбрать варёных</a><a href="zhivye-raki.html">Сварить дома</a></div>
-  </details>
 </div>
-<!-- cooker-v4:end --></div>
-<div class="calc-panel">
-<form id="guest-form" novalidate><label for="guests">Сколько вас будет?</label><div class="stepper"><button type="button" id="less" aria-label="Убрать одного гостя">−</button><input id="guests" value="4" inputmode="numeric" autocomplete="off" aria-describedby="guest-error" aria-label="Количество гостей"><button type="button" id="more" aria-label="Добавить одного гостя">+</button></div><p id="guest-error" class="error"></p></form>
-<div class="weight-result weight-result-side"><span>К другим блюдам</span><div><strong id="side-weight">2</strong><span>кг</span></div><a id="side-choice" class="button white" href="products/p7.html?weight=2&amp;guests=4&amp;meal=side">Выбрать 2 кг</a></div>
-<div class="weight-result weight-result-main"><span>Раки — главное блюдо</span><div><strong id="main-weight">4</strong><span>кг</span></div><a id="main-choice" class="button outline-white" href="products/p7.html?weight=4&amp;guests=4&amp;meal=main">Выбрать 4 кг</a></div>
-<p class="calc-note">Вес ориентировочный: 0,5 или 1 кг на гостя. Учитывайте аппетит и другие блюда. Выберите вес, затем размер раков — вес перенесётся в корзину после добавления товара.</p>
-<p class="sr-only" id="calc-status" role="status" aria-atomic="true"></p>
-</div>
-</div></div>
+<!-- cooker-v4:end -->
+    <form id="guest-form" novalidate>
+      <div class="portion-people">
+        <label for="guests">Гостей</label>
+        <div class="party-step">
+          <button type="button" id="less" aria-label="Убрать одного гостя">−</button>
+          <input id="guests" value="4" inputmode="numeric" maxlength="3" autocomplete="off" aria-describedby="guest-error">
+          <button type="button" id="more" aria-label="Добавить одного гостя">+</button>
+        </div>
+      </div>
+      <div class="portion-types" role="group" aria-label="Каких раков выбрать">
+      <button type="button" data-kind="boiled" aria-pressed="true">Варёные</button>
+      <button type="button" data-kind="live" aria-pressed="false">Живые</button>
+    </div>
+      <p id="guest-error" class="portion-error"></p>
+    </form>
+    <div class="portion-result"><strong>К другим блюдам</strong><span>По 500 г на гостя</span><a id="side-choice" class="portion-choice" href="products/p7.html?weight=2&amp;guests=4&amp;meal=side">Выбрать 2 кг</a></div>
+    <div class="portion-result"><strong>Основное блюдо</strong><span>По 1 кг на гостя</span><a id="main-choice" class="portion-choice" href="products/p7.html?weight=4&amp;guests=4&amp;meal=main">Выбрать 4 кг</a></div>
+    <p id="serving-hint">Варим с укропом и сушёным апельсином. Размер раков выберете на следующем шаге.</p>
+    <p class="sr-only" id="calc-status" role="status" aria-atomic="true"></p>
+  </div>
 </section>
 
 <div class="palette-sizes-shell">

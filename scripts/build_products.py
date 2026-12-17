@@ -206,6 +206,10 @@ def photo_list(p,group,cray):
                (last,badge+" заказывается отдельно" if not live else "Смесь специй продаётся отдельно",'<span class="gift-label">'+badge+'</span>',"")]
     else:
         shots=[(p,e(p["title"] if p["id"] not in boxes else title(p,group)+" · "+boxes[p["id"]][0]),expand,"")]
+        if p["id"] == "p146":
+            heart = "assets/photos/p146-heart.jpg"
+            shots.append(({"image":heart,"imageFull":heart,"imageWidth":1280,"imageHeight":853},
+                          "22 варёных рака S в деревянной коробке в форме сердца", "", 'loading="lazy"'))
     photo=""
     dots=""
     for n,(asset,alt,extra,attr) in enumerate(shots):
@@ -440,7 +444,7 @@ for p in products.values():
 for path in ROOT.glob("*.html"):
     page=read(path)
     updated=re.sub(r'shop\.js\?v=[a-f0-9]+','shop.js?v='+revisions["shop"],page)
-    for file in ("theme.css","checkout.css","shop.css","script.js","market.css"):
+    for file in ("theme.css","checkout.css","shop.css","script.js","market.css","cooker-v4.js"):
         updated=re.sub(re.escape(file)+r"\?v=[a-f0-9]+",file+"?v="+revision(file),updated)
     if path.stem in seo:
         entry=seo[path.stem]
