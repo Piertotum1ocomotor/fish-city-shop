@@ -1,0 +1,153 @@
+"""JSON-LD for the static storefront. Generated during the normal site build."""
+import json
+import os
+import re
+from urllib.parse import urlsplit
+
+BASE = os.environ.get("FISH_CITY_URL", "https://piertotum1ocomotor.github.io/fish-city-shop/").rstrip("/") + "/"
+assert urlsplit(BASE).scheme in ("http", "https") and urlsplit(BASE).netloc
+SHOP = BASE + "#shop"
+SITE = BASE + "#website"
+PHONE = "+375299737895"
+SERVICE = {"dostavka": "Доставка", "oplata": "Оплата", "kontakty": "Контакты"}
+UNITS = {"кг": ("KGM", "кг"), "шт.": ("H87", "шт."), "упак.": ("XPK", "упак.")}
+# Also exported to catalog-cards.js so the initial visible list uses the same order.
+WINDOW = 16
+FIRST = {
+    "all": ["p7","p35","p122","p78","p101","p129","p52","p142"],
+    "fish": ["p35","p52","p18","p68","p42","p49","p72","p25"],
+    "seafood": ["p129","p107","p142","p137","p111","p128","p135","p140"],
+    "roe": ["p78","p81","p87","p91"],
+    "shrimp": ["p122","p115","p120","p114"],
+    "gifts": ["p146","p148","p154","p145"]
+}
+
+
+def url(key):
+    if key == "index":
+        return BASE
+    return BASE + ("products/" if re.fullmatch(r"[pu]\d+", key) else "") + key + ".html"
+
+
+def entity(identifier):
+    return {"@id": identifier}
+
+
+def store(detailed=False):
+    result = {"@type":"OnlineStore", "@id":SHOP, "url":BASE, "name":"Fish City",
+              "logo":BASE+"assets/logo.svg", "telephone":PHONE, "areaServed":"BY"}
+    if detailed:
+        result.update(
+            sameAs=["https://www.instagram.com/fishcity.by/","https://t.me/Fish_City_By"],
+            contactPoint={"@type":"ContactPoint", "telephone":PHONE, "contactType":"Заказы и консультации",
+                          "areaServed":"BY","availableLanguage":"ru",
+                          "hoursAvailable":{"@type":"OpeningHoursSpecification","opens":"09:00","closes":"19:30",
+                                            "dayOfWeek":["https://schema.org/"+d for d in
+                                                         ("Monday","Tuesday","Wednesday","Thursday","Friday","Saturday")]}})
+    return result
+
+
+def website():
+    return {"@type":"WebSite","@id":SITE,"name":"Fish City","url":BASE,"inLanguage":"ru-BY","publisher":entity(SHOP)}
+
+
+def trail(crumbs):
+    entries = [{"@type":"ListItem","position":i,"name":name,"item":url(key)}
+               for i,(key,name) in enumerate(crumbs,1)]
+    return {"@type":"BreadcrumbList", "@id":url(crumbs[-1][0])+"#breadcrumbs","itemListElement":entries}
+
+
+def product(p, card, category, family, box):
+    key = p["id"]
+    size = card["variant"] or (p["format"].replace(".",",") if p["available"] else "")
+    if key == "p138":
+        size = "400 г"
+    name = card["name"]
+    if size and size not in name:
+        name += " · " + size
+    images = [BASE + (p.get("imageFull") or p["image"])]
+    if key == "p146":
+        images.append(BASE+"assets/photos/p146-heart.jpg")
+    result = {"@type":"Product","@id":url(key)+"#product","name":name,"url":url(key),
+              "description":p["description"].replace("\n"," "),"image":images,"category":category,"sku":key}
+    if size:
+        result["size"] = size
+    if len(family)>1:
+        result["inProductGroupWithID"] = "fc-" + card["family"]
+    for brand in ("Охотоморье","Admiral Husso","Vici","Камча"):
+        if brand in p["title"]:
+            result["brand"] = {"@type":"Brand","name":brand}
+            break
+    if box:
+        result["additionalProperty"]=[{"@type":"PropertyValue","name":"Что в наборе","value":", ".join(box)}]
+    if p["available"]:
+        code, unit = UNITS[p["unit"]]
+        price = p["price"]
+        assert isinstance(price,(int,float)) and price>0, key
+        spec = {"@type":"UnitPriceSpecification","price":price,"priceCurrency":"BYN",
+                "referenceQuantity":{"@type":"QuantitativeValue","value":1,"unitCode":code,"unitText":unit}}
+        result["offers"]={"@type":"Offer","url":url(key),"seller":entity(SHOP),
+                          "priceCurrency":"BYN","price":price,"priceSpecification":spec,
+                          "availability":"https://schema.org/InStock"}
+    else:
+        # No price is displayed for these products. Do not create a zero-price offer.
+        result["additionalProperty"]=[{"@type":"PropertyValue","name":"Наличие","value":"Временно нет в продаже"}]
+    return result
+
+
+def listing(key, group, prep, products, categories, cards):
+    included = {k:p for k,p in products.items() if p["available"]
+                and (not group or categories[p["category"]]["group"]==group)
+                and (not prep or p["format"]=={"boiled":"Варёные","live":"Живые"}[prep])}
+    ordered = list(dict.fromkeys([k for k in FIRST.get(group or "all",[]) if k in included]+list(included)))
+    if group == "crayfish":
+        ordered.sort(key=lambda k: included[k]["format"]!="Варёные")
+    families = {}
+    for k in ordered:
+        families.setdefault(cards[k]["family"],[]).append(k)
+    entries = []
+    for variants in list(families.values())[:WINDOW]:
+        # Match the Russian numeric order in the variant selector (Л1 precedes M).
+        def sort_key(k):
+            label = cards[k]["variant"]
+            return (0 if label.startswith("Л") else 1,
+                    [int(n) for n in re.findall(r"\d+",label)], label)
+        chosen = min(variants,key=sort_key)
+        entries.append({"@type":"ListItem","position":len(entries)+1,
+                        "url":url(chosen),"name":cards[chosen]["name"]})
+    return {"@type":"ItemList","@id":url(key)+"#items","numberOfItems":len(entries),"itemListElement":entries}
+
+
+def inject(html, key, meta, kind="WebPage", crumbs=None, main=None):
+    page = {"@type":kind,"@id":url(key)+"#page","url":url(key),"name":meta["title"],
+            "description":meta["description"],"inLanguage":"ru-BY","isPartOf":entity(SITE)}
+    shop=store(key in ("index","kontakty"))
+    graph=[page,website(),shop]
+    if key in SERVICE:
+        crumbs=[("index","Главная"),(key,SERVICE[key])]
+    if crumbs:
+        nav=trail(crumbs)
+        page["breadcrumb"]=entity(nav["@id"])
+        graph.append(nav)
+    if key=="index":
+        page["about"]=entity(SHOP)
+    if key=="kontakty":
+        shop.update(legalName="Крестьянское (фермерское) хозяйство «БелАкваРост»",taxID="693340865")
+        page.update({"@type":"ContactPage","mainEntity":entity(SHOP),
+                     "mentions":{"@type":"Place","name":"Самовывоз раков",
+                                 "address":{"@type":"PostalAddress","streetAddress":"ул. Киевская, 12",
+                                            "addressLocality":"Минск","addressCountry":"BY"}}})
+    elif key=="dostavka":
+        main={"@type":"Service","@id":url(key)+"#delivery","name":"Доставка рыбы, раков и морепродуктов",
+              "areaServed":{"@type":"Country","name":"Беларусь"},"provider":entity(SHOP)}
+    elif key=="oplata":
+        page["about"]=entity(SHOP)
+    if main:
+        graph.append(main)
+        page["mainEntity"]=entity(main["@id"])
+    data=json.dumps({"@context":"https://schema.org","@graph":graph},ensure_ascii=False,
+                    allow_nan=False,separators=(",",":")).replace("<",r"\u003c")
+    tag='<script type="application/ld+json" id="fc-schema">'+data+'</script>'
+    html=re.sub(r'<script type="application/ld\+json" id="fc-schema">.*?</script>',"",html,flags=re.S)
+    assert html.count("</head>")==1
+    return html.replace("</head>",tag+"</head>")

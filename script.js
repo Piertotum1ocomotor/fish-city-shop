@@ -118,7 +118,7 @@ function renderOrbitProducts(index){
  });
  orbitProducts.replaceChildren(...cards);
 }
-fetch('catalog-data.json?v=db5256b869da').then(response=>{if(!response.ok)throw new Error('catalog');return response.json();}).then(data=>{allProducts=data.products;renderOrbitProducts(orbitIndex);}).catch(()=>{catalogFailed=true;renderOrbitProducts(orbitIndex);});
+fetch('catalog-data.json?v=5b76ad87a3b5').then(response=>{if(!response.ok)throw new Error('catalog');return response.json();}).then(data=>{allProducts=data.products;renderOrbitProducts(orbitIndex);}).catch(()=>{catalogFailed=true;renderOrbitProducts(orbitIndex);});
 function chooseOrbit(index,moveFocus=false){
  index=(index+orbitItems.length)%orbitItems.length;
  if(index===orbitIndex){if(moveFocus)orbitButtons[index].focus({preventScroll:true});return;}
@@ -193,7 +193,7 @@ motionPreference.addEventListener('change',()=>{
  orbitEffects.forEach(effect=>effect.cancel());scheduleHero();
 });
 const categoryNames={raki:'Варёные раки','ohlazhdennaya-ryba':'Охлаждённая рыба',krevetki:'Креветки',ikra:'Икра'};
-fetch('products.json?v=70e49ebf606c').then(r=>{if(!r.ok)throw new Error('products');return r.json();}).then(products=>{
+fetch('products.json?v=9a37502112d0').then(r=>{if(!r.ok)throw new Error('products');return r.json();}).then(products=>{
  const ids=['p7','p35','p122','p78'],grid=document.getElementById('product-grid');
  for(const id of ids){
  const p=products.find(p=>p.id===id);if(!p)continue;

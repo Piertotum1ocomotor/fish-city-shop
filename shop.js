@@ -16,15 +16,8 @@
   const orderCount = byId('order-count');
   const hasOrder = Boolean(orderDialog && orderContent && orderCount);
   const orderLinks = Array.from(document.querySelectorAll('.order-open'));
-  const pageSize = 16;
-  const firstProducts = {
-    all:['p7','p35','p122','p78','p101','p129','p52','p142'],
-    fish:['p35','p52','p18','p68','p42','p49','p72','p25'],
-    seafood:['p129','p107','p142','p137','p111','p128','p135','p140'],
-    roe:['p78','p81','p87','p91'],
-    shrimp:['p122','p115','p120','p114'],
-    gifts:['p146','p148','p154','p145']
-  };
+  const pageSize = window.fishCityOrder?.size || 16;
+  const firstProducts = window.fishCityOrder?.first || {};
   const maxQuantity = 999;
   const orderKey = 'fish-city-shop-order-v1';
   const selectedWeight = readQuantity(new URL(location.href).searchParams.get('weight') || '', 'кг');
@@ -503,6 +496,21 @@
       link.href=next.href;link.textContent='Найти во всём каталоге →';
     }
   }
+  // Keep the list in JSON-LD consistent with the visible cards after filters or pagination.
+  function syncListing(){
+    const schema = byId('fc-schema');
+    if(!schema || !grid)return;
+    const graph = JSON.parse(schema.textContent);
+    const list = graph['@graph'].find(entry=>entry['@type']==='ItemList');
+    if(!list)return;
+    const base = graph['@graph'].find(entry=>entry['@type']==='WebSite').url;
+    list.itemListElement = Array.from(grid.querySelectorAll('.product-card[data-product-id]'),(card,i)=>{
+      const item=productFor(card.dataset.productId);
+      return {'@type':'ListItem',position:i+1,url:base+'products/'+item.id+'.html',name:listing(item).name};
+    });
+    list.numberOfItems=list.itemListElement.length;
+    schema.textContent=JSON.stringify(graph);
+  }
   function groupItems(items){
     const rows=new Map();
     for(const p of items){
@@ -669,6 +677,7 @@
     function change(p){
       selections.set(listing(p).family,p.id);
       draw(p);
+      syncListing();
       updatePortions();
       (card.querySelector('[aria-pressed=true].grade-option')||card.querySelector('.market-variant select'))?.focus({preventScroll:true});
     }
@@ -837,6 +846,7 @@
     const start=append?grid.querySelectorAll(".product-card").length:0;
     const fresh=cards.slice(start,shown).map(productCard);
     if(append)grid.append(...fresh);else grid.replaceChildren(...fresh);
+    syncListing();
     if(portions) {
       const spices=grid.querySelector('.spice-line');
       if(spices)spices.before(portions);else grid.after(portions);
@@ -1575,7 +1585,7 @@
     if (catalog && canonicalSection(new URL(location.href).searchParams)) return;
     if (status) status.textContent = 'Загружаем каталог…';
     try {
-      const response = await fetch(new URL('catalog-data.json?v=db5256b869da', siteRoot));
+      const response = await fetch(new URL('catalog-data.json?v=5b76ad87a3b5', siteRoot));
       if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
       const data = await response.json();
       categories = new Map(data.categories.map(entry => [entry.id, entry]));

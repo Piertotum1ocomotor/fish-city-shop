@@ -224,6 +224,27 @@
       if(type)url.searchParams.set('roe',type);
       history.replaceState(history.state,'',url);
     }
+    function updateCrayfishDetails(p,tab){
+      byId('cray-description').replaceChildren(...p.description.split('\n').filter(Boolean).map(t=>node('p','',t)));
+      const schema=byId('fc-schema');
+      if(!schema)return;
+      const data=JSON.parse(schema.textContent);
+      const entity=type=>data['@graph'].find(entry=>entry['@type']===type);
+      const base=entity('WebSite').url, url=base+'products/'+p.id+'.html';
+      const item=entity('Product'), doc=entity('ItemPage'), trail=entity('BreadcrumbList');
+      const size=sizeOf(p).weight;
+      Object.assign(item,{'@id':url+'#product',url,sku:p.id,size,
+        name:byId('name').textContent+' · '+size,description:p.description.replaceAll('\n',' '),
+        image:[base+(p.imageFull||p.image)]});
+      item.offers.url=url;
+      item.offers.price=item.offers.priceSpecification.price=p.price;
+      trail['@id']=url+'#breadcrumbs';
+      trail.itemListElement.at(-1).item=url;
+      Object.assign(doc,{'@id':url+'#page',url,name:tab.dataset.title,description:tab.dataset.meta});
+      doc.mainEntity['@id']=item['@id'];
+      doc.breadcrumb['@id']=trail['@id'];
+      schema.textContent=JSON.stringify(data);
+    }
     function switchSize(p){
       current=p;lastSaved=quantityOf(key());
       page.dataset.productPurchase=current.id;
@@ -236,6 +257,7 @@
       const tab=page.querySelector('.size[data-id="'+current.id+'"]');
       document.title=tab.dataset.title;
       document.querySelector('meta[name="description"]').content=tab.dataset.meta;
+      updateCrayfishDetails(current,tab);
       updateURL();render();
     }
     function renderBundle(){
