@@ -27,6 +27,16 @@ header.addEventListener('focusout',()=>setTimeout(()=>{
 document.addEventListener('pointerdown',event=>{
  if(mobile.matches&&!header.contains(event.target))setOpen(false);
 });
+header.querySelector('.fc-find')?.addEventListener('click',()=>{
+ const field=document.getElementById('catalog-search');
+ if(field){
+   setOpen(false);
+   field.focus({preventScroll:true});field.scrollIntoView({block:'center'});
+ }else{
+   setOpen(true);
+   navigation.querySelector('.quick-search input')?.focus();
+ }
+});
 mobile.addEventListener('change',()=>setOpen(false));
 setOpen(false);
 })();

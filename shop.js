@@ -33,17 +33,29 @@
   const defaultPreparation = catalog?.dataset.catalogPreparation || '';
   const zoneKey = 'fish-city-shop-zone';
   const zones = {
-    minsk: { label: 'Минск в пределах МКАД', fee: 15, payment: 'При получении наличными или картой', copy: 'Курьером в пределах МКАД. Время согласуем при заказе. Оплата при получении наличными или картой.' },
-    belarus: { label: 'Другой город Беларуси', fee: 20, payment: 'Полная предоплата до отправки', copy: 'Отправляем маршрутным транспортом после полной оплаты. Дату и стоимость согласуем по адресу.' }
+    minsk: { label: 'Минск в пределах МКАД', fee: 15, payment: 'При получении наличными или картой', copy: 'В пределах МКАД — до 2 часов с оформления заказа. Точное время согласуем по телефону. Оплата при получении наличными или картой.' },
+    belarus: { label: 'Другой город Беларуси', fee: 20, payment: 'Полная предоплата до отправки', copy: 'Отправляем маршрутным транспортом после полной оплаты. Возможна отправка в день заказа или на выбранную дату. Рейс и стоимость согласуем заранее.' }
   };
-  let pickup = false;
+  const pickupKey = 'fish-city-shop-pickup';
+  function savedPickup() {
+    try { return localStorage.getItem(pickupKey)==='1'; } catch { return false; }
+  }
+  let pickup = savedPickup();
+  function setPickup(value) {
+    pickup = value;
+    try {
+      if (value) localStorage.setItem(pickupKey,'1');
+      else localStorage.removeItem(pickupKey);
+    } catch {}
+    document.dispatchEvent(new Event('fishcity:zonechange'));
+  }
   let zone = savedZone();
   function savedZone() {
     try { return localStorage.getItem(zoneKey) === 'belarus' ? 'belarus' : 'minsk'; }
     catch { return 'minsk'; }
   }
   function chooseZone(id, persist = true) {
-    if (persist) pickup = false;
+    // Browsing delivery tariffs outside the cart must not replace pickup.
     zone = id === 'belarus' ? id : 'minsk';
     if (persist) {
       try { localStorage.setItem(zoneKey, zone); } catch {}
@@ -197,7 +209,9 @@
   function productUrl(id, context) {
     const url = new URL('products/' + id + '.html', siteRoot);
     if (context) url.search = new URLSearchParams(Object.entries(context).filter(([, value]) => value));
-    if (selectedWeight && isWeighedCrayfish(productFor(id))) url.searchParams.set('weight', selectedWeight);
+    const p=productFor(id);
+    const kg=context?.q ? calculatedQuantity(p) : isWeighedCrayfish(p) && selectedWeight;
+    if (kg) url.searchParams.set(isWeighedCrayfish(p)?'weight':'qty',kg);
     return url.href;
   }
 
@@ -241,7 +255,8 @@
   }
 
   function calculatedQuantity(product) {
-    return selectedWeight && isWeighedCrayfish(product) ? selectedWeight : null;
+    if (searchWeight && product?.unit==='кг' && !product.fish) return searchWeight;
+    return isWeighedCrayfish(product) ? selectedWeight : null;
   }
 
 
@@ -384,6 +399,7 @@
     raki:p=>/рак(?:ами|ов)/i.test(p.title),crab:p=>/краб/i.test(p.title),caviar:p=>/икр/i.test(p.title)
   };
   let findProducts;
+  let searchWeight=null;
   // null means browsing. An explicitly submitted blank search is the empty string.
   let submittedQuery=null;
   function dismissBlankSearch(){
@@ -458,6 +474,17 @@
       (!budgetLow||p.price!==null&&p.price>=Number(budgetLow)) &&
       (!budgetHigh||p.price!==null&&p.price<=Number(budgetHigh));
   }
+  function validPhone(value) {
+    if (!/^\+?[\d ()-]+$/.test(value)) return false;
+    const digits=value.replace(/\D/g,'');
+    if (digits.length<9 || digits.length>15 || /^(\d)\1+$/.test(digits)) return false;
+    let national=digits;
+    if (digits.startsWith('375')) national=digits.slice(3);
+    else if (value.startsWith('+')) return /^[1-9]\d{8,14}$/.test(digits) && !/0{7}$/.test(digits);
+    else if (digits.length===11 && digits.startsWith('80')) national=digits.slice(2);
+    else if (digits.length===10 && digits.startsWith('0')) national=digits.slice(1);
+    return /^(?:1[5-7]|2[1-59]|33|44)\d{7}$/.test(national) && !/0{7}$/.test(national);
+  }
   function wireRequest(){
     const form=byId('request-form'), product=byId('request-product'), tel=byId('request-phone');
     const result=byId('request-result');
@@ -470,16 +497,15 @@
     form.addEventListener('submit',event=>{
       event.preventDefault();
       const wanted=product.value.trim(), number=tel.value.trim();
-      const digits=number.replace(/\D/g,'');
+
       if(!/[а-яёa-z0-9]/i.test(wanted))product.setCustomValidity('Укажите, какой товар вам нужен.');
-      if(!/^\+?[0-9\s()-]+$/.test(number)||digits.length<9||digits.length>15||
-         (number.startsWith('+375')&&digits.length!==12))tel.setCustomValidity('Проверьте номер телефона с кодом оператора.');
+      if(!validPhone(number))tel.setCustomValidity('Проверьте номер телефона с кодом оператора.');
       if(!form.reportValidity())return;
       // The request form has no receiving service yet. Never confirm a delivery here.
       result.textContent='Заявка не отправлена. Пока заказать подбор можно по телефону.';
     });
   }
-  function showRequest(visible,query,elsewhere){
+  function showRequest(visible,query){
     const box=byId('product-request');
     const input=byId('request-product');
     const text=visible&&query.terms.length?submittedQuery:'';
@@ -488,13 +514,45 @@
       byId('request-form').reset();
     }
     box.hidden=!visible;
-    const link=byId('request-elsewhere');
-    link.hidden=!elsewhere;
+  }
+  function searchAdvice(query,items,elsewhere){
+    const panel=byId('search-advice');
+    panel.replaceChildren();panel.hidden=true;
+    const groups=groupItems(items.filter(p=>p.available)).sort((a,b)=>query.scores.get(b[0].id)-query.scores.get(a[0].id));
+    if(!groups.length || !(elsewhere||query.guests))return;
+    panel.hidden=false;
     if(elsewhere){
       const next=categoryUrl('','');
       next.searchParams.set('q',submittedQuery);next.hash='catalog';
-      link.href=next.href;link.textContent='Найти во всём каталоге →';
+      const link=node('a','advice-more','Все результаты в каталоге →');
+      link.href=next.href;
+      panel.append(link);
     }
+    const plan=query.guests&&!query.weight;
+    if(plan) panel.append(node('h2','', 'Порции · '+plural(query.guests,['гость','гостя','гостей']).replace(' ',' ')));
+    else if(!elsewhere) {panel.hidden=true;return;}
+    const list=node('div','advice-list');
+    for(const family of groups.slice(0,plan?2:3)){
+      const p=family.reduce((best,v)=>v.price<best.price?v:best), row=node('div','advice-item');
+      const context=elsewhere?{q:submittedQuery}:cardContext();
+      const title=productLink('advice-name',p,listing(p).name,context);
+      const lowest=Math.min(...family.map(v=>v.price));
+      const label=family.length>1&&family.some(v=>v.price!==lowest)?'от ':'';
+      const rate=label+decimal.format(lowest)+' BYN / '+p.unit;
+      const main=node('div','advice-product');
+      main.append(title,node('small','',rate));row.append(main);
+      if(plan){
+        for(const [meal,caption,factor] of [['side','К другим блюдам',.5],['main','Основное блюдо',1]]){
+          const kg=query.guests*factor;
+          const a=productLink('advice-pick',p,caption,context);
+          const url=new URL(a.href);
+          url.searchParams.set('weight',kg);url.searchParams.set('guests',query.guests);url.searchParams.set('meal',meal);
+          a.href=url.href;a.append(node('b','',decimal.format(kg)+' кг →'));row.append(a);
+        }
+      }
+      list.append(row);
+    }
+    panel.append(list);
   }
   // Keep the list in JSON-LD consistent with the visible cards after filters or pagination.
   function syncListing(){
@@ -579,12 +637,7 @@
       modal.close();setOrderQuantity(p.id,q);
       opener.closest('.product-order')?.querySelector('.product-stepper-button:last-child')?.focus({preventScroll:true});
     };
-    let fromSearch=null;
-    const {terms}=findProducts(submittedQuery||'');
-    const grams=terms.find(w=>/^\d+г$/.test(w));
-    if(grams&&terms.length>1&&!/\d\s*[-–—]\s*\d/.test(submittedQuery||''))
-      fromSearch=readQuantity(Number(grams.slice(0,-1))/1000,'кг');
-    renderWeight(calculatedQuantity(p)||fromSearch||.5);
+    renderWeight(calculatedQuantity(p)||.5);
     modal.showModal();
   }
   function choiceLabel(p){
@@ -828,6 +881,7 @@
 
     const query=findProducts(submittedQuery||'');
     const searching=submittedQuery!==null;
+    searchWeight=query.weight;
     const found=Array.from(products.values()).filter(p=>!searching||query.scores.has(p.id));
     const scoped=found.filter(inScope);
     matches=scoped.filter(p=>showUnavailable||p.available);
@@ -860,7 +914,7 @@
     if (!canBuy) {
       if(searching&&!query.terms.length)message='Введите название продукта или оставьте заявку ниже.';
       else if(onlySaved)message='В избранном нет подходящих товаров.';
-      else if(elsewhere)message='В этом разделе совпадений нет.';
+      else if(elsewhere)message='Нашли подходящие товары в других разделах каталога.';
       else if(scoped.length)message='Этот товар временно недоступен.';
       else message='По вашему запросу ничего не нашли.';
     } else {
@@ -870,7 +924,8 @@
     if(canBuy&&query.onlyIngredients)message+=' · Совпадение в составе';
     status.textContent=message;
     const showHelp=searching && submittedQuery===search.value.trim() && (!canBuy||query.onlyIngredients);
-    showRequest(showHelp,query,elsewhere);
+    showRequest(showHelp&&!elsewhere,query);
+    searchAdvice(query,elsewhere?found:matches,elsewhere);
     if(append&&shown>=cards.length&&document.activeElement===more&&fresh.length)fresh[0].querySelector('.product-link').focus({preventScroll:true});
     more.hidden=shown>=cards.length;
     if(!more.hidden)more.textContent='Показать ещё '+Math.min(pageSize,cards.length-shown)+' · '+shown+' из '+cards.length;
@@ -907,7 +962,7 @@
       const value = here.searchParams.get(key);
       if (value) back.searchParams.set(key, key === 'q' ? value.slice(0, 120) : value);
     }
-    if (selectedWeight && isWeighedCrayfish(productFor(productPage.dataset.productPurchase))) back.searchParams.set('weight', selectedWeight);
+    if (!here.searchParams.has('q') && selectedWeight && isWeighedCrayfish(productFor(productPage.dataset.productPurchase))) back.searchParams.set('weight', selectedWeight);
     if (here.searchParams.has('section')) {
       const page = here.searchParams.get('section');
       if ([...Object.values(routes),'varenye-raki','zhivye-raki'].includes(page)) back.pathname = new URL(page + '.html',siteRoot).pathname;
@@ -918,7 +973,7 @@
       productFor, countUnit, stepFor, readQuantity, rangeCents, selectedWeight, maxQuantity,
       sizeOf, portion, currency, decimal, variantKey, roeOptions, node, button, imageFor,
       quantityOf: key => order.get(key), setOrderQuantity, openOrder, orderDialog, siteRoot,
-      zones, zoneId: () => zone, chooseZone
+      zones, zoneId: () => zone, isPickup: () => pickup, chooseZone
     }}));
   }
 
@@ -963,7 +1018,8 @@
       const stored = JSON.parse(localStorage.getItem(orderKey) || '{}');
       return new Map(Object.entries(stored).flatMap(([id, raw]) => {
         const product = skuFor(id);
-        if (!product?.available) return [];
+        if (!product) return [];
+        if (!product.available) { oldItems.set(id,raw); return []; }
         // Earlier carts stored kg for whole fish. Never reinterpret e.g. 5 kg as five fish.
         const quantity = readQuantity(product.fish ? raw?.pieces : raw, countUnit(product));
         if (quantity === null) oldItems.set(id,raw);
@@ -985,10 +1041,11 @@
   }
 
   function setOrderQuantity(id, quantity) {
-    if (!skuFor(id)?.available || (quantity !== 0 && readQuantity(quantity, countUnit(skuFor(id))) === null)) return;
+    if (!skuFor(id) || (quantity !== 0 && (!skuFor(id).available || readQuantity(quantity, countUnit(skuFor(id))) === null))) return;
     oldItems.delete(id);
     if (quantity === 0) order.delete(id);
     else order.set(id, quantity);
+    if (!order.size && !oldItems.size && pickup) setPickup(false);
     saveOrder();
     updateOrderMarkers();
     document.dispatchEvent(new Event('fishcity:orderchange'));
@@ -1039,11 +1096,12 @@
   function canCollect() {
     return order.size > 0 && Array.from(order.keys()).every(k => isWeighedCrayfish(skuFor(k)));
   }
+  function pickupConflict() { return pickup && order.size>0 && !canCollect(); }
   function destinationLabel() { return pickup ? 'Самовывоз · ' + pickupAddress : zones[zone].label; }
   function shippingHint() {
-    if (pickup) return pickupAddress + '. Пн–сб, 9:00–19:30. Возможность и время самовывоза согласуем отдельно.';
-    return zone === 'minsk' ? 'Курьер в пределах МКАД. Оплата наличными или картой при получении.' :
-      'Отправка маршрутным транспортом после полной предоплаты. Рейс и стоимость нужно согласовать.';
+    if (pickupConflict()) return 'Самовывоз можно согласовать для раков. Уберите другие товары, выберите доставку для всего заказа или позвоните нам.';
+    if (pickup) return pickupAddress + '. Пн–сб, 9:00–19:30. Самовывоз по согласованию. Уточните время до поездки.';
+    return zones[zone].copy;
   }
   function refreshShipping() {
     const price = byId('order-estimate');
@@ -1053,7 +1111,7 @@
     price.textContent = invalid ? 'Проверьте количество' : totals.estimate;
     if (!invalid && !oldItems.size && !orderContent.querySelector('select:invalid')) byId('cart-error').textContent='';
     byId('goods-sum').textContent = invalid ? '—' : totals.value;
-    byId('order-fee').textContent = totals.fee;
+    byId('order-fee').textContent = pickupConflict() ? 'Уточните получение' : totals.fee;
     byId('fee-label').textContent = pickup ? 'Самовывоз' : 'Доставка';
     byId('due-label').textContent = pickup ? 'За товары' : 'С доставкой';
     byId('order-payment').textContent = shippingHint();
@@ -1068,13 +1126,14 @@
     const select = node('select','');
     select.id = label.htmlFor;
     select.append(new Option('Курьер · Минск','minsk'), new Option('Другой город Беларуси','belarus'));
-    if (canCollect()) select.append(new Option('Самовывоз раков','pickup'));
+    if (canCollect() || pickup) select.append(new Option(pickupConflict()?'Уточните получение':'Самовывоз раков','pickup'));
+    if (pickupConflict()) select.querySelector('[value="pickup"]').disabled=true;
     select.value = pickup ? 'pickup' : zone;
     select.addEventListener('change',() => {
-      pickup = select.value === 'pickup';
+      setPickup(select.value === 'pickup');
       if (!pickup) chooseZone(select.value);
 
-      if (checkoutStep === 1) {
+      if (checkoutStep === 1 || el.classList.contains('fc-conflict')) {
         const offset = orderContent.querySelector('.fc-cart-scroll').scrollTop;
         renderOrder();
         orderContent.querySelector('.fc-cart-scroll').scrollTop = offset;
@@ -1083,7 +1142,15 @@
     });
     const note = node('p','fc-hint',shippingHint()); note.id = 'order-payment';
     el.append(label,select,note);
-    if (!canCollect() && Array.from(order.keys()).some(key => isWeighedCrayfish(skuFor(key)))) {
+    if (pickupConflict()) {
+      el.classList.add('fc-conflict');
+      note.setAttribute('role','alert');
+      if (order.size > 1 && Array.from(order.keys()).every(k => k==='p16' || isWeighedCrayfish(skuFor(k)))) {
+        el.append(button('fc-text-link','Убрать специи и оставить самовывоз',()=>{
+          setOrderQuantity('p16',0); renderOrder(); byId('order-zone').focus();
+        }));
+      }
+    } else if (!canCollect() && Array.from(order.keys()).some(key => isWeighedCrayfish(skuFor(key)))) {
       el.append(node('small','fc-hint','Самовывоз можно согласовать для отдельного заказа раков.'));
     }
     return el;
@@ -1268,10 +1335,12 @@
       if (problem && !first) first=field;
     }
     const number = (draft.phone || '').trim();
-    const digits = number.replace(/\D/g,'');
-    check('phone', !/^\+?[\d ()-]+$/.test(number) || digits.length<9 || digits.length>15 ||
-      (digits.startsWith('375') && digits.length!==12) ? 'Проверьте номер телефона' : '');
-    check('city', (draft.city || '').trim().length<2 ? 'Укажите город' : '');
+    check('phone', validPhone(number) ? '' : 'Проверьте номер телефона и код оператора');
+    const city=normalized(String(draft.city||'').replace(/і/giu,'и'));
+    const minsk=/^(?:(?:г|город|горад|city|беларусь|рб) )?(?:минск|minsk)(?: г| беларусь| by)?$/u;
+    check('city',minsk.test(city) ?
+      'Для Минска в пределах МКАД выберите «Курьер · Минск». Для пригорода укажите населённый пункт.' :
+      (draft.city||'').replace(/[^а-яёa-zіў]/giu,'').length<2 ? 'Укажите город' : '');
     check('address', (byId('co-address')?.value || '').trim().length<4 ? 'Укажите место получения' : '');
     const day = draft.date || '';
     const time = draft.time || '';
@@ -1330,6 +1399,11 @@
   function canProceed() {
     const invalid = orderContent.querySelector('.order-quantity-input[aria-invalid="true"],select:invalid');
     const error = byId('cart-error');
+    if (pickupConflict()) {
+      error.textContent='Уточните способ получения для всего заказа.';
+      byId('order-zone').focus();
+      return false;
+    }
     if (invalid || oldItems.size) {
       error.textContent = oldItems.size ? 'Проверьте позиции из предыдущей корзины.' :
         invalid.tagName==='SELECT' ? 'Выберите икру для каждого бокса.' : 'Уточните количество товара.';
@@ -1395,7 +1469,11 @@
     goods.append(node('span','',orderSummary().title),sum);
     fee.append(label,estimate);
     panel.append(goods,fee,node('p','fc-hint fc-note','Точный вес, стоимость и время получения уточняются при подтверждении.'));
-    if (!checkoutStep) panel.append(contactActions());
+    if (!checkoutStep) {
+      const actions=contactActions();
+      if(pickupConflict())actions.querySelector('.order-copy')?.remove();
+      panel.append(actions);
+    }
     el.append(panel);
     return el;
   }
@@ -1414,7 +1492,7 @@
     return footer;
   }
   function renderOrder() {
-    if (!canCollect()) pickup=false;
+    if (!order.size && !oldItems.size && pickup) setPickup(false);
     if (!order.size) { checkoutStep=0; draft={}; }
     const title=heading(['Корзина','Получение заказа','Проверка заказа'][checkoutStep],'order-title','order-title');
     const top=node('header','fc-cart-header');
@@ -1439,8 +1517,15 @@
     if (checkoutStep===0) {
       for (const [id,raw] of oldItems) {
         const product = skuFor(id), warn = node('div','cart-review');
-        const before = typeof raw === 'number' && raw > 0 ? decimal.format(raw)+' '+product.unit+'. ' : '';
-        warn.append(productLink('',product,product.title),' · '+before+'Проверьте количество. В сумму пока не входит. ',
+        const before = typeof raw === 'number' && raw > 0 && product.unit ? decimal.format(raw)+' '+product.unit+'. ' : '';
+        const reason = product.available ? 'Проверьте количество. В сумму пока не входит. ' : 'Временно нет. В сумму не входит. ';
+        warn.append(productLink('',product,product.title),' · '+before+reason);
+        if (!product.available) {
+          const alternatives=productLink('fc-text-link',product,'Выбрать замену');
+          alternatives.hash='similar';
+          warn.append(alternatives,' ');
+        }
+        warn.append(
           button('fc-text-link','Убрать',()=>{setOrderQuantity(id,0);renderOrder();}));
         main.append(warn);
       }
@@ -1488,7 +1573,7 @@
     search.addEventListener('input', () => {
       // Only reset a cleared search or dismiss an earlier unsuccessful one.
       // Drafts never feed the results, navigation links, or portion estimates.
-      if(submittedQuery!==null&&(!search.value||!byId('product-request').hidden)){
+      if(submittedQuery!==null&&(!search.value||!byId('product-request').hidden||!byId('search-advice').hidden)){
         submittedQuery=null;
         updateFilters();
       }
@@ -1569,14 +1654,15 @@
       orderContent.replaceChildren();
     });
     window.addEventListener('storage', event => {
-      if (event.key === zoneKey || event.key === null) {
+      if (event.key === zoneKey || event.key === pickupKey || event.key === null) {
         if (orderDialog.open) return; // Keep the destination used by the open form.
+        pickup=savedPickup();
         chooseZone(savedZone(), false);
       }
       if (event.key === orderKey || event.key === null) syncOrder();
     });
     window.addEventListener('pageshow', event => {
-      if (event.persisted) { chooseZone(savedZone(),false); syncOrder(); }
+      if (event.persisted) { pickup=savedPickup(); chooseZone(savedZone(),false); syncOrder(); }
     });
     updateOrderMarkers();
   }

@@ -523,3 +523,22 @@ body.food-palette .fc-header a[aria-current="page"] {
 @media(min-width:1001px){
  .delivery-route{width:min(82%,316px);aspect-ratio:410/342;background:url("assets/delivery-route.svg") center / contain no-repeat;margin:12px auto 0}
 }
+
+.fc-header .fc-find{display:none}
+@media(max-width:1000px){
+ .fc-header .fc-primary:has(.fc-find){grid-template-columns:minmax(0,1fr) auto auto auto;column-gap:7px}
+ .fc-header .fc-find{grid-area:1/2;display:grid;place-items:center;padding:0;width:44px;height:44px;border:0;color:#052b72;background:transparent}
+ .fc-header .fc-find svg{width:23px;height:23px;stroke:currentColor;fill:none}
+ .fc-header .fc-primary .order-open{grid-column:3}
+ .fc-header .fc-primary .fc-menu-toggle{grid-column:4}
+}
+@media(max-width:430px){
+ .food-palette .fc-header .fc-primary:has(.fc-find){column-gap:4px}
+ .food-palette .fc-header .fc-primary .order-open{font-size:0;gap:0;min-height:44px;padding:7px 10px}
+ .food-palette .fc-header .order-open .icon{margin-right:5px}
+ .food-palette .fc-header .order-open #order-count{font-size:13px}
+}
+@media(max-width:355px){
+ .food-palette .fc-header .fc-primary .fc-brand img{width:31px}
+ .food-palette .fc-header .fc-primary .fc-brand>span{font-size:19px}
+}

@@ -1,6 +1,7 @@
 """JSON-LD for the static storefront. Generated during the normal site build."""
 import json
 import os
+from html import escape
 import re
 from urllib.parse import urlsplit
 
@@ -150,4 +151,28 @@ def inject(html, key, meta, kind="WebPage", crumbs=None, main=None):
     tag='<script type="application/ld+json" id="fc-schema">'+data+'</script>'
     html=re.sub(r'<script type="application/ld\+json" id="fc-schema">.*?</script>',"",html,flags=re.S)
     assert html.count("</head>")==1
-    return html.replace("</head>",tag+"</head>")
+    # Replace, never accumulate metadata when rebuilding the handwritten pages.
+    html=re.sub(r'<link rel="canonical"[^>]*>|<meta (?:property="og:[^"]+"|name="twitter:card")[^>]*>', "", html)
+    image_key={"ryba":"p35","krevetki":"p122","ikra":"p81","moreprodukty":"p129",
+               "podarochnye-nabory":"p146","zhivye-raki":"p6"}.get(key,"p7")
+    image=main["image"][0] if kind=="ItemPage" else BASE+"assets/photos/"+image_key+".webp"
+    fields={"url":url(key),"title":meta["title"],"description":meta["description"],"image":image,
+            "site_name":"Fish City","locale":"ru_BY","type":"product" if kind=="ItemPage" else "website"}
+    social="".join(f'<meta property="og:{k}" content="{escape(v)}">' for k,v in fields.items())
+    tags=f'<link rel="canonical" href="{escape(url(key))}">'+social+'<meta name="twitter:card" content="summary_large_image">'
+    robots="noindex,nofollow"
+    if os.environ.get("FISH_CITY_INDEXABLE")=="1":
+        if not os.environ.get("FISH_CITY_URL") or urlsplit(BASE).hostname.endswith("github.io"):
+            raise ValueError("Set a production FISH_CITY_URL before enabling indexing")
+        robots="index,follow"
+    html=re.sub(r'<meta name="robots" content="[^"]+">',f'<meta name="robots" content="{robots}">',html)
+    return html.replace("</head>",tags+tag+"</head>")
+
+
+def write_sitemap(root,seo):
+    from xml.etree import ElementTree as ET
+    entries=ET.Element("urlset",xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
+    for key in sorted(seo):
+        ET.SubElement(ET.SubElement(entries,"url"),"loc").text=url(key)
+    ET.indent(entries)
+    ET.ElementTree(entries).write(root/"sitemap.xml",encoding="utf-8",xml_declaration=True)

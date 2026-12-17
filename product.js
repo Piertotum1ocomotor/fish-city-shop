@@ -47,7 +47,7 @@
   document.addEventListener('fishcity:ready', event => {
     const {productFor,countUnit,stepFor,readQuantity,rangeCents,selectedWeight,maxQuantity,
       sizeOf,portion,currency,decimal,variantKey,roeOptions,node,button,imageFor,
-      quantityOf,setOrderQuantity,openOrder,orderDialog,siteRoot,zones,zoneId,chooseZone}=event.detail;
+      quantityOf,setOrderQuantity,openOrder,orderDialog,siteRoot,zones,zoneId,isPickup,chooseZone}=event.detail;
     let current=productFor(page.dataset.productPurchase);
     const isCray=page.classList.contains('cray');
     const params=new URL(location.href).searchParams;
@@ -71,6 +71,10 @@
       const id=zoneId();
       byId('place').textContent=id==='minsk'?'Минск':'Беларусь';
       byId('delivery-note').textContent=zones[id].copy;
+      const glance=byId('delivery-glance');
+      if(glance)glance.textContent=id==='minsk'?'В пределах МКАД · от 15 BYN · до 2 часов с оформления':'По Беларуси · от 20 BYN · дату согласуем';
+      const hint=page.querySelector('.spice-hint');
+      if(hint)hint.hidden=!isPickup()||!byId('spice-option')?.checked;
       byId('shipping-price').textContent='от '+zones[id].fee+' BYN';
       all('[data-region]').forEach(b=>b.setAttribute('aria-pressed',String(id===b.dataset.region)));
     }
@@ -206,7 +210,21 @@
     const input=byId('quantity'), add=byId('add'), buy=byId('buy'), spice=byId('spice-option');
     let weight=(isCray&&selectedWeight)||readQuantity(params.get('qty')||'',unit)||quantityOf(key())||(isCray?2:1);
     let lastSaved=quantityOf(key());
-    let wantSpice=Boolean(quantityOf('p16'));
+    let wantSpice=false;
+    const spiceAdded=byId('spice-added'), spiceHint=page.querySelector('.spice-hint');
+    if(spiceAdded)spiceAdded.querySelector('button').onclick=e=>openOrder(e.currentTarget);
+    function showSpice(){
+      const count=quantityOf('p16')||0;
+      spice.closest('label').hidden=!!count;
+      spiceAdded.hidden=!count;
+      if(count){
+        wantSpice=false;
+        spiceAdded.querySelector('span').textContent='Специи в корзине · '+count+' уп.';
+      }
+      spice.checked=wantSpice;
+      spiceHint.hidden=!isPickup()||!wantSpice;
+      spiceHint.textContent='Вы выбрали самовывоз. Если добавите специи, понадобится доставка или согласование по телефону.';
+    }
     input.inputMode=unit==='кг'?'decimal':'numeric';
     input.setAttribute('aria-describedby','quantity-error');
     byId('unit').textContent=unit;
@@ -233,6 +251,10 @@
       const base=entity('WebSite').url, url=base+'products/'+p.id+'.html';
       const item=entity('Product'), doc=entity('ItemPage'), trail=entity('BreadcrumbList');
       const size=sizeOf(p).weight;
+      document.querySelector('link[rel="canonical"]').href=url;
+      for(const [field,value] of Object.entries({url,title:tab.dataset.title,description:tab.dataset.meta,image:base+(p.imageFull||p.image)})){
+        document.querySelector('meta[property="og:'+field+'"]').content=value;
+      }
       Object.assign(item,{'@id':url+'#product',url,sku:p.id,size,
         name:byId('name').textContent+' · '+size,description:p.description.replaceAll('\n',' '),
         image:[base+(p.imageFull||p.image)]});
@@ -297,7 +319,13 @@
       const saved=quantityOf(key());
       stateHeart();
       if(isCray){
-        all('.size').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===current.id)));
+        all('.size').forEach(b=>{
+          b.setAttribute('aria-current',b.dataset.id===current.id?'page':'false');
+          const url=new URL(b.dataset.id+'.html',location.href);
+          url.search=location.search;
+          url.searchParams.set('weight',weight);
+          b.href=url.href;
+        });
         const img=byId('grade-photo');
         img.src=new URL(current.image,siteRoot).href;
         img.dataset.full=new URL(current.imageFull || current.image,siteRoot).href;
@@ -309,7 +337,7 @@
         byId('count-fact').textContent=sizeOf(current).count;
         byId('serves').textContent=weight===.5?'На одного к другим блюдам':weight===1?'На одного или двоих':'На '+Math.ceil(weight)+'–'+weight*2+' человек';
         if(spice){
-          spice.checked=wantSpice;
+          showSpice();
           const url=new URL('products/p'+(+current.id.slice(1)+1)+'.html',siteRoot);
           url.searchParams.set('weight',weight);byId('cooked').href=url.href;
         }
@@ -353,15 +381,19 @@
     input.onchange=()=>{if(input.getAttribute('aria-invalid')!=='true')setQty(weight)};
     input.onfocus=()=>input.select();
     all('#weight button').forEach(b=>b.onclick=()=>setQty(weight+step*Number(b.dataset.by)));
-    all('.size').forEach(b=>b.onclick=()=>switchSize(productFor(b.dataset.id)));
+    all('.size').forEach(b=>b.onclick=e=>{
+      if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      e.preventDefault();
+      switchSize(productFor(b.dataset.id));
+    });
     all('[data-roe]').forEach(b=>b.onclick=()=>{
       type=b.dataset.roe;lastSaved=quantityOf(key());weight=lastSaved||weight;
       updateURL();render();
     });
     if(spice)spice.onchange=()=>{
       wantSpice=spice.checked;
-      if(!wantSpice&&quantityOf('p16'))setOrderQuantity('p16',0);
-      render();
+      if(input.getAttribute('aria-invalid')==='true')showSpice();
+      else render();
     };
     add.onclick=()=>{
       if(add.disabled||!current.available)return;
@@ -373,7 +405,7 @@
     document.addEventListener('fishcity:orderchange',()=>{
       const q=quantityOf(key());
       if(q!==lastSaved){weight=q||weight;lastSaved=q;if(q&&orderDialog.open)updateURL()}
-      if(orderDialog.open&&spice)wantSpice=Boolean(quantityOf('p16'));
+      if(spice&&quantityOf('p16'))wantSpice=false;
       render();
     });
     if('IntersectionObserver' in window)new IntersectionObserver(entries=>{

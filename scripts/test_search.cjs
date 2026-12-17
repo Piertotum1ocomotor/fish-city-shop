@@ -59,4 +59,15 @@ assert.ok(ids('морепродукты').length>0);
 assert.ok(ids('красная рыба').includes('p35'));
 assert.ok(ids('раки 2 кг').includes('p7'));
 assert.ok(!ids('подарок').includes('p16'));
+for (const [q,guests,weight] of [
+  ['живые раки 3 кг',0,3], ['раки 40–60 г',0,null], ['раки 40-60 г 3 кг',0,3],
+  ['раки на 4 человека',4,null], ['варёные раки для 6 гостей',6,null],
+  ['раки 1,5кг',0,1.5], ['раки на 1 чел.',1,null], ['живые раки 500г',0,0.5],
+  ['раки 3,2 кг',0,null], ['раки 2–3 кг',0,null], ['форель 1-2кг',0,null]
+]){
+  const result=find(q);
+  assert.deepEqual([result.guests,result.weight],[guests,weight],q);
+  if(guests)assert.ok(ids(q).length>0&&ids(q).every(id=>items.find(item=>item.id===id).preparation),q);
+  queries++;
+}
 console.log('Search checks passed:',queries+6);

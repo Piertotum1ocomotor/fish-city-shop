@@ -158,3 +158,7 @@ html:has(#order-dialog[open]){overflow:hidden}
  .shop-page .size-card .product-meta{font-size:12px}
  .shop-page .product-view-top:has(.roe-picker) .product-view-media{height:clamp(145px,46vw,205px)}
 }
+
+#order-dialog .fc-conflict .fc-hint,.cart-review{color:#78351e;background:#fce9df;border-radius:12px;padding:12px}
+#order-dialog .fc-conflict .fc-text-link,.cart-review .fc-text-link{min-height:40px}
+#order-dialog .cart-review a{color:#052b72;overflow-wrap:anywhere}

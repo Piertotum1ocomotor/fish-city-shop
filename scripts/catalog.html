@@ -29,6 +29,7 @@
   </div></div>
   <div class="fc-wrap fc-primary">
     <a class="fc-brand" href="index.html" aria-label="Fish City — главная"><img src="assets/fish-mark.svg" width="87" height="42" alt=""><span>Fish City</span></a>
+    <button type="button" class="fc-find" aria-label="Найти в каталоге" aria-controls="catalog-search"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button>
     <button class="order-open" type="button" aria-controls="order-dialog" aria-haspopup="dialog">@bag@Корзина <span id="order-count">0</span></button>
     <button class="fc-menu-toggle" aria-label="Меню сайта" type="button" aria-expanded="false" aria-controls="fc-navigation"><span class="fc-menu-title">Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true"><i></i></span></button>
     <div class="fc-navigation" id="fc-navigation">
@@ -72,14 +73,14 @@
       </div>
     </div>
     <noscript>Включите JavaScript для выбора товаров или позвоните <a href="tel:+375299737895">+375 (29) 973-78-95</a>.</noscript>
+    <aside id="search-advice" aria-label="Рекомендации по запросу" hidden></aside>
     <div id="catalog-grid"></div>
 @calculator@
     <div class="market-more"><button id="catalog-more" type="button" hidden>Показать ещё</button></div>
     <aside id="product-request" aria-labelledby="request-heading" hidden>
       <div class="request-copy">
         <h2 id="request-heading">Не нашли нужный товар?</h2>
-        <p>Напишите, что ищете. Подберём подходящие варианты и перезвоним.</p>
-        <a id="request-elsewhere" hidden></a>
+        <p>Позвоните нам, и мы поможем подобрать продукт. Отправка заявки на сайте пока недоступна.</p>
         <a class="request-call" href="tel:+375299737895">+375 (29) 973-78-95</a>
       </div>
       <form id="request-form" autocomplete="off">
@@ -94,6 +95,7 @@
       </form>
     </aside>
   </section>
+@directory@
 @guide@
 </main>
 <dialog id="market-weight" class="market-dialog" aria-labelledby="weight-title">

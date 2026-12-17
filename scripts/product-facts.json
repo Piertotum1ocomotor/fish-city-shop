@@ -1,0 +1,734 @@
+{
+  "policies": {
+    "liveCray": "До варки держите живых раков при +2…+4 °C с доступом воздуха. Лучше приготовить их в день получения.",
+    "cookedCray": "Поставьте в холодильник при +2…+4 °C. Ориентир — не дольше 2 суток с момента варки. Время приготовления уточните при получении.",
+    "oxygen12": "В пакете с кислородом — до 12 часов с момента упаковки. Уточните время упаковки при получении.",
+    "oxygen10": "В пакете с кислородом — до 10 часов с момента упаковки. Уточните время упаковки при получении.",
+    "oxygen15": "В пакете с кислородом — до 15 часов с момента упаковки. Уточните время упаковки при получении.",
+    "chilled": "В холодильнике в зоне свежести при 0 °C — не больше суток. При получении проверьте срок на упаковке.",
+    "threeMonths": "В морозильной камере при −18 °C — не дольше 3 месяцев. Сверьте дату производства и срок годности на упаковке.",
+    "roe12": "Закрытая банка при −6…−4 °C — до 12 месяцев с даты производства. В нулевой зоне холодильника — до 14 дней. После открытия — не более 2 суток. Не превышайте срок на этикетке.",
+    "roe8": "Закрытая банка при −6…−4 °C — до 8 месяцев с даты производства. В нулевой зоне холодильника — до 14 дней. После открытия — не более 2 суток. Не превышайте срок на этикетке.",
+    "roe9": "Закрытая банка при −6…−4 °C — до 9 месяцев с даты производства. В нулевой зоне холодильника — до 14 дней. После открытия — не более 2 суток. Не превышайте срок на этикетке.",
+    "frozen": "Храните в морозильной камере при −18 °C. После размораживания повторно не замораживайте. Срок годности смотрите на упаковке."
+  },
+  "items": {
+    "p6": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-melkij-20-40-gr/",
+      "storage": "liveCray"
+    },
+    "p7": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-melkij-20-40-gr/",
+      "storage": "cookedCray",
+      "attrs": {
+        "Приправы": "Укроп, лавровый лист, сушёный апельсин, перец горошком и соль."
+      }
+    },
+    "p8": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-srednij-40-60-gr/",
+      "storage": "liveCray"
+    },
+    "p9": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-srednij-40-60-gr/",
+      "storage": "cookedCray",
+      "attrs": {
+        "Приправы": "Укроп, лавровый лист, сушёный апельсин, перец горошком и соль."
+      }
+    },
+    "p10": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-krupnyj-60-80-gr/",
+      "storage": "liveCray"
+    },
+    "p11": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-krupnyj-60-80-gr/",
+      "storage": "cookedCray",
+      "attrs": {
+        "Приправы": "Укроп, лавровый лист, сушёный апельсин, перец горошком и соль."
+      }
+    },
+    "p12": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-krupnyj-80-100-g/",
+      "storage": "liveCray"
+    },
+    "p13": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-krupnyj-80-100-g/",
+      "storage": "cookedCray",
+      "attrs": {
+        "Приправы": "Укроп, лавровый лист, сушёный апельсин, перец горошком и соль."
+      }
+    },
+    "p14": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-krupnyj-100-g/",
+      "storage": "liveCray"
+    },
+    "p15": {
+      "source": "https://fish-city.by/zhivye-i-varenye-raki/rak-krupnyj-100-g/",
+      "storage": "cookedCray",
+      "attrs": {
+        "Приправы": "Укроп, лавровый лист, сушёный апельсин, перец горошком и соль."
+      }
+    },
+    "p18": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/osetr-lenskij-zhivoj-1-2kg/",
+      "storage": "oxygen12"
+    },
+    "p19": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/osetr-lenskij-zhivoj-2-3kg/",
+      "storage": "oxygen12"
+    },
+    "p20": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/osetr-lenskij-zhivoj-3kg/",
+      "storage": "oxygen12"
+    },
+    "p21": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/rukal-lenka-zhivoj-1000-2000-g/",
+      "storage": "oxygen12"
+    },
+    "p22": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/rukal-lenka-zhivoj-2000-3000-g/",
+      "storage": "oxygen12"
+    },
+    "p23": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/rukal-lenka-zhivoj-3000-g/",
+      "storage": "oxygen12"
+    },
+    "p24": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/forel-raduzhnaya-1000-2000-g-rb/",
+      "storage": "oxygen10",
+      "attrs": {
+        "В упаковке": "1–2 рыбы"
+      }
+    },
+    "p25": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/forel-raduzhnaya-2/",
+      "storage": "oxygen10",
+      "attrs": {
+        "В упаковке": "1–2 рыбы"
+      }
+    },
+    "p26": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/forel-raduzhnaya-2000-3000-g-rb/",
+      "storage": "oxygen10",
+      "attrs": {
+        "В упаковке": "1–2 рыбы"
+      }
+    },
+    "p27": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zhivaya-ryba/shhuka/",
+      "storage": "oxygen15"
+    },
+    "p29": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/osetr-lenskij-ohlazhd-1-2kg/",
+      "storage": "chilled"
+    },
+    "p30": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/osetr-lenskij-ohlazhd-2-3kg/",
+      "storage": "chilled"
+    },
+    "p31": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/osetr-lenskij-ohlazhd-3kg/",
+      "storage": "chilled"
+    },
+    "p32": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/rukal-lenka-ohlazhd-1-2-kg/",
+      "storage": "chilled"
+    },
+    "p33": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/rukal-lenka-ohlazhd-2-3-kg/",
+      "storage": "chilled"
+    },
+    "p34": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/rukal-lenka-ohlazhd-3-kg/",
+      "storage": "chilled"
+    },
+    "p35": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/forel-raduzhnaya-rb-ohl/",
+      "storage": "chilled",
+      "attrs": {
+        "В упаковке": "1–2 рыбы"
+      }
+    },
+    "p36": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/forel-raduzhnaya-1000-2000-g-rb-2/",
+      "storage": "chilled",
+      "attrs": {
+        "В упаковке": "1–2 рыбы"
+      }
+    },
+    "p37": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/forel-raduzhnaya-2000-3000-g-rb-2/",
+      "storage": "chilled",
+      "attrs": {
+        "В упаковке": "1–2 рыбы"
+      }
+    },
+    "p38": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/forel-raduzhnaya-4000-5000-g-rb/",
+      "storage": "chilled",
+      "attrs": {
+        "В упаковке": "1 рыба"
+      }
+    },
+    "p39": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/forel-raduzhnaya-ohlazhd-5-6-kg-rb/",
+      "storage": "chilled",
+      "attrs": {
+        "В упаковке": "1 рыба"
+      }
+    },
+    "p40": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ohlazhdennaya-ryba/shhuka-rb-ohl/",
+      "storage": "chilled",
+      "attrs": {
+        "В упаковке": "1–2 рыбы"
+      }
+    },
+    "p42": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zamorozhennaya-ryba/dorado-zamorozhennaya-nepotroshenaya/",
+      "storage": "threeMonths"
+    },
+    "p43": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zamorozhennaya-ryba/osetr-lenskij-morozh-rb/",
+      "storage": "threeMonths"
+    },
+    "p44": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zamorozhennaya-ryba/sibas-zamorozhennyj-nepotroshenyj/",
+      "storage": "threeMonths"
+    },
+    "p45": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zamorozhennaya-ryba/skumbriya-zamorozhennaya-400-600g/",
+      "storage": "threeMonths"
+    },
+    "p46": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zamorozhennaya-ryba/forel-raduzhnaya-rb-mor/",
+      "storage": "threeMonths"
+    },
+    "p47": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/zamorozhennaya-ryba/forel-raduzhnaya-morozh-2-3kg/",
+      "storage": "threeMonths"
+    },
+    "p49": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/losos-file-s-kozhej-morozh/",
+      "storage": "threeMonths"
+    },
+    "p50": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/sibas-file-zamorozhennyj/",
+      "storage": "threeMonths"
+    },
+    "p51": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/stejk-foreli-zamorozhennyj-150-g/",
+      "storage": "threeMonths"
+    },
+    "p52": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/stejk-foreli-ohlazhdyonnyj/",
+      "storage": "chilled"
+    },
+    "p53": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/stejki-marlina-na-kozhe-morozh-400g/",
+      "storage": "threeMonths"
+    },
+    "p54": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/stejki-ryby-mech-na-kozhe-bez-kosti-zamorozhennye-400g/",
+      "storage": "threeMonths"
+    },
+    "p55": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/file-mintaya-bez-kozhi-zamorozhennoe/",
+      "storage": "threeMonths"
+    },
+    "p56": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/file-pangasiusa-bez-kozhi-zamorozhennoe/",
+      "storage": "threeMonths"
+    },
+    "p57": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/file-sudaka-zamorozhennoe/",
+      "storage": "threeMonths"
+    },
+    "p58": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/file-tilapii-zamorozhennoe-5-7-uncz/",
+      "storage": "threeMonths"
+    },
+    "p59": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/file-treski-bez-kozhi-zamorozhennoe/",
+      "storage": "threeMonths"
+    },
+    "p60": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/file-tuncza-lojn-akami-morozh/",
+      "storage": "threeMonths"
+    },
+    "p61": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/file-tuncza-porczionnoe-morozh/",
+      "storage": "threeMonths"
+    },
+    "p62": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/file-foreli/",
+      "storage": "threeMonths"
+    },
+    "p63": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/file-foreli-ohlazhdennoe/",
+      "storage": "chilled"
+    },
+    "p64": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/stejki-i-file/forel-file-slabosolenoe-morozh/",
+      "storage": "threeMonths"
+    },
+    "p74": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-gorbushi/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра-зерно, соль пищевая, масло растительное, пищевые добавки: влагоудерживающий компонент Е422, консерванты Е200, Е211",
+        "Производитель": "ООО «Лойд-Фиш», Камчатский край"
+      }
+    },
+    "p75": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-gorbushi-200g-steklo/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра-зерно, соль пищевая, масло растительное, пищевые добавки: влагоудерживающий компонент Е422, консерванты Е200, Е211",
+        "Производитель": "ООО «Лойд-Фиш», Камчатский край"
+      }
+    },
+    "p76": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-gorbushi-500g-steklo/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра-зерно, соль пищевая, масло растительное, пищевые добавки: влагоудерживающий компонент Е422, консерванты Е200, Е211",
+        "Производитель": "ООО «Лойд-Фиш», Камчатский край"
+      }
+    },
+    "p77": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-gorbushi-250g-steklo/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра-зерно, соль пищевая, масло растительное, пищевые добавки: влагоудерживающий компонент Е422, консерванты Е200, Е211",
+        "Производитель": "ООО «Лойд-Фиш», Камчатский край"
+      }
+    },
+    "p78": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-gorbushi-ohotomore-110-g/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра-зерно, соль, масло подсолнечное рафинированное дезодорированное, консерванты: Е200, Е211, агент влагоудерживающий: Е422"
+      }
+    },
+    "p79": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-lososevaya-nerka-ohotomore-200-g/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра-зерно горбуши, соль, масло растительное, консерванты: Е200, Е211."
+      }
+    },
+    "p80": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-gorbushi-ohotomore/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра-зерно горбуши, соль, масло растительное, консерванты: Е200, Е211."
+      }
+    },
+    "p81": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-kety/",
+      "storage": "roe8",
+      "attrs": {
+        "Состав": "Икра кеты, соль поваренная, масло подсолнечное рафинированное, пищевые добавки (влагоудерживающий агент Е422, консерванты Е200, Е211)",
+        "Производитель": "ООО «Ист-Трейдинг», Камчатский край"
+      }
+    },
+    "p82": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-kety-200g-steklo/",
+      "storage": "roe8",
+      "attrs": {
+        "Состав": "Икра кеты, соль поваренная, масло подсолнечное рафинированное, пищевые добавки (влагоудерживающий агент Е422, консерванты Е200, Е211)",
+        "Производитель": "ООО «Ист-Трейдинг», Камчатский край"
+      }
+    },
+    "p83": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-kety-250g-steklo/",
+      "storage": "roe8",
+      "attrs": {
+        "Состав": "Икра кеты, соль поваренная, масло подсолнечное рафинированное, пищевые добавки (влагоудерживающий агент Е422, консерванты Е200, Е211)",
+        "Производитель": "ООО «Ист-Трейдинг», Камчатский край"
+      }
+    },
+    "p84": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-kety-ohotomore-130-gr/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра кеты, соль, растительное масло, консерванты (Е200, Е211), влагоудерживающий агент (глицерин Е422)."
+      }
+    },
+    "p85": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-kety-ohotomore-200-g/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра кеты, соль, растительное масло, консерванты (Е200, Е211), влагоудерживающий агент (глицерин Е422)."
+      }
+    },
+    "p86": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-kety-ohotomore-230-g/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра кеты, соль, растительное масло, консерванты (Е200, Е211), влагоудерживающий агент (глицерин Е422)."
+      }
+    },
+    "p87": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-nerki-100g/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра нерки, соль поваренная, масло растительное, пищевые добавки (влагоудерживающий агент Е422, консерванты Е200, Е211)",
+        "Производитель": "ООО «Устькамчатрыба», Камчатский край"
+      }
+    },
+    "p88": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-nerki-200g/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра нерки, соль поваренная, масло растительное, пищевые добавки (влагоудерживающий агент Е422, консерванты Е200, Е211)",
+        "Производитель": "ООО «Устькамчатрыба», Камчатский край"
+      }
+    },
+    "p89": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-nerki-250g-2/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра нерки, соль поваренная, масло растительное, пищевые добавки (влагоудерживающий агент Е422, консерванты Е200, Е211)",
+        "Производитель": "ООО «Устькамчатрыба», Камчатский край"
+      }
+    },
+    "p90": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/ikra-nerki-ohotomore-130-g/",
+      "storage": "roe12",
+      "attrs": {
+        "Состав": "Икра нерки, соль, масло растительное, консерванты Е200 (сорбиновая кислота), Е211 (бензоат натрия)."
+      }
+    },
+    "p91": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/chernaya-ikra-admiral-husso-original-50g/",
+      "storage": "roe9",
+      "attrs": {
+        "Состав": "Икра осетра, пищевая добавка Варэкс-11 (соль, консервант сорбиновая кислота, антиоксидант изоаскорбиновая кислота)",
+        "Страна": "Беларусь"
+      }
+    },
+    "p92": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/chernaya-ikra-admiral-husso-original-125g/",
+      "storage": "roe9",
+      "attrs": {
+        "Состав": "Икра осетра, пищевая добавка Варэкс-11 (соль, консервант сорбиновая кислота, антиоксидант изоаскорбиновая кислота)",
+        "Страна": "Беларусь"
+      }
+    },
+    "p93": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/chernaya-ikra-admiral-husso-original-250g/",
+      "storage": "roe9",
+      "attrs": {
+        "Состав": "Икра осетра, пищевая добавка Варэкс-11 (соль, консервант сорбиновая кислота, антиоксидант изоаскорбиновая кислота)",
+        "Страна": "Беларусь"
+      }
+    },
+    "p94": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/chernaya-ikra-admiral-husso-premium-30g/",
+      "storage": "roe9",
+      "attrs": {
+        "Состав": "Икра осетра, пищевая добавка Варэкс-11 (соль, консервант сорбиновая кислота, антиоксидант изоаскорбиновая кислота)",
+        "Страна": "Беларусь"
+      }
+    },
+    "p95": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/chernaya-ikra-admiral-husso-premium-50g/",
+      "storage": "roe9",
+      "attrs": {
+        "Состав": "Икра осетра, пищевая добавка Варэкс-11 (соль, консервант сорбиновая кислота, антиоксидант изоаскорбиновая кислота)",
+        "Страна": "Беларусь"
+      }
+    },
+    "p96": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/chernaya-ikra-admiral-husso-premium-125g/",
+      "storage": "roe9",
+      "attrs": {
+        "Состав": "Икра осетра, пищевая добавка Варэкс-11 (соль, консервант сорбиновая кислота, антиоксидант изоаскорбиновая кислота)",
+        "Страна": "Беларусь"
+      }
+    },
+    "p97": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/chernaya-ikra-admiral-husso-premium-250g/",
+      "storage": "roe9",
+      "attrs": {
+        "Состав": "Икра осетра, пищевая добавка Варэкс-11 (соль, консервант сорбиновая кислота, антиоксидант изоаскорбиновая кислота)",
+        "Страна": "Беларусь"
+      }
+    },
+    "p98": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/chernaya-ikra-admiral-husso-premium-500g/",
+      "storage": "roe9",
+      "attrs": {
+        "Состав": "Икра осетра, пищевая добавка Варэкс-11 (соль, консервант сорбиновая кислота, антиоксидант изоаскорбиновая кислота)",
+        "Страна": "Беларусь"
+      }
+    },
+    "p99": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ikra/chernaya-ikra-admiral-husso-premium-1000g/",
+      "storage": "roe9",
+      "attrs": {
+        "Состав": "Икра осетра, пищевая добавка Варэкс-11 (соль, консервант сорбиновая кислота, антиоксидант изоаскорбиновая кислота)",
+        "Страна": "Беларусь"
+      }
+    },
+    "p101": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/konechnosti-kamchatskogo-kraba-razmer-m/",
+      "storage": "threeMonths"
+    },
+    "p102": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/konechnosti-kamchatskogo-kraba-vareno-morozh-s/",
+      "storage": "threeMonths"
+    },
+    "p103": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/konechnosti-kamchatskogo-kraba-razmer-l1/",
+      "storage": "threeMonths"
+    },
+    "p104": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/konechnosti-kamchatskogo-kraba-vareno-morozh-l2/",
+      "storage": "threeMonths"
+    },
+    "p105": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/konechnosti-kamchatskogo-kraba-razmer-l3/",
+      "storage": "threeMonths"
+    },
+    "p106": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/konechnosti-kraba-striguna-opilio-lom/",
+      "storage": "threeMonths"
+    },
+    "p107": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/krab-strigun-opilio/",
+      "storage": "threeMonths"
+    },
+    "p108": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/konechnosti-sinego-kamchatskogo-kraba-lom/",
+      "storage": "threeMonths"
+    },
+    "p109": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/konechnosti-sinego-kamchatskogo-kraba/",
+      "storage": "threeMonths"
+    },
+    "p110": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/krab-kamchatskiy-tselyy-vm/",
+      "storage": "threeMonths"
+    },
+    "p111": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kraby/salatnoe-myaso-kamchatskogo-kraba/",
+      "storage": "threeMonths",
+      "attrs": {
+        "Страна": "Россия"
+      }
+    },
+    "p113": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetka-grenlandskaya-vareno-morozh-glazirovannaya/",
+      "storage": "frozen",
+      "attrs": {
+        "Доля глазури": "не более 7 %"
+      }
+    },
+    "p114": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetka-v-panirovke-torpedo-vici-1kg/",
+      "storage": "frozen"
+    },
+    "p115": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetka-severnaya-magadanskaya-50-80-vareno-morozh-0-8kg/",
+      "storage": "frozen",
+      "attrs": {
+        "Доля глазури": "не более 7 %"
+      }
+    },
+    "p116": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetka-chernaya-tigrovaya-13-15-morozh-bez-golovy-1kg/",
+      "storage": "frozen"
+    },
+    "p117": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetki-argentinskie-langustiny-2kg/",
+      "storage": "frozen"
+    },
+    "p118": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetki-vannamej-21-25-bez-golovy-v-panczire-1kg/",
+      "storage": "frozen"
+    },
+    "p119": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetki-vannamej-b-g-26-30-zamorozhennye-vesovye/",
+      "storage": "frozen"
+    },
+    "p120": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetki-vannamej-16-20-bez-golovy-v-panczire-1kg/",
+      "storage": "frozen"
+    },
+    "p121": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetki-vannamej-31-40-morozh-bez-veny-na-hvoste-ochishh-1kg/",
+      "storage": "frozen"
+    },
+    "p122": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetki-vannamej-16-20-morozh-ochishhennaya-1kg/",
+      "storage": "frozen"
+    },
+    "p123": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetki-korolevskie-50-70-vareno-morozh-0-45kg/",
+      "storage": "frozen",
+      "attrs": {
+        "Доля глазури": "не более 7 %"
+      }
+    },
+    "p124": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetki-korolevskie-31-40-vareno-morozh-0-35kg/",
+      "storage": "frozen",
+      "attrs": {
+        "Доля глазури": "не более 7 %"
+      }
+    },
+    "p125": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/krevetki/krevetki-korolevskie-26-30-vareno-morozh-0-5kg/",
+      "storage": "frozen",
+      "attrs": {
+        "Доля глазури": "не более 7 %"
+      }
+    },
+    "p127": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/midii/klemy-vongole-v-rakovine-31-40-vareno-morozh-0-5kg/",
+      "storage": "frozen"
+    },
+    "p128": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/midii/midii-gigant-kivi-1-2-vareno-morozh-1kg/",
+      "storage": "frozen",
+      "attrs": {
+        "В упаковке": "30–40 шт."
+      }
+    },
+    "p129": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/midii/midii-v-rakovine-40-60-vareno-morozh-1kg/",
+      "storage": "frozen"
+    },
+    "p130": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/midii/midii-myaso-v-polovinkah-rakovin-30-40-morozh-1kg/",
+      "storage": "frozen"
+    },
+    "p132": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kalmar/kalmar-patagonskij-loligo-zamorozhennyj-1kg/",
+      "storage": "frozen"
+    },
+    "p133": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kalmar/kalmar-file-trubki-zamorozhennye-1kg/",
+      "storage": "frozen",
+      "attrs": {
+        "Доля глазури": "не более 8 %"
+      }
+    },
+    "p134": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kalmar/kolcza-kalmara-v-panirovke-morozh-850g/",
+      "storage": "frozen",
+      "attrs": {
+        "Состав": "Кольца кальмара, вода, панировочные сухари (пшеничный крахмал, соль поваренная пищевая, Е471, глюкоза, дрожжи, загуститель), кусочки морских водорослей, усилитель вкуса и аромата Е621"
+      }
+    },
+    "p135": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/kalmar/kolcza-kalmara-zamorozhennye-500g/",
+      "storage": "frozen",
+      "attrs": {
+        "Доля глазури": "не более 8 %"
+      }
+    },
+    "p137": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/osminogi/osminog-czelyj-zamorozhennyj-1-2kg/",
+      "storage": "frozen"
+    },
+    "p138": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/osminogi/osminogi-molodye-ochishhennye-morozh-400g/",
+      "storage": "frozen"
+    },
+    "p140": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/ustriczy/ustricza-zhivaya/",
+      "storage": "chilled"
+    },
+    "p142": {
+      "source": "https://fish-city.by/ryba-i-moreprodukty/morskoj-grebeshok/morskoj-grebeshok-file-10-20-premium-1kg/",
+      "storage": "frozen"
+    },
+    "p144": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/boks-iz-rakov-20-sht-s-2-butylki-ikra-100gr/",
+      "attrs": {
+        "Упаковка": "Прозрачная плёнка"
+      }
+    },
+    "p145": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/boks-iz-rakov-20-sht-s-2-butylki-krab-strigun-kamchatskij/",
+      "attrs": {
+        "Упаковка": "Прозрачная плёнка"
+      }
+    },
+    "p146": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/derevyannaya-korobka-v-vide-serdcza-s-rakami-s-22-sht/",
+      "attrs": {
+        "Упаковка": "Прозрачная плёнка"
+      }
+    },
+    "p147": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/derevyannyj-boks-s-butylkoj-orehami-i-kolbaskami/",
+      "attrs": {
+        "Упаковка": "Прозрачная плёнка"
+      }
+    },
+    "p150": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/derevyannyj-boks-zvezda-s-2-mya-krab-strigun-butylka/",
+      "attrs": {
+        "Упаковка": "Прозрачная плёнка"
+      }
+    },
+    "p151": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/derevyannyj-boks-zvezda-s-rakami-10sht-s-butylka-orehi/",
+      "attrs": {
+        "Упаковка": "Прозрачная плёнка"
+      }
+    },
+    "p152": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/kartonnaya-korobka-s-7-rakami-s-krab-strigun/",
+      "attrs": {
+        "Упаковка": "картонная коробка с крышкой"
+      }
+    },
+    "p153": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/kartonnaya-korobka-s-15-rakami-s-krab-strigun/",
+      "attrs": {
+        "Упаковка": "картонная коробка с крышкой"
+      }
+    },
+    "p154": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/kartonnaya-korobka-s-2-bankami-ikry-100gr-lozhka/",
+      "attrs": {
+        "Упаковка": "картонная коробка с крышкой"
+      }
+    },
+    "p155": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/kartonnaya-korobka-s-15-rakami-s-ikra-100gr-kety-gorbushi/",
+      "attrs": {
+        "Упаковка": "картонная коробка с крышкой"
+      }
+    },
+    "p156": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/kartonnaya-korobka-s-3-mya-bankami-ikry-100gr/",
+      "attrs": {
+        "Упаковка": "картонная коробка с крышкой"
+      }
+    },
+    "p157": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/kartonnaya-korobka-s-butylkoj-i-orehami/",
+      "attrs": {
+        "Упаковка": "картонная коробка с крышкой"
+      }
+    },
+    "p158": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/kartonnaya-korobka-s-rakami-s-15-sht-20-sht/",
+      "attrs": {
+        "Упаковка": "картонная коробка с крышкой"
+      }
+    },
+    "p159": {
+      "source": "https://fish-city.by/sedobnye-podarochnye-kompoziczii/kartonnaya-korobka-s-rakami-s-15-sht-20-sht/",
+      "attrs": {
+        "Упаковка": "картонная коробка с крышкой"
+      }
+    }
+  }
+}

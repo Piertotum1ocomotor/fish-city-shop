@@ -3,6 +3,8 @@ from html import unescape
 import json, re
 from pathlib import Path
 from structured_data import BASE, url
+from xml.etree import ElementTree as ET
+import os
 
 root = Path(__file__).resolve().parents[1]
 pages = sorted(root.glob("*.html")) + sorted((root / "products").glob("*.html"))
@@ -14,6 +16,11 @@ for key in ("title", "description"):
     assert len({entry[key] for entry in seo.values()}) == len(pages), key
 by_id = {p["id"]: p for p in catalog}
 assert len({p["description"] for p in catalog}) == len(catalog)
+locations=ET.parse(root/"sitemap.xml").findall(".//{*}loc")
+assert sorted(v.text for v in locations) == sorted(url(k) for k in seo)
+catalog_links=set(re.findall(r'href="products/([pu]\d+)\.html"',(root/"catalog.html").read_text()))
+assert {p["id"] for p in catalog if p["available"]} <= catalog_links
+facts=json.loads((root/"scripts/product-facts.json").read_text())
 for path in pages:
     html = path.read_text()
     assert len(re.findall(r"<title>(.*?)</title>", html)) == 1, path
@@ -30,6 +37,17 @@ for path in pages:
         assert not re.search(r'href="(?:varenye|zhivye)-raki\.html', html)
         assert 'href="raki.html"' in html
     key = path.stem
+    robots="index,follow" if os.environ.get("FISH_CITY_INDEXABLE")=="1" else "noindex,nofollow"
+    assert html.count(f'<meta name="robots" content="{robots}">')==1,path
+    assert re.findall(r'<link rel="canonical" href="([^"]+)"',html)==[url(key)],path
+    for prop,expected in [("title",seo[key]["title"]),("description",seo[key]["description"]),("url",url(key))]:
+        assert [unescape(t) for t in re.findall(f'<meta property="og:{prop}" content="([^"]+)"',html)]==[expected],path
+    preview=re.findall(r'<meta property="og:image" content="([^"]+)"',html)
+    assert len(preview)==1 and preview[0].startswith(BASE) and (root/preview[0][len(BASE):]).is_file(),path
+    if key in by_id:
+        assert "Производитель</dt><dd>РБ" not in html,path
+        policy=facts["items"].get(key,{}).get("storage")
+        if policy:assert facts["policies"][policy] in unescape(html),path
     blocks = re.findall(r'<script type="application/ld\+json" id="fc-schema">(.*?)</script>', html, re.S)
     assert len(blocks) == 1, path
     data = json.loads(blocks[0])

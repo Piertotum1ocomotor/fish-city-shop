@@ -17,6 +17,8 @@ data = json.loads(read("catalog-data.json"))
 products = {p["id"]: p for p in data["products"]}
 categories = {c["id"]: c for c in data["categories"]}
 template = read("scripts/product.html")
+evidence = json.loads(read("scripts/product-facts.json"))
+assert evidence["items"].keys() <= products.keys()
 seo = json.loads(read("scripts/seo.json"))
 # Keep storefront and carousel requests in sync with their generated data.
 for script in ("shop.js", "script.js"):
@@ -181,7 +183,7 @@ def variants(p,group):
         options=""
         for j,key in enumerate(family):
             label=choice(products[key])
-            options+=f'<button class="size" data-id="{key}" data-title="{e(seo[key]["title"])}" data-meta="{e(seo[key]["description"])}" aria-pressed="{str(key==i).lower()}"><svg style="height:{28+4*j}px" viewBox="0 0 64 72" aria-hidden="true"><use href="#cray"/></svg><span>{label}</span></button>'
+            options+=f'<a class="size" href="{key}.html" data-id="{key}" data-title="{e(seo[key]["title"])}" data-meta="{e(seo[key]["description"])}" aria-current="{"page" if key==i else "false"}"><svg style="height:{28+4*j}px" viewBox="0 0 64 72" aria-hidden="true"><use href="#cray"/></svg><span>{label}</span></a>'
         return f'<div class="label"><h2>Размер рака</h2><button class="text" data-open="compare">{icon("ruler")}Как выбрать?</button></div><div id="scales" role="group" aria-label="Вес одного рака">{options}</div>'
     label={"fish":"Вес одной рыбы","roe":"Вес банки","gifts":"Раки в наборе","shrimp":"Калибр и вес упаковки"}.get(group,"Размер")
     options=""
@@ -240,24 +242,48 @@ def purchase(p,cray):
     calc='<button class="text" data-open="calc">'+icon("calc")+'Сколько взять?</button>' if cray else ''
     extra=""
     if cray and p["format"]=="Живые" and products["p16"]["available"]:
-        extra=f'<label class="spices"><input type="checkbox" id="spice-option"><span>Добавить специи для варки</span><b>+{money(products["p16"]["price"])}</b></label>'
+        extra=f'<label class="spices"><input type="checkbox" id="spice-option"><span>Добавить специи для варки</span><b>+{money(products["p16"]["price"])}</b></label><div class="spices" id="spice-added" hidden><span></span><button type="button" class="text">Изменить</button></div><p class="spice-hint" hidden></p>'
     return f'''<div class="label"><h2 id="quantity-label">{label}</h2>{calc}</div>
 <div class="portions"><div class="step" id="weight"><button data-by="-1" aria-label="Уменьшить количество">{icon("minus")}</button><strong><input id="quantity" aria-labelledby="quantity-label" maxlength="6" value="1" inputmode="numeric"><span id="unit"></span></strong><button data-by="1" aria-label="Увеличить количество">{icon("plus")}</button></div><div class="count" id="pieces" aria-live="polite"></div></div>
 <p id="quantity-error" role="alert"></p>{extra}
 <div class="buy" id="buy"><button class="primary" id="add" disabled>{icon("bag")}<span id="add-text">В корзину</span><span id="cost" aria-live="polite"></span></button></div>{after}
+<button type="button" class="delivery-glance" data-open="delivery">{icon("truck")}<span id="delivery-glance">Минск в пределах МКАД · от 15 BYN · до 2 часов с оформления</span>{icon("down")}</button>
 <noscript><a class="text" href="tel:+375299737895">Позвонить для заказа</a></noscript>'''
 
 def detail(sym,label,body,hint=''):
     return f'<details><summary>{icon(sym)}<b>{label}</b><span>{hint}</span>{icon("down")}</summary>{body}</details>'
 
 def info(p,cray):
-    facts_html="".join(f'<div><dt>{e(k)}</dt><dd>{e(tid(v))}</dd></div>' for k,v in facts(p).items())
+    record=evidence["items"].get(p["id"],{})
+    specs_map=facts(p)
+    if specs_map.get("Производитель")=="РБ":
+        del specs_map["Производитель"]
+        specs_map["Страна"]="Беларусь"
+    if whole(p) and choice(p):
+        specs_map.pop("Размерный ряд",None)
+        specs_map={"Вес одной рыбы":choice(p),**specs_map}
+    elif p["category"]=="ikra" and "Размерный ряд" in specs_map:
+        specs_map={"Вес икры":specs_map.pop("Размерный ряд"),**specs_map}
+    specs_map.update(record.get("attrs",{}))
+    if "Страна" in specs_map:
+        specs_map["Страна происхождения"]=specs_map.pop("Страна").replace("Республика Беларусь","Беларусь")
+    notes=[]
+    for key in ("Состав","Приправы"):
+        if key in specs_map:notes.append((key,specs_map.pop(key).replace("/",", ")))
+    if "storage" in record:
+        notes.append(("Хранение",evidence["policies"][record["storage"]]))
+    elif p["available"] and p["id"] in boxes:
+        notes.append(("Хранение","У продуктов в наборе разные сроки. Проверьте маркировку каждого компонента. Если дарите набор позже, согласуйте время сборки и доставки."))
+    elif p["available"] and p["id"]!="p16":
+        notes.append(("Хранение","Температуру и срок годности проверьте на этикетке. Перед заказом можно уточнить дату изготовления по телефону."))
+    extra_html="".join(f'<div class="fact-notes"><dt>{e(k)}</dt><dd>{e(v)}</dd></div>' for k,v in notes)
+    facts_html="".join(f'<div><dt>{e(k)}</dt><dd>{e(tid(v))}</dd></div>' for k,v in specs_map.items())
     if not facts_html and p.get("unit"):
         facts_html=f'<div><dt>Единица продажи</dt><dd>{e(p["unit"])}</dd></div>'
-    specs=detail("ruler","Характеристики","<dl>"+facts_html+"</dl>") if facts_html else ""
+    specs=detail("ruler","Характеристики","<dl>"+facts_html+extra_html+"</dl>") if facts_html else ""
     if cray:
         count=re.search(r"~(\d+)",p["details"])[1]
-        specs=detail("ruler","Характеристики",f'<dl><div><dt>Вес одного рака</dt><dd id="size-fact">{choice(p)}</dd></div><div><dt>Количество</dt><dd id="count-fact">≈ {count} шт./кг</dd></div><div><dt>Вид раков</dt><dd>Узкопалые</dd></div></dl>')
+        specs=detail("ruler","Характеристики",f'<dl><div><dt>Вес одного рака</dt><dd id="size-fact">{choice(p)}</dd></div><div><dt>Количество</dt><dd id="count-fact">≈ {count} шт./кг</dd></div><div><dt>Вид раков</dt><dd>Узкопалые</dd></div>{extra_html}</dl>')
     copy="".join(f"<p>{e(line)}</p>" for line in p["description"].splitlines() if line.strip())
     if not copy:
         raise ValueError(f'Missing product description for {p["id"]}')
@@ -360,8 +386,8 @@ def build(p):
     if p["available"]:
         price=f'<div class="unit"><strong id="rate">{money(p["price"])}</strong><span>/ {p["unit"]}</span></div>'
     photos,dots=photo_list(p,group,cray)
-    pickup='<p><b>Самовывоз</b> — Минск, ул. Киевская, 12, пн–сб с 9:00 до 19:30. Возможность и время самовывоза раков согласуем заранее.</p>' if cray else ""
-    shipping=detail("truck","Доставка и самовывоз" if cray else "Доставка",'<p id="delivery-note">Курьер в пределах МКАД. Время согласуем при заказе.</p>'+pickup+'<p><button class="text" data-open="delivery">Выбрать город доставки</button></p>','<span id="shipping-price">от 15 BYN</span>')
+    pickup='<p><b>Самовывоз</b> — Минск, ул. Киевская, 12, пн–сб с 9:00 до 19:30. Заранее согласуйте время и уточните, можно ли забрать варёных раков или заказ со специями.</p>' if cray else ""
+    shipping=detail("truck","Доставка и самовывоз" if cray else "Доставка",'<p id="delivery-note">В пределах МКАД — до 2 часов с оформления заказа. Точное время согласуем по телефону. Оплата при получении наличными или картой.</p>'+pickup+'<p><button class="text" data-open="delivery">Выбрать город доставки</button></p>','<span id="shipping-price">от 15 BYN</span>')
     upsell=""
     if cray and p["format"]=="Живые":
         upsell=f'<div class="cook"><img src="../assets/photos/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
@@ -406,6 +432,20 @@ def listing(p):
     if key in ("p67","p68","p69","p70"):hint=facts(p).get("Состав","").replace("/",", ").capitalize()
     return dict(name=name,variant=label,family=family[0] if family else key,hint=hint)
 
+def product_directory(cards):
+    """Plain links for every SKU, including sizes and products below the first screen."""
+    sections=[]
+    for group,(_,heading) in routes.items():
+        links=[]
+        for key,p in products.items():
+            if not p["available"] or categories[p["category"]]["group"]!=group:continue
+            card=cards[key]
+            label=card["name"]
+            if card["variant"] and card["variant"] not in label:label+=" · "+card["variant"]
+            links.append(f'<li><a href="products/{key}.html">{e(label)}</a></li>')
+        sections.append(f'<details><summary>{heading}</summary><ul>{"".join(links)}</ul></details>')
+    return '<section class="product-directory wrap" aria-label="Быстрый переход к товару"><h2>Все товары по разделам</h2>'+''.join(sections)+'</section>'
+
 def build_catalog():
     cards={key:listing(p) for key,p in products.items()}
     order=json.dumps({"first":ld.FIRST,"size":ld.WINDOW},ensure_ascii=False)
@@ -441,6 +481,7 @@ def build_catalog():
                     cards=revision("catalog-cards.js"),finder=revision("catalog-search.js"),calculator=calc,art=images,artclass="art-"+(group or "all"),
                     bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),heart=icon("heart"),
                     search=icon("search"),placeholder="Поиск в разделе" if group else "Поиск по каталогу",**copy[key])
+        fields["directory"]=product_directory(cards) if key=="catalog" else ""
         fields["seotitle"]=e(seo[key]["title"])
         fields["meta"]=e(seo[key]["description"])
         fields["sorticon"]='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>'
@@ -461,6 +502,7 @@ for path in ROOT.glob("*.html"):
     updated=re.sub(r'shop\.js\?v=[a-f0-9]+','shop.js?v='+revisions["shop"],page)
     for file in ("theme.css","checkout.css","shop.css","script.js","market.css","cooker-v4.js"):
         updated=re.sub(re.escape(file)+r"\?v=[a-f0-9]+",file+"?v="+revision(file),updated)
+    updated=re.sub(r'header\.js(?:\?v=[a-f0-9]+)?','header.js?v='+revision("header.js"),updated)
     if path.stem in seo:
         entry=seo[path.stem]
         updated=re.sub(r'<title>.*?</title>',lambda _: '<title>'+e(entry['title'])+'</title>',updated)
@@ -468,4 +510,5 @@ for path in ROOT.glob("*.html"):
         if path.stem=="index" or path.stem in ld.SERVICE:
             updated=ld.inject(updated,path.stem,entry)
     if updated!=page:path.write_text(updated,encoding="utf-8")
+ld.write_sitemap(ROOT,seo)
 print("Built",len(products),"product pages")

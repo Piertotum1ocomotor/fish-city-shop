@@ -133,17 +133,27 @@ const fishCitySearch = (() => {
       return score;
     }
     return raw=>{
+      // Party size is distinct from a product grade or a quantity in kg.
+      let guests=0;
+      const quantity=/\b([1-9]\d{0,2})\s*(?:человек(?:а)?|чел\.?|гост(?:ь|я|ей)|персон(?:ы|у)?)(?![а-я])/iu;
+      if (words(raw).some(t=>normal(fix(t))==='рак') && !/(?:набор|бокс|специй|специи)/iu.test(raw)) {
+        raw=raw.replace(quantity,(_,n)=>{guests=Number(n);return ' ';});
+      }
       const original=words(raw), changed=original.map(fix);
       const terms=[...new Set(changed.map(normal))];
       const correction=changed.some((s,i)=>s!==original[i])?changed.join(' '):'';
       const scores=new Map();
       if (terms.length) for (const p of items) {
+        if (guests && !p.preparation) continue;
         const score=points(p,terms);
         if (score) scores.set(p.id,score);
       }
       const onlyIngredients=scores.size>0 && items.every(p=>!scores.has(p.id)||
         (p.title.startsWith('Рулет')&&terms.some(t=>!p.searchIndex.primary.has(t)&&p.searchIndex.tokens.has(t))));
-      return {scores,correction,terms,onlyIngredients};
+      const weights=words(raw.replace(/\d+(?:[.,]\d+)?\s*[–—-]\s*\d+(?:[.,]\d+)?\s*(?:кг|г|kg|g)?/giu,' ')).filter(t=>/^\d+г$/.test(t));
+      const kg=weights.length===1 ? Number(weights[0].slice(0,-1))/1000 : 0;
+      const weight=terms.length>1&&kg>=.5&&kg<=999&&Number.isInteger(kg*2)?kg:null;
+      return {scores,correction,terms,onlyIngredients,guests,weight};
     };
   }
   return {index,compile};
