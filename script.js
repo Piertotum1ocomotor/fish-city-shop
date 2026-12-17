@@ -163,7 +163,7 @@ function updateGuests(announce=true){
  }
  const previous=lastValid;lastValid=count;guests.removeAttribute('aria-invalid');error.textContent='';less.disabled=count===1;more.disabled=count===999;
  sideWeight.textContent=format.format(count/2);mainWeight.textContent=format.format(count);
- for(const [link,weight] of [[sideChoice,count/2],[mainChoice,count]]){link.hidden=false;link.href=BASE+'varenye-raki.html?weight='+weight+'&guests='+count+'&meal='+(link===sideChoice?'side':'main')+'#catalog';link.textContent='Выбрать '+format.format(weight)+' кг';}
+ for(const [link,weight] of [[sideChoice,count/2],[mainChoice,count]]){link.hidden=false;link.href=BASE+'products/p7.html?weight='+weight+'&guests='+count+'&meal='+(link===sideChoice?'side':'main');link.textContent='Выбрать '+format.format(weight)+' кг';}
  sideChoice.setAttribute('aria-label',sideChoice.textContent+' к другим блюдам');mainChoice.setAttribute('aria-label',mainChoice.textContent+' как главное блюдо');
  if(announce)document.getElementById('calc-status').textContent='К другим блюдам — '+format.format(count/2)+' кг. Раки как главное блюдо — '+count+' кг.';
  document.dispatchEvent(new CustomEvent('fishcity:guests',{detail:{count,previous,valid:true}}));
@@ -175,6 +175,7 @@ document.getElementById('guest-form').addEventListener('submit',event=>{event.pr
 const returningGuests=Number(new URL(location.href).searchParams.get('guests'));
 if(Number.isInteger(returningGuests)&&returningGuests>=1&&returningGuests<=999)guests.value=String(returningGuests);
 updateGuests(false);
+window.addEventListener('pageshow',()=>updateGuests(false));
 motionPreference.addEventListener('change',()=>{
  heroRun++;clearTimeout(heroMetaTimer);heroEffects.forEach(effect=>effect.cancel());heroEffects=[];heroTransition=false;hero.removeAttribute('aria-busy');settleHero(availableHero(requestedScene),false);
  orbitEffects.forEach(effect=>effect.cancel());scheduleHero();

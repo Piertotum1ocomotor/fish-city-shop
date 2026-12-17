@@ -4,8 +4,8 @@
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#85D6EE">
-<meta name="description" content="Рыба, морепродукты, живые и варёные раки Fish City. Выберите продукты для домашнего ужина или большой компании. Минск и Беларусь.">
-<title>Fish City — раки, рыба и морепродукты с доставкой по Минску и Беларуси</title>
+<meta name="description" content="Живые и варёные раки, рыба, морепродукты и икра в Fish City. Рассчитайте вес раков на компанию и выберите доставку по Минску или в другой город Беларуси.">
+<title>Раки, рыба и морепродукты с доставкой в Минске | Fish City</title>
 <link rel="icon" href="assets/logo.svg">
 <link rel="preload" href="assets/fonts/manrope-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/optimized/crayfish-cutout.webp" as="image">
@@ -13,23 +13,24 @@
 <link rel="stylesheet" href="header.css">
 <link rel="stylesheet" href="shop.css?v=e97bf7bc1e17">
 <link rel="stylesheet" href="cooker-v4.css">
-<link rel="stylesheet" href="theme.css?v=ebeb11ea581c">
+<link rel="stylesheet" href="theme.css?v=f24643562981">
 <script src="header.js" defer></script>
-<script src="script.js?v=35e498682a0c" defer></script>
+<script src="script.js?v=e828a60d569e" defer></script>
 <script src="cooker-v4.js?v=2a84c39bc2c4" defer></script>
-<script src="shop.js?v=3e9c36c0f476" defer></script>
-<link rel="stylesheet" href="checkout.css?v=c4759f8174f6"></head>
-<body class="food-palette palette-sky-coral">
+<script src="shop.js?v=b5974f657f20" defer></script>
+<link rel="stylesheet" href="checkout.css?v=c4759f8174f6"><link rel="stylesheet" href="market.css?v=b37db78a8ffb"></head>
+<body class="food-palette palette-sky-coral market-page">
 <a class="skip" href="#main">К содержимому</a>
 <header class="fc-header" data-fc-header>
   <div class="fc-utility"><div class="fc-wrap fc-utility-inner">
-    <nav class="fc-utility-links" aria-label="Информация о заказе"><a class="full-menu" href="catalog.html">Весь каталог</a>
+    <nav class="fc-utility-links" aria-label="Информация о заказе">
       <a href="dostavka.html">Доставка</a><a href="index.html#calculator">Сколько взять</a><a href="oplata.html">Оплата</a><a href="kontakty.html">Контакты</a>
     </nav>
     <form class="quick-search" role="search" action="catalog.html#catalog">
     <input type="search" name="q" maxlength="120" placeholder="Поиск продуктов" aria-label="Поиск по всему каталогу">
     <button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></button>
-  </form><div class="fc-contact"><a class="fc-phone" href="tel:+375299737895">+375 (29) 973-78-95</a>
+  </form>
+    <div class="fc-contact"><a class="fc-phone" href="tel:+375299737895">+375 (29) 973-78-95</a>
       <div class="fc-socials" aria-label="Социальные сети Fish City">
         <a href="https://www.instagram.com/fishcity.by/" aria-label="Fish City в Instagram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
         <a href="https://t.me/Fish_City_By" aria-label="Fish City в Telegram" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 11 21 4l-4 16-6-5-4 3 .5-6Z"/><path d="m7.5 12 9-5-5.5 8"/></svg></a>
@@ -38,15 +39,14 @@
   </div></div>
   <div class="fc-wrap fc-primary">
     <a class="fc-brand" href="index.html" aria-label="Fish City — главная"><img src="assets/logo.svg" width="100" height="65" alt=""><span>Fish City</span></a>
-    <button class="order-open" type="button" aria-controls="order-dialog" aria-haspopup="dialog">Корзина <span id="order-count">0</span></button>
-    <button class="fc-menu-toggle" aria-label="Каталог продуктов и поиск" type="button" aria-expanded="false" aria-controls="fc-navigation"><span class="fc-menu-title">Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true"><i></i></span></button>
+    <button class="order-open" type="button" aria-controls="order-dialog" aria-haspopup="dialog"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 10h20l-2.5 10h-15L2 10ZM5 10l5-7m9 7-5-7M9 14v2.6m6-2.6v2.6"/></svg>Корзина <span id="order-count">0</span></button>
+    <button class="fc-menu-toggle" aria-label="Меню сайта" type="button" aria-expanded="false" aria-controls="fc-navigation"><span class="fc-menu-title">Каталог продуктов</span><span class="fc-menu-symbol" aria-hidden="true"><i></i></span></button>
     <div class="fc-navigation" id="fc-navigation">
       <form class="quick-search" role="search" action="catalog.html#catalog">
     <input type="search" name="q" maxlength="120" placeholder="Поиск продуктов" aria-label="Поиск по всему каталогу">
     <button type="submit" aria-label="Найти"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" stroke="currentColor" fill="none" stroke-width="2"><circle cx="10" cy="10" r="6.8"/><path d="M15 15l6 6"/></svg></button>
-  </form><nav class="fc-categories" aria-label="Продукты"><a class="full-menu" href="catalog.html">Весь каталог</a>
-        <a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a><a href="ryba.html">Рыба</a><a href="krevetki.html">Креветки</a><a href="moreprodukty.html">Морепродукты</a><a href="ikra.html">Икра</a><a href="podarochnye-nabory.html">Подарочные наборы</a>
-      </nav>
+  </form>
+      <nav class="fc-categories" aria-label="Продукты"><a href="catalog.html">Каталог</a><a href="raki.html">Раки</a><a href="ryba.html">Рыба</a><a href="krevetki.html">Креветки</a><a href="moreprodukty.html">Морепродукты</a><a href="ikra.html">Икра</a><a href="podarochnye-nabory.html">Наборы</a></nav>
       <nav class="fc-mobile-utility" aria-label="Информация о заказе на мобильном">
         <a href="dostavka.html">Доставка</a><a href="index.html#calculator">Сколько взять</a><a href="oplata.html">Оплата</a><a href="kontakty.html">Контакты</a>
       </nav>
@@ -137,8 +137,8 @@
 <!-- cooker-v4:end --></div>
 <div class="calc-panel">
 <form id="guest-form" novalidate><label for="guests">Сколько вас будет?</label><div class="stepper"><button type="button" id="less" aria-label="Убрать одного гостя">−</button><input id="guests" value="4" inputmode="numeric" autocomplete="off" aria-describedby="guest-error" aria-label="Количество гостей"><button type="button" id="more" aria-label="Добавить одного гостя">+</button></div><p id="guest-error" class="error"></p></form>
-<div class="weight-result weight-result-side"><span>К другим блюдам</span><div><strong id="side-weight">2</strong><span>кг</span></div><a id="side-choice" class="button white" href="varenye-raki.html?weight=2#catalog">Выбрать 2 кг</a></div>
-<div class="weight-result weight-result-main"><span>Раки — главное блюдо</span><div><strong id="main-weight">4</strong><span>кг</span></div><a id="main-choice" class="button outline-white" href="varenye-raki.html?weight=4#catalog">Выбрать 4 кг</a></div>
+<div class="weight-result weight-result-side"><span>К другим блюдам</span><div><strong id="side-weight">2</strong><span>кг</span></div><a id="side-choice" class="button white" href="products/p7.html?weight=2&amp;guests=4&amp;meal=side">Выбрать 2 кг</a></div>
+<div class="weight-result weight-result-main"><span>Раки — главное блюдо</span><div><strong id="main-weight">4</strong><span>кг</span></div><a id="main-choice" class="button outline-white" href="products/p7.html?weight=4&amp;guests=4&amp;meal=main">Выбрать 4 кг</a></div>
 <p class="calc-note">Вес ориентировочный: 0,5 или 1 кг на гостя. Учитывайте аппетит и другие блюда. Выберите вес, затем размер раков — вес перенесётся в корзину после добавления товара.</p>
 <p class="sr-only" id="calc-status" role="status" aria-atomic="true"></p>
 </div>
@@ -158,12 +158,10 @@
 </div>
 
 <section class="delivery navy-section" id="delivery" aria-labelledby="delivery-title"><div class="checker" aria-hidden="true"></div><div class="wrap delivery-grid">
-<div><span class="eyebrow">УСЛОВИЯ ПОЛУЧЕНИЯ</span><h2 id="delivery-title">Доставка по Минску и Беларуси</h2><p class="delivery-intro">Добавьте продукты в корзину.<br>Наличие, вес, сумму и время получения<br>подтвердим по телефону.</p></div>
+<div><span class="eyebrow">УСЛОВИЯ ПОЛУЧЕНИЯ</span><h2 id="delivery-title">Доставка по Минску и Беларуси</h2><p class="delivery-intro">Добавьте продукты в корзину.<br>Наличие, вес, сумму и время получения<br>подтвердим по телефону.</p><div class="delivery-route" aria-hidden="true"></div></div>
 <div class="delivery-panel"><label for="city">Куда доставить?</label><select id="city"><option value="minsk">Минск в пределах МКАД</option><option value="belarus">Другой город Беларуси</option></select><div class="delivery-info" aria-live="polite"><strong id="delivery-price">от 15 BYN</strong><p id="delivery-copy">Курьером в пределах МКАД. Время согласуем при заказе. Оплата при получении наличными или картой.</p></div><a class="button white" href="dostavka.html">Все условия доставки</a><a class="delivery-phone" href="tel:+375299737895">+375 (29) 973-78-95</a><p class="calc-note">Для пригородов и точного адреса уточните условия по телефону.</p></div>
 </div></section>
 </main>
-<div class="palette-footer-shell">
-<footer class="footer wrap"><a class="brand" href="./" aria-label="Fish City — главная"><img src="assets/logo.svg" alt="Fish City" width="100" height="65"></a><p>Рыба, морепродукты и раки Fish City.</p><a href="catalog.html">Выбрать продукты</a><span>МИНСК · БЕЛАРУСЬ</span></footer>
-</div>
+<footer class="shop-footer"><div class="wrap"><a class="footer-wordmark" href="index.html">FISH CITY</a><p>Раки, рыба и морепродукты к вашему столу.</p><nav aria-label="Информация"><a href="catalog.html">Каталог</a><a href="dostavka.html">Доставка</a><a href="oplata.html">Оплата</a><a href="kontakty.html">Контакты</a></nav><a class="shop-footer-phone" href="tel:+375299737895">+375 (29) 973-78-95</a><p>Пн–сб, 9:00–19:30 · Минск, Киевская, 12</p><small>КФХ «БелАкваРост» · УНП 693340865</small></div></footer>
 <dialog id="order-dialog" class="shop-dialog" aria-labelledby="order-title"><form method="dialog" class="dialog-close"><button type="submit" aria-label="Закрыть корзину">×</button></form><div id="order-content"></div></dialog>
 </body></html>

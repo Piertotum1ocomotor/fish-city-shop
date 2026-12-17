@@ -34,13 +34,13 @@ body.market-page .fc-utility{background:var(--ice)}
 .art-seafood .food-0,.art-shrimp .food-0,.art-gifts .food-0{right:40%;transform:rotate(15deg)}
 .art-gifts .food-0{height:204%;transform:rotate(43deg)}
 .mast-copy{position:relative;z-index:1;padding:18px 0 24px}
-.market-crumbs,.mast-title,.market-bar,.market-state,.market-tools,#filter-tags,#quick-options,.market-search,.market-sort,.market-dialog header,.grade-caption,.market-buy,.product-add,.market-variant,.to-calc,#weight-row,#weight-product{display:flex;align-items:center}
+.market-crumbs,.mast-title,.market-bar,.market-state,.market-tools,#filter-tags,#quick-options,.market-search,.market-sort,.market-dialog header,.grade-caption,.market-buy,.product-add,.market-variant,#weight-row,#weight-product{display:flex;align-items:center}
 .market-crumbs{font-size:.82rem;font-weight:600;color:#36505e;gap:13px}
 .market-crumbs>*+*:before{content:'/';padding-right:13px;opacity:.65}
 .market-crumbs a:hover{text-decoration:underline}
 .mast-title{gap:25px;margin-top:9px}
 .market-mast .mast-title h1,.market-dialog h2{font:700 clamp(2.75rem,4.4vw,4.1rem)/1.09 Oswald,Arial,sans-serif;letter-spacing:-.035em;text-transform:uppercase;color:var(--ink)}
-.to-calc{font-size:.935rem;font-weight:800;gap:7px;color:var(--navy);padding:10px 15px;border-radius:24px;background:white}
+
 .market-list{padding:29px 0 55px;scroll-margin-top:10px}
 .market-bar{gap:12px;flex-wrap:wrap;justify-content:space-between}
 #quick-options{position:relative;gap:6px;overflow-x:auto;scrollbar-width:none;padding:4px 0;flex:none;max-width:100%}
@@ -222,7 +222,7 @@ html:has(.market-dialog[open]){overflow:hidden}
   .art-crayfish .food-1{right:1%;height:150%;top:-25%}
   .art-shrimp .food-1,.art-seafood .food-1,.art-gifts .food-1{right:0;top:-30%}
   .mast-art .market-dill{width:31%;right:2%;height:90%;top:12%}
-  .to-calc{padding:8px 10px;font-size:.8rem;gap:5px;white-space:nowrap}
+
   .to-calc .icon{width:17px;height:17px}
   .market-list{padding:10px 0 36px}
   .market-bar{gap:8px}
@@ -280,10 +280,10 @@ html:has(.market-dialog[open]){overflow:hidden}
   .market-dialog h2{font-size:1.6rem}
 }
 @media(max-width:680px){
-  .mast-title:has(.to-calc) h1:not(:last-child){font-size:1.94rem}
-  .mast-title:has(.to-calc){align-items:start;flex-direction:column;gap:7px}
-  .mast-copy:has(.to-calc){padding:11px 0}
-  .to-calc{min-height:35px}
+
+
+
+
   .art-crayfish{width:39%;right:-9%}
   .market-mast:has(.art-gifts) h1{font-size:clamp(1.7rem,7.6vw,2rem)}
   .art-gifts{width:39%;right:-7%}
@@ -346,3 +346,123 @@ html:has(.market-dialog[open]){overflow:hidden}
 .market-page #catalog-controls :is(.market-tab,.type-option):focus-visible{outline-offset:-3px}
 .market-page #catalog-controls .market-tab[aria-pressed=true]:focus-visible{outline-color:white}
 #catalog-grid:not(:empty)~#product-request{margin-top:32px}
+
+/* Keep cutouts in the same visual column, including low mobile mastheads. */
+.mast-art{right:0;max-width:550px}
+.mast-art .market-dill{z-index:0;top:5%;height:90%;right:2%;transform:rotate(44deg)}
+.mast-art img:not(.market-dill){z-index:1}
+.mast-art.art-fish .food-0{height:96%;width:90%;right:6%;top:2%;transform:rotate(-5deg)}
+.mast-art.art-roe .food-0{height:92%;top:4%;right:9%;transform:rotate(-12deg)}
+.mast-art.art-crayfish .food-0,.mast-art.art-crayfish .food-1{height:127%;top:-13%;width:54%;transform:rotate(49deg)}
+.mast-art.art-crayfish .food-0{right:40%}
+.mast-art.art-crayfish .food-1{right:10%}
+.mast-art.art-shrimp .food-0,.mast-art.art-seafood .food-0,.mast-art.art-gifts .food-0{height:95%;top:2%;right:41%}
+.mast-art.art-shrimp .food-1,.mast-art.art-seafood .food-1,.mast-art.art-gifts .food-1{height:90%;top:6%;right:3%}
+.mast-art.art-all .food-0{height:112%;top:-7%;right:51%}
+.mast-art.art-all .food-1{height:80%;top:8%;right:-1%}
+.mast-art.art-all .food-2{height:96%;top:4%;right:25%}
+.mast-copy{max-width:58%}
+@media(max-width:760px){
+ .mast-art{width:40%}
+ .mast-art.art-crayfish{width:37%}
+ .mast-art.art-all .food-0{right:33%}
+ .mast-art.art-all .food-2{right:0}
+ .mast-art.art-fish .food-0{transform:rotate(-16deg);width:102%;right:-1%}
+ .mast-art.art-shrimp .food-0,.mast-art.art-seafood .food-0,.mast-art.art-gifts .food-0{width:66%;right:37%;height:78%;top:19%}
+ .mast-art.art-shrimp .food-1,.mast-art.art-seafood .food-1,.mast-art.art-gifts .food-1{width:63%;right:-5%;height:84%;top:-3%}
+ .mast-art.art-all .market-dill{right:6%}
+ .mast-title{display:block}
+ .market-mast .mast-title h1{max-width:none}
+ .market-mast:has(.art-seafood) h1{font-size:clamp(1.42rem,6.2vw,2rem)}
+ .market-mast:has(.art-crayfish,.art-gifts) h1{font-size:clamp(1.5rem,7.25vw,2rem)}
+}
+#portions:not([hidden]){margin:38px 0 12px;scroll-margin-top:20px;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:clamp(20px,3vw,42px);padding:clamp(24px,3.4vw,46px);border-radius:22px;background:linear-gradient(108deg,#e6f8fc,#caeff9 68%,#9cdff1);align-items:center}
+#portions h2{font:700 clamp(1.75rem,2.5vw,2.6rem)/1.1 Oswald,sans-serif;letter-spacing:-.03em;text-transform:uppercase}
+.portion-types,.portion-people,.party-step,.portion-result{display:flex;align-items:center;gap:10px}
+.portion-people{margin:18px 0 12px;font-weight:800;gap:18px}
+.party-step{background:white;border-radius:30px;gap:0}
+#portions button{border-radius:26px;color:var(--navy);font-weight:800;min-height:44px}
+.party-step button{width:44px;font-size:22px}
+.party-step button:hover{background:#052b7212}
+#party-count{font-weight:800;width:48px;text-align:center;font-size:18px}
+#party-error:not(:empty){font-size:14px;margin-bottom:10px;color:#922f16}
+#portions .portion-types button{background:#fff;padding:0 17px;font-size:14px}
+#portions .portion-types [aria-pressed=true]{color:#9d2b11;box-shadow:inset 0 0 0 2px #e25734;background:#fff2eb}
+.portion-result{flex-direction:column;align-items:stretch;text-align:center}
+.portion-result strong{font-size:clamp(1rem,1.6vw,1.28rem)}
+.portion-result span{font-size:.93rem;color:#314754}
+#portions .market-primary{margin-top:10px;padding:12px;line-height:1.3;font-size:1rem}
+#portions .market-primary[aria-disabled]{opacity:.52}
+@media(max-width:850px){
+ #portions:not([hidden]){grid-template-columns:1fr 1fr;gap:20px 14px}
+ .portion-settings{display:grid;grid-column:1/-1;justify-items:center}
+ .portion-people{margin:14px 0 10px}
+ .portion-result{gap:4px}
+}
+@media(max-width:560px){
+ #portions:not([hidden]){padding:22px 16px;grid-template-columns:1fr;gap:16px}
+ .portion-result{display:grid;grid-template-columns:1fr auto;text-align:left;gap:4px}
+ .portion-result strong{font-size:.9rem}
+ .portion-result span{font-size:.8rem}
+ #portions .market-primary{align-self:center;grid-area:1/2/3/3;font-size:.83rem;margin:0;padding:10px 12px;text-align:center}
+}
+.market-page .shop-footer .wrap{width:min(1240px,91%);display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 24px}
+.market-page .shop-footer :is(nav,p,small){margin:0}
+.market-page .shop-footer .footer-wordmark{font-size:28px;grid-column:1}
+.market-page .shop-footer p:first-of-type{grid-row:2;grid-column:1}
+.market-page .shop-footer nav{grid-row:3;grid-column:1;font-weight:800}
+.market-page .shop-footer a:hover{text-decoration:underline;text-underline-offset:4px}
+.market-page .shop-footer .shop-footer-phone{grid-area:1/2;text-align:right}
+.market-page .shop-footer p:last-of-type,.market-page .shop-footer small{text-align:right}
+@media(max-width:760px){
+ .market-page .shop-footer .wrap{display:flex;flex-direction:column;align-items:start}
+ .market-page .shop-footer nav{gap:12px;margin:8px 0}
+ .market-page .shop-footer p:last-of-type,.market-page .shop-footer small{text-align:left}
+}
+
+.market-page .fc-utility-links [aria-current=page]{color:var(--coral);font-weight:800}
+.market-page .fc-utility-inner .quick-search input{height:32px}
+.market-page .fc-utility-inner .quick-search button{height:32px}
+.service-mast .mast-copy{padding:30px 0 34px;width:58%}
+.service-mast .mast-title{margin:18px 0}
+.service-mast .mast-copy p{max-width:54ch;line-height:1.6;font-weight:600;text-wrap:pretty}
+.service-actions{display:flex;align-items:center;gap:22px;flex-wrap:wrap;margin-top:23px}
+.service-actions .service-link{font-size:.97rem;font-weight:800;color:var(--navy)}
+.service-actions .service-link:hover{text-decoration:underline}
+.service-mast .service-actions .market-primary{font-size:1rem;padding:13px 24px}
+.service-art{position:absolute;right:0;top:0;width:40%;height:100%}
+.service-art>*{position:absolute;object-fit:contain;filter:drop-shadow(0 10px 10px #052b721b)}
+.service-art svg{height:74%;width:54%;top:12%;left:16%;transform:rotate(-9deg)}
+.service-art .herb{width:38%;height:86%;top:3%;left:4%;transform:rotate(-26deg)}
+.service-art .accent{width:40%;height:84%;top:9%;right:6%;transform:rotate(24deg);z-index:1}
+.service-oplata .accent{width:46%;top:21%;right:0;transform:rotate(7deg)}
+.service-details{padding:44px 0 60px}
+.service-details h2{font:700 clamp(2rem,3.3vw,3rem)/1.1 Oswald,sans-serif;text-transform:uppercase;letter-spacing:-.035em;margin-bottom:26px}
+.service-columns{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px;margin:0}
+.service-columns.landing-contact-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.service-columns>*{border-top:2px solid #a5ddec;padding-top:20px}
+.service-columns :is(dt,h3){font-size:1.1rem;font-weight:800;letter-spacing:-.02em}
+.service-columns :is(dd,p){margin:10px 0 0;color:var(--muted);font-size:1rem;line-height:1.55}
+.service-columns .landing-service-value{color:var(--navy);font-size:clamp(1.3rem,2vw,1.65rem);font-weight:800}
+@media(max-width:760px){
+ .service-mast .mast-copy{width:100%;max-width:none;padding:18px 0 24px}
+ .service-mast .mast-title{min-height:82px;width:59%;margin:8px 0 16px}
+ .service-mast .market-crumbs span{display:block}
+ .service-art{width:39%;top:21px;height:114px}
+ .service-art svg{width:70%;left:9%;height:88%;top:7%}
+ .service-art .accent{right:0}
+ .service-mast .mast-copy p{font-size:.94rem;max-width:none}
+ .service-actions{margin-top:17px;gap:16px}
+ .service-actions .service-link{font-size:.88rem}
+ .service-mast .service-actions .market-primary{font-size:.9rem;padding:11px 15px}
+ .service-details{padding:30px 0 36px}
+ .service-columns,.service-columns.landing-contact-grid{grid-template-columns:1fr;gap:20px}
+ .service-columns>*{padding-top:15px}
+ .service-columns :is(dd,p){margin-top:6px}
+}
+
+#catalog-grid #portions:not([hidden]){grid-column:1/-1;margin:0}
+.service-mast .mast-title h1{text-wrap:balance}
+@media(max-width:380px){.service-mast .mast-title h1{font-size:clamp(1.55rem,7.7vw,2rem)}}
+
+@media(max-width:760px){.service-mast .mast-title h1{font-size:clamp(1.52rem,7.7vw,2.5rem)}}

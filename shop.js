@@ -125,6 +125,14 @@
   }
   function canonicalSection(params) {
     if (!defaultGroup) return false;
+    // Calculations shared before the direct product links were introduced.
+    const guests=Number(params.get('guests')), meal=params.get('meal');
+    if (defaultPreparation==='boiled' && selectedWeight && Number.isInteger(guests) && guests<=999 &&
+        ['side','main'].includes(meal) && selectedWeight===guests*(meal==='side' ? 0.5 : 1) &&
+        [...params.keys()].every(key=>['weight','guests','meal'].includes(key))) {
+      location.replace(productUrl('p7',{guests,meal,weight:selectedWeight}));
+      return true;
+    }
     const wanted = params.get('group') || defaultGroup;
     const prep = wanted === 'crayfish' ? params.get('preparation') || defaultPreparation : '';
     if (wanted === defaultGroup && prep === defaultPreparation) return false;
@@ -225,7 +233,8 @@
   function imageFor(product, className, lazy) {
     if (!product.image) return node('span', 'product-placeholder', 'Фото отсутствует');
     const image = node('img', className);
-    image.src = new URL(product.image, siteRoot).href;
+    const cover = isWeighedCrayfish(product) ? 'assets/photos/'+(product.preparation==='boiled'?'dish':'live')+'.webp' : product.image;
+    image.src = new URL(cover, siteRoot).href;
     image.alt = '';
     image.decoding = 'async';
     if (lazy) image.loading = 'lazy';
@@ -290,13 +299,14 @@
     }
     controls.dataset.cardOrderProduct = product.id;
     const weighed=countUnit(product)==='кг';
-    const add = button('product-add', '', () => {
+    const cray = isWeighedCrayfish(product);
+    const add = cray ? productLink('product-add',product,'',cardContext()) : button('product-add', '', () => {
       if(weighed)weightDialog(product,add);
       else setOrderQuantity(product.id,1);
     });
     if(weighed){
       add.classList.add('choose-weight');add.textContent='Выбрать вес';
-      add.setAttribute('aria-haspopup','dialog');
+      if(!cray)add.setAttribute('aria-haspopup','dialog');
     }else{
       add.append(symbol('basket'),node('span','','В корзину'));
     }
@@ -659,6 +669,7 @@
     function change(p){
       selections.set(listing(p).family,p.id);
       draw(p);
+      updatePortions();
       (card.querySelector('[aria-pressed=true].grade-option')||card.querySelector('.market-variant select'))?.focus({preventScroll:true});
     }
     function draw(p){
@@ -669,10 +680,6 @@
       photo.setAttribute('aria-label','Подробнее · '+p.title);
       photo.tabIndex=-1;
       const img=imageFor(p,'product-image',true);
-      if(cray){
-        const coverPhoto=p.preparation==='boiled'?'dish':'live';
-        img.src=new URL('assets/photos/'+coverPhoto+'.webp',siteRoot);
-      }
       photo.append(img);
       const cover=node('div','market-cover');cover.append(photo,saved);
       const body=node('div','market-body');
@@ -711,6 +718,43 @@
       card.replaceChildren(cover,body);
     }
     draw(pickVariant(variants));return card;
+  }
+
+  const portions=byId('portions');
+  function updatePortions(){
+    if(!portions)return;
+    const kind=portions.querySelector('[aria-pressed="true"]').dataset.kind;
+    const match=Array.from(grid.querySelectorAll('.cray-choice')).map(el=>productFor(el.dataset.productId)).find(p=>p.preparation===kind);
+    portions.hidden=!!(submittedQuery!==null||onlySaved||quick||categoryId||preparation||!match||!match.available);
+    if(portions.hidden)return;
+    const input=byId('party-count'), guests=Number(input.value);
+    const valid=/^\d{1,3}$/.test(input.value)&&guests>0;
+    input.setAttribute('aria-invalid',String(!valid));
+    byId('party-error').textContent=valid?'':'Укажите число от 1 до 999.';
+    byId('party-less').disabled=valid&&guests===1;
+    byId('party-more').disabled=valid&&guests===999;
+    for(const link of portions.querySelectorAll('[data-portion]')){
+      const meal=link.dataset.portion, kilos=guests*(meal==='side' ? 0.5 : 1);
+      if(!valid){
+        link.removeAttribute('href');link.textContent='Выбрать вес';link.setAttribute('aria-disabled','true');continue;
+      }
+      const url=new URL(productUrl(match.id,cardContext()));
+      url.searchParams.set('weight',kilos);
+      url.searchParams.set('guests',guests);url.searchParams.set('meal',meal);
+      link.href=url.href;link.removeAttribute('aria-disabled');
+      link.textContent='Выбрать '+decimal.format(kilos)+' кг';
+    }
+  }
+  if(portions){
+    const count=byId('party-count');
+    const step=d=>{count.value=String(Math.max(1,Math.min(999,(Number(count.value)||0)+d)));updatePortions()};
+    byId('party-less').onclick=()=>step(-1);byId('party-more').onclick=()=>step(1);
+    count.oninput=updatePortions;
+    const kinds=portions.querySelectorAll('[data-kind]');
+    for(const button of kinds)button.onclick=()=>{
+      kinds.forEach(el=>el.setAttribute('aria-pressed',String(button===el)));
+      updatePortions();
+    };
   }
 
   function readFilters() {
@@ -790,10 +834,15 @@
     if(sort.value==='default'&&(group==='crayfish'||defaultGroup==='crayfish'))matches.sort((a,b)=>Number(b.preparation==='boiled')-Number(a.preparation==='boiled'));
     cards=groupItems(matches);
     cards.forEach(family=>{if(family.length>1)family.sort((a,b)=>alphabet.compare(choiceLabel(a),choiceLabel(b)))});
-    const start=append?grid.childElementCount:0;
+    const start=append?grid.querySelectorAll(".product-card").length:0;
     const fresh=cards.slice(start,shown).map(productCard);
     if(append)grid.append(...fresh);else grid.replaceChildren(...fresh);
+    if(portions) {
+      const spices=grid.querySelector('.spice-line');
+      if(spices)spices.before(portions);else grid.after(portions);
+    }
     grid.dataset.layout=defaultGroup==='crayfish'?(cards.filter(v=>isWeighedCrayfish(v[0])).length===1?'comparison':'crayfish'):'standard';
+    updatePortions();
     activeFilters();
     const canBuy=matches.some(p=>p.available);
     const elsewhere=searching&&!canBuy&&found.some(p=>p.available);

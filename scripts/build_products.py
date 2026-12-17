@@ -16,6 +16,7 @@ data = json.loads(read("catalog-data.json"))
 products = {p["id"]: p for p in data["products"]}
 categories = {c["id"]: c for c in data["categories"]}
 template = read("scripts/product.html")
+seo = json.loads(read("scripts/seo.json"))
 # Keep storefront and carousel requests in sync with their generated data.
 for script in ("shop.js", "script.js"):
     current=read(script)
@@ -179,7 +180,7 @@ def variants(p,group):
         options=""
         for j,key in enumerate(family):
             label=choice(products[key])
-            options+=f'<button class="size" data-id="{key}" aria-pressed="{str(key==i).lower()}"><svg style="height:{28+4*j}px" viewBox="0 0 64 72" aria-hidden="true"><use href="#cray"/></svg><span>{label}</span></button>'
+            options+=f'<button class="size" data-id="{key}" data-title="{e(seo[key]["title"])}" data-meta="{e(seo[key]["description"])}" aria-pressed="{str(key==i).lower()}"><svg style="height:{28+4*j}px" viewBox="0 0 64 72" aria-hidden="true"><use href="#cray"/></svg><span>{label}</span></button>'
         return f'<div class="label"><h2>Размер рака</h2><button class="text" data-open="compare">{icon("ruler")}Как выбрать?</button></div><div id="scales" role="group" aria-label="Вес одного рака">{options}</div>'
     label={"fish":"Вес одной рыбы","roe":"Вес банки","gifts":"Раки в наборе","shrimp":"Калибр и вес упаковки"}.get(group,"Размер")
     options=""
@@ -245,20 +246,23 @@ def detail(sym,label,body,hint=''):
     return f'<details><summary>{icon(sym)}<b>{label}</b><span>{hint}</span>{icon("down")}</summary>{body}</details>'
 
 def info(p,cray):
+    facts_html="".join(f'<div><dt>{e(k)}</dt><dd>{e(tid(v))}</dd></div>' for k,v in facts(p).items())
+    if not facts_html and p.get("unit"):
+        facts_html=f'<div><dt>Единица продажи</dt><dd>{e(p["unit"])}</dd></div>'
+    specs=detail("ruler","Характеристики","<dl>"+facts_html+"</dl>") if facts_html else ""
     if cray:
+        count=re.search(r"~(\d+)",p["details"])[1]
+        specs=detail("ruler","Характеристики",f'<dl><div><dt>Вес одного рака</dt><dd id="size-fact">{choice(p)}</dd></div><div><dt>Количество</dt><dd id="count-fact">≈ {count} шт./кг</dd></div><div><dt>Вид раков</dt><dd>Узкопалые</dd></div></dl>')
         if p["format"]=="Варёные":
-            return detail("pot","Состав и приготовление","<p>Варим узкопалых раков с солью, укропом, сушёным апельсином, лавровым листом и перцем горошком. Раки готовы к подаче.</p><p>Количество зависит от размера. Точный вес и сумму уточним при подтверждении.</p>")
-        return detail("pot","О раках и специях",'<p>Узкопалые раки для самостоятельного приготовления. Вес одного рака указан в граммах, количество в заказе ориентировочное.</p><p><a class="text" href="p16.html">Состав смеси специй</a></p>')
+            return detail("pot","О продукте","<p>Варим узкопалых раков с солью, укропом, сушёным апельсином, лавровым листом и перцем горошком. Раки готовы к подаче.</p><p>Количество зависит от размера. Точный вес и сумму уточним при подтверждении.</p>")+specs
+        return detail("pot","О продукте",'<p>Узкопалые раки для самостоятельного приготовления. Вес одного рака указан в граммах, количество в заказе ориентировочное.</p><p><a class="text" href="p16.html">Состав смеси специй</a></p>')+specs
     if p["id"] in boxes:
         items=boxes[p["id"]]
         body='<ul>'+''.join('<li>'+e(item)+'</li>' for item in items)+'</ul>'
         if any("напитка" in item for item in items):body+='<p>Название и объём напитка уточним при подтверждении.</p>'
-        return detail("bag","Что в наборе",body)
-    facts_html="".join(f'<div><dt>{e(k)}</dt><dd>{e(tid(v))}</dd></div>' for k,v in facts(p).items())
+        return detail("bag","О продукте","<p><b>Что в наборе</b></p>"+body)+specs
     desc="".join('<p>'+e(line.strip())+'</p>' for line in p["description"].splitlines() if line.strip() and not line.startswith("Этот изысканный продукт предлагает"))
-    block=detail("ruler","Характеристики","<dl>"+facts_html+"</dl>") if facts_html else ""
-    if desc:block+=detail("food","О продукте",desc)
-    return block
+    return (detail("food","О продукте",desc) if desc else "")+specs
 
 def recs(p,group):
     key=p['id']
@@ -352,8 +356,8 @@ def build(p):
     upsell=""
     if cray and p["format"]=="Живые":
         upsell=f'<div class="cook"><img src="../assets/photos/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
-    fields=dict(revisions,id=i,title=e(p["title"]+" · "+p["format"] if cray else name+" · "+choice(p) if i in groups else name),
-        meta=e(name+" · "+lead),name=e(name),lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
+    fields=dict(revisions,id=i,title=e(seo[i]["title"]),
+        meta=e(seo[i]["description"]),name=e(name),lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
         variants=variants(p,group),purchase=purchase(p,cray),crumbs=crumbs,upsell=upsell,pickup=pickup,
         facts=info(p,cray),recommendations=recs(p,group),
         howmany='<button data-open="calc">Сколько взять?</button>' if cray else '<a href="../index.html#calculator">Сколько раков взять?</a>',
@@ -417,13 +421,15 @@ def build_catalog():
         crumbs='<a href="catalog.html">Каталог</a>' if group else ""
         if prep:crumbs+='<a href="raki.html">Раки</a>'
         crumbs+=f'<span aria-current="page">{name}</span>'
-        calc=f'<a class="to-calc" href="index.html#calculator">{icon("calc")}Сколько взять?</a>' if group=="crayfish" else ""
+        calc=read("scripts/portions.html") if key=="raki" else ""
         images="".join(f'<img class="food-{n}" src="assets/optimized/{food}.webp" alt="">' for n,food in enumerate(art))
         images+='<img class="market-dill" src="assets/optimized/dill-sprig.webp" alt="">'
         fields=dict(title=name,nav=nav,crumbs=crumbs,group=group,prep=prep,styles=styles,icons=icons,shop=revisions["shop"],
                     cards=revision("catalog-cards.js"),finder=revision("catalog-search.js"),calculator=calc,art=images,artclass="art-"+(group or "all"),
                     bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),heart=icon("heart"),
                     search=icon("search"),placeholder="Поиск в разделе" if group else "Поиск по каталогу",**copy[key])
+        fields["seotitle"]=e(seo[key]["title"])
+        fields["meta"]=e(seo[key]["description"])
         fields["sorticon"]='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>'
         (ROOT/(key+".html")).write_text(re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template),encoding="utf-8")
 
@@ -434,7 +440,11 @@ for p in products.values():
 for path in ROOT.glob("*.html"):
     page=read(path)
     updated=re.sub(r'shop\.js\?v=[a-f0-9]+','shop.js?v='+revisions["shop"],page)
-    for file in ("theme.css","checkout.css","shop.css","script.js"):
+    for file in ("theme.css","checkout.css","shop.css","script.js","market.css"):
         updated=re.sub(re.escape(file)+r"\?v=[a-f0-9]+",file+"?v="+revision(file),updated)
+    if path.stem in seo:
+        entry=seo[path.stem]
+        updated=re.sub(r'<title>.*?</title>',lambda _: '<title>'+e(entry['title'])+'</title>',updated)
+        updated=re.sub(r'<meta name="description" content="[^"]*">',lambda _: '<meta name="description" content="'+e(entry['description'])+'">',updated)
     if updated!=page:path.write_text(updated,encoding="utf-8")
 print("Built",len(products),"product pages")

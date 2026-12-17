@@ -233,7 +233,9 @@
         shelf.querySelector('.recs').scrollLeft=0;
         markExtras();
       }
-      document.title=current.title+' · '+current.format+' | Fish City';
+      const tab=page.querySelector('.size[data-id="'+current.id+'"]');
+      document.title=tab.dataset.title;
+      document.querySelector('meta[name="description"]').content=tab.dataset.meta;
       updateURL();render();
     }
     function renderBundle(){
@@ -281,6 +283,8 @@
         img.height=current.imageHeight;
         img.alt=names[sizes.indexOf(current)]+' раки, '+sizeOf(current).weight;
         img.parentElement.setAttribute('aria-label','Увеличить фото · '+img.alt);
+        byId('size-fact').textContent=sizeOf(current).weight;
+        byId('count-fact').textContent=sizeOf(current).count;
         byId('serves').textContent=weight===.5?'На одного к другим блюдам':weight===1?'На одного или двоих':'На '+Math.ceil(weight)+'–'+weight*2+' человек';
         if(spice){
           spice.checked=wantSpice;
