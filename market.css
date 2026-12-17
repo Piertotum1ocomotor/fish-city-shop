@@ -101,6 +101,29 @@ body.market-page .fc-utility{background:var(--ice)}
 .market-variant{font-size:.88rem;font-weight:750;min-height:37px;color:var(--navy);padding:6px 10px 6px 12px;border-radius:10px;background:var(--ice);gap:10px;cursor:pointer;line-height:1.25}
 .market-variant .icon{height:17px;width:17px}
 .market-variant select{position:absolute;inset:0;height:100%;width:100%;cursor:pointer;opacity:0}
+.fish-size-label{font-size:.9rem;font-weight:700}
+.fish-spec .market-variant{max-width:100%;min-height:44px}
+.fish-spec .market-variant .icon{flex-shrink:0}
+.fish-spec .market-variant span{overflow-wrap:anywhere}
+.fish-estimate summary{display:flex;align-items:center;gap:7px;justify-content:flex-start;cursor:pointer;font-size:.89rem;line-height:1.45;font-weight:650;list-style:none;color:var(--muted);min-height:36px;padding:4px 0}
+.fish-per-piece span{display:inline-block}
+.fish-estimate summary:focus-visible{outline-offset:1px;outline:2px solid var(--navy);border-radius:5px}
+.fish-estimate summary::-webkit-details-marker{display:none}
+.fish-help{flex:none;display:grid;place-items:center;color:var(--navy);width:19px;height:19px;border:1px solid currentColor;border-radius:50%;font-size:.78rem;font-weight:800}
+.fish-estimate summary:hover,.fish-estimate[open] summary{color:var(--navy)}
+.fish-estimate[open] .fish-help{color:white;background:var(--navy);border-color:var(--navy)}
+.fish-estimate p{padding:10px 12px;background:var(--ice);border-radius:12px;color:var(--ink)}
+.fish-spec>.market-meta{margin-top:9px}
+.fish-spec+.market-buy{padding-top:8px}
+.fish-spec+.market-buy .order-subtotal{max-width:100%;overflow-wrap:anywhere}
+@media(max-width:760px){
+  .fish-size-label,.fish-estimate summary{font-size:.81rem}
+  .fish-estimate summary{gap:4px;padding-block:6px;min-height:44px;justify-content:space-between}
+  .fish-per-piece span{display:block;letter-spacing:-.012em}
+  .fish-spec .market-spec{align-items:flex-start;flex-direction:column}
+  .fish-spec .market-variant{justify-content:space-between;width:100%}
+  .fish-estimate p{padding:8px}
+}
 .market-buy{justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:17px;align-items:center}
 .rate{flex-shrink:0;display:flex;align-items:baseline;gap:5px;line-height:1.24;flex-wrap:wrap}
 .rate strong{font-weight:800;color:var(--ink);font-size:clamp(1.13rem,1.45vw,1.35rem);letter-spacing:-.026em}

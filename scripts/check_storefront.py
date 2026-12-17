@@ -78,6 +78,15 @@ for path in pages:
             assert offer["price"] == spec["price"] == p["price"] > 0, path
             assert offer["priceCurrency"] == spec["priceCurrency"] == "BYN", path
             assert qty["value"] == 1 and qty["unitText"] == p["unit"], path
+            is_fish = p["category"] in {"zhivaya-ryba","ohlazhdennaya-ryba","zamorozhennaya-ryba"}
+            weighed = is_fish and p["unit"] == "кг"
+            assert ('class="weigh-note"' in html) == weighed, path
+            if weighed:
+                choice = html.split('<div class="choice">')[1].split('<div class="info">')[0]
+                assert 'Вес одной рыбы' in choice and 'Количество рыб' in choice, path
+                variants = re.findall(r'data-variant="(\w+)"', choice)
+                rates = {by_id[item]["price"] for item in variants}
+                assert ('class="fish-rate-note"' in choice) == (len(rates) > 1), path
         else:
             assert "offers" not in product, path
     elif key not in {"index","dostavka","oplata","kontakty"}:

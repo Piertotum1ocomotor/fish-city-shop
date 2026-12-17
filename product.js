@@ -46,7 +46,7 @@
 
   document.addEventListener('fishcity:ready', event => {
     const {productFor,countUnit,stepFor,readQuantity,rangeCents,selectedWeight,maxQuantity,
-      sizeOf,portion,currency,decimal,variantKey,roeOptions,node,button,imageFor,
+      sizeOf,portion,fishEstimate,currency,decimal,variantKey,roeOptions,node,button,imageFor,
       quantityOf,setOrderQuantity,openOrder,orderDialog,siteRoot,zones,zoneId,isPickup,chooseZone}=event.detail;
     let current=productFor(page.dataset.productPurchase);
     const isCray=page.classList.contains('cray');
@@ -63,6 +63,7 @@
     function total(product,q){
       const range=rangeCents(product,q);
       if(!range)return '';
+      if(product.fish)return fishEstimate(product,q);
       const [lo,hi]=range;
       if(hi===null)return 'от '+money(lo/100);
       return lo===hi ? money(lo/100) : currency.format(lo/100)+'–'+currency.format(hi/100)+' BYN';
@@ -307,7 +308,7 @@
     }
     function amountLabel(){
       if(isCray)return amount(current,weight);
-      if(current.fish)return weight===1||current.fish[0]===null?'':portion(current,weight);
+      if(current.fish)return weight===1||current.fish[0]===null?'':'Общий вес '+portion(current,weight);
       const match=current.format.match(/^(\d+(?:[.,]\d+)?)\s*(кг|г)$/);
       if(unit!=='кг'&&match){
         const g=Number(match[1].replace(',','.'))*(match[2]==='кг'?1000:1)*weight;

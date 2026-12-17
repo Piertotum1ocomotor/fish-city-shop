@@ -169,7 +169,13 @@ details p{overflow-wrap:anywhere}
 
 /* Whole fish are sold by count at the rate per kg. */
 .fish-choices summary,.fish-weight{min-height:52px;gap:6px;font-size:1rem}
-.fish-weight{display:flex;align-items:center;font-weight:800;border-bottom:1px solid var(--line)}
+.fish-weight{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;font-weight:800;border-bottom:1px solid var(--line)}
+.fish-rate-note{color:var(--muted);font-size:.89rem;line-height:1.4;margin:8px 0 0}
+.choice:has(.fish-rate-note) .label{margin-top:12px}
+.fish-choices summary b{margin-right:auto}
+.fish-choices summary span{background:var(--aqua);padding:5px 10px;border-radius:9px}
+.choice:has(.weigh-note) .count{font-size:.89rem;text-align:right;flex:1 1 100px}
+.choice:has(.weigh-note) .count:empty{display:none}
 .fish-choices summary span{color:var(--blue);font-weight:800;white-space:nowrap}
 .fish-choices summary .icon{color:var(--blue)}
 .fish-choices nav{display:grid;gap:5px;margin:0 0 12px}

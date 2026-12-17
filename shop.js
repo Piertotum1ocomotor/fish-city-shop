@@ -151,6 +151,13 @@
     return true;
   }
 
+  function fishSize(product) {
+    const [min,max]=product.fish;
+    if(min===null)return '';
+    const grams=max!==null && max<1;
+    const unit=grams?' г':' кг', value=n=>decimal.format(grams?n*1000:n);
+    return (max===null?'от '+value(min):value(min)+'–'+value(max))+unit;
+  }
   function fishRange(product) {
     if (!['zhivaya-ryba','ohlazhdennaya-ryba','zamorozhennaya-ryba'].includes(product.category) || product.unit !== 'кг') return null;
     const match = (product.format || product.title).match(/(\d+(?:[.,]\d+)?)\s*(?:[-–]\s*(\d+(?:[.,]\d+)?)|\+)\s*(кг|г)/i);
@@ -350,7 +357,10 @@
     const qty=quantity||calculatedQuantity(product);
     const subtotal=controls.querySelector('.order-subtotal');
     subtotal.hidden=!qty;
-    if(qty)subtotal.textContent=[portion(product,qty),lineAmount(product,qty)].filter(Boolean).join(' · ');
+    if(product.fish){
+      subtotal.hidden=qty<=1 || product.fish[0]===null;
+      subtotal.textContent=subtotal.hidden?'':'Всего '+portion(product,qty)+' · '+lineAmount(product,qty);
+    }else if(qty)subtotal.textContent=[portion(product,qty),lineAmount(product,qty)].filter(Boolean).join(' · ');
     if(kg&&calculatedQuantity(product))add.textContent='Выбрать '+decimal.format(target)+' кг';
     add.title=(kg?'Выбрать вес':'В корзину · 1 '+countUnit(product))+' · '+productName(product);
     add.setAttribute('aria-label',add.title);
@@ -656,7 +666,7 @@
     const code=p.id;
     if(!p.available)return '';
     if(isWeighedCrayfish(p))return sizeOf(p).count.replace('шт./кг','шт. в 1 кг');
-    if(p.fish)return p.fish[0]===null?'Вес уточним при заказе':'1 рыба · '+lineAmount(p,1);
+    if(p.fish)return '';
     if(p.category==='ikra')return comparePack(p)||'Цена за банку';
     if(p.category==='podarochnye-nabory')return info.hint;
     if(code==='p16')return 'Для домашней варки';
@@ -720,6 +730,35 @@
     wrap.append(node('span','',choiceLabel(current)),symbol('down'),selector);
     return wrap;
   }
+  function fishSpec(p,variants,change,expanded){
+    const spec=node('div','fish-spec');
+    if(p.fish[0]===null){
+      spec.append(node('p','market-meta','Вес одной рыбы и сумму уточним после взвешивания.'));
+      return spec;
+    }
+    const line=node('div','market-spec');
+    line.append(node('span','fish-size-label','Вес одной рыбы'));
+    line.append(variants.length>1?variantControl(variants,p,change):node('b','market-size',choiceLabel(p)));
+    const details=node('details','fish-estimate');
+    const summary=node('summary','');
+    const estimate=fishEstimate(p,1);
+    const copy=node('span','fish-per-piece');
+    copy.append('За одну рыбу ',node('span','',estimate));
+    summary.append(copy);
+    const help=node('span','fish-help','?');
+    help.setAttribute('aria-hidden','true');
+    summary.setAttribute('aria-label','За одну рыбу '+estimate+'. Как считается цена');
+    summary.append(help);
+    const [min,max]=p.fish;
+    const kg=max===null?min:(min+max)/2;
+    const amount=Math.round(Math.round(p.price*100)*kg)/100;
+    const example='Например, при весе '+decimal.format(kg)+'\u00a0кг рыба стоит '+currency.format(amount)+'\u00a0BYN.';
+    const text=[listing(p).hint,example,'Точную сумму согласуем после взвешивания.'];
+    details.append(summary,node('p','market-meta',text.filter(Boolean).join(' ')));
+    details.open=expanded;
+    spec.append(line,details);
+    return spec;
+  }
   function productCard(variants){
     const card=node('article','product-card');
     const filters=cardContext();
@@ -763,6 +802,8 @@
           grades.append(opt);
         }
         body.append(grades);
+      }else if(p.fish && p.available){
+        body.append(fishSpec(p,variants,change,!!card.querySelector('.fish-estimate[open]')));
       }else{
         const line=node('div','market-spec');
         if(choices)line.append(variantControl(variants,p,change));
@@ -971,7 +1012,7 @@
 
     document.dispatchEvent(new CustomEvent('fishcity:ready', {detail: {
       productFor, countUnit, stepFor, readQuantity, rangeCents, selectedWeight, maxQuantity,
-      sizeOf, portion, currency, decimal, variantKey, roeOptions, node, button, imageFor,
+      sizeOf, portion, fishEstimate, currency, decimal, variantKey, roeOptions, node, button, imageFor,
       quantityOf: key => order.get(key), setOrderQuantity, openOrder, orderDialog, siteRoot,
       zones, zoneId: () => zone, isPickup: () => pickup, chooseZone
     }}));
@@ -1069,6 +1110,13 @@
     const value = cents => currency.format(cents / 100);
     return (high === null ? 'от ' + value(low) : high === low ? value(low) : value(low) + '–' + value(high)) + ' BYN';
   }
+  function fishEstimate(product, quantity) {
+    const range=rangeCents(product,quantity);
+    if(!range)return 'После взвешивания';
+    const [lo,hi]=range;
+    const value=cents=>cents%100===0?decimal.format(cents/100):currency.format(cents/100);
+    return (hi===null?'от '+value(lo):'≈ '+value(lo)+'–'+value(hi))+' BYN';
+  }
   function lineAmount(product, quantity) {
     const range = rangeCents(product, quantity);
     return range ? rangeLabel(range) : product.fish ? 'После взвешивания' : 'Цена по запросу';
@@ -1156,6 +1204,11 @@
     return el;
   }
   function itemTitle(product) {
+    if (product.fish) {
+      const name=product.title.split(/\s\d/)[0].replace('Осетр','Осётр')
+        .replace('охлажд.',product.title.startsWith('Форель')?'охлаждённая':'охлаждённый');
+      return name+(/Вид разделки: потрошеный/.test(product.details)?' · потрошёная':'');
+    }
     if (!isWeighedCrayfish(product)) return boxTitles.get(product.id) || product.title;
     return (product.preparation === 'live' ? 'Живые раки' : 'Варёные раки') + ' · ' + sizeOf(product).weight;
   }
@@ -1176,6 +1229,13 @@
   function renderVariantError(key) {
     orderContent.querySelector('[data-order-id="' + key + '"] select').value = variantOf(key);
   }
+  function fishCaptionParts(p,qty){
+    const size=fishSize(p);
+    const one=size?'Вес одной рыбы '+size.replace(' ','\u00a0'):'Вес уточним после взвешивания';
+    const rate=currency.format(p.price)+'\u00a0BYN/кг';
+    const total=size && qty>1?'Общий вес '+portion(p,qty).replaceAll(' ','\u00a0'):'';
+    return [one,rate,total].filter(Boolean);
+  }
   function orderRow(key, quantity) {
     const product = skuFor(key);
     const row = node('li', 'order-item');
@@ -1189,6 +1249,12 @@
         const url = new URL(link.href);
         url.searchParams.set('weight',qty);
         link.href = url.href;
+      }
+      if(product.fish){
+        const [one,rate,total]=fishCaptionParts(product,qty);
+        caption.replaceChildren(one,node('br'),rate);
+        if(total)caption.append(' · ',total);
+        return;
       }
       const detail = portion(product,qty) || product.format;
       caption.textContent = [detail,priceLabel(product)].filter(Boolean).join(' · ');
@@ -1389,7 +1455,7 @@
       const copy = node('div','');
       const variant = variantLabel(variantKey(product.id,item.roe));
       copy.append(node('strong','',itemTitle(product)),
-        node('p','fc-hint',[variant, decimal.format(item.quantity)+' '+item.unit,portion(product,item.quantity)].filter(Boolean).join(' · ')));
+        node('p','fc-hint',[variant, decimal.format(item.quantity)+' '+item.unit,product.fish?fishCaptionParts(product,item.quantity).join(' · '):portion(product,item.quantity)].filter(Boolean).join(' · ')));
       row.append(imageFor(product,'fc-cart-photo'),copy,node('strong','',lineAmount(product,item.quantity)));
       panel.append(row);
     }
@@ -1422,8 +1488,8 @@
     // This action exports only the shopping list, never checkout fields.
     const lines = Array.from(order, ([key,quantity]) => {
       const product = skuFor(key);
-      return [productName(product),variantLabel(key),decimal.format(quantity)+' '+countUnit(product),
-        portion(product,quantity),lineAmount(product,quantity)].filter(Boolean).join(' · ');
+      return [product.fish?itemTitle(product):productName(product),variantLabel(key),decimal.format(quantity)+' '+countUnit(product),
+        product.fish?fishCaptionParts(product,quantity).join(' · '):portion(product,quantity),lineAmount(product,quantity)].filter(Boolean).join(' · ');
     });
     const summary = orderSummary();
     return ['Список Fish City',...lines,summary.title+' · '+summary.value,

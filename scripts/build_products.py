@@ -155,6 +155,13 @@ def intro(p,group):
     if i=="p66":return "Замороженная · "+orig+" · На вес" if orig else "Замороженная · На вес"
     return " · ".join(filter(None,[prep,orig,split,tid(p["format"]), "На вес" if p["unit"]=="кг" else "За штуку" if p["unit"]=="шт." else "За упаковку"]))
 
+def fish_rate_note(p):
+    family = [products[key] for key in groups.get(p["id"], [])]
+    if len({v["price"] for v in family}) < 2:
+        return ""
+    split = len({facts(v).get("Вид разделки") for v in family}) > 1
+    return "Цена за кг зависит от размера и разделки." if split else "Цена за кг зависит от размера рыбы."
+
 def variants(p,group):
     i=p["id"]
     family=groups.get(i,[])
@@ -162,9 +169,9 @@ def variants(p,group):
         weight = choice(p) or ("400–600 г" if i=="p45" else "")
         if not weight:
             return '<p class="fish-weight">Вес одной рыбы уточним при заказе</p>'
-        label = 'Одна рыба ' + (('от '+weight.replace('+','')) if '+' in weight else ('≈ '+weight))
+        label = "от "+weight.replace("+","") if "+" in weight else weight
         if len(family)<2:
-            return f'<p class="fish-weight">{e(label)}</p>'
+            return f'<p class="fish-weight">Вес одной рыбы <b>{e(label)}</b></p>'
         options = []
         for key in family:
             other = products[key]
@@ -173,8 +180,10 @@ def variants(p,group):
             subtitle = f'<small>{cut}</small>' if cut else ''
             active = ' aria-current="page"' if key == i else ''
             options.append(f'<a data-variant="{key}" href="{key}.html"{active}><span>{e(choice(other))}{subtitle}</span><b>{money(other["price"])} / кг</b></a>')
-        return (f'<details class="fish-choices"><summary><b>{e(label)}</b><span>Другой вес</span>{icon("down")}</summary>'
-                f'<nav aria-label="Примерный вес одной рыбы">{"".join(options)}</nav></details>')
+        note = fish_rate_note(p)
+        hint = f'<p class="fish-rate-note">{e(note)}</p>' if note else ""
+        return (f'<details class="fish-choices"><summary><b>Вес одной рыбы</b><span>{e(label)}</span>{icon("down")}</summary>'
+                f'<nav aria-label="Примерный вес одной рыбы">{"".join(options)}</nav></details>{hint}')
     if i in flavours:
         items="".join(f'<button class="chip" aria-pressed="false" data-roe="{v}">{roe[v]}</button>' for v in flavours[i])
         return f'<div class="label"><h2 id="roe-pick">Выберите икру</h2></div><div class="chips" role="group" aria-labelledby="roe-pick">{items}</div>'
@@ -236,7 +245,7 @@ def purchase(p,cray):
     after = ""
     if whole(p):
         label = "Количество рыб"
-        after = '<p class="weigh-note">Точную стоимость согласуем после взвешивания.</p>'
+        after = '<p class="weigh-note">Точную сумму согласуем после взвешивания.</p>'
     elif p["category"] in whole_categories:
         label = "Количество рыб"
     calc='<button class="text" data-open="calc">'+icon("calc")+'Сколько взять?</button>' if cray else ''
@@ -426,7 +435,7 @@ def listing(p):
     if key=="p16":name="Специи для варки раков"
     if key=="p137":name="Осьминог целый замороженный"
     if key in ["p38","p39"]:label+=" · потрошёная"
-    hint=""
+    hint=fish_rate_note(p) if whole(p) and p["available"] else ""
     if key in boxes:
         hint=" · ".join(boxes[key][:2])
     if key in ("p67","p68","p69","p70"):hint=facts(p).get("Состав","").replace("/",", ").capitalize()
