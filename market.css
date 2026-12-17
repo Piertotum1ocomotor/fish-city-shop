@@ -8,7 +8,7 @@ body.market-page .fc-utility{background:var(--ice)}
 .market-page .fc-phone{font-size:16px}
 .market-page .fc-header{background:white;color:var(--ink)}
 .market-page .fc-brand{color:var(--navy)}
-.market-page .fc-brand img{object-fit:cover;object-position:top;width:64px;height:33px}
+.market-page .fc-brand img{width:60px;height:auto;flex:none}
 .market-page .fc-categories a{position:relative;max-width:none;font-weight:800;font-size:clamp(.86rem,1.08vw,1rem)}
 .market-page .fc-categories a[aria-current]{color:var(--coral);text-decoration:none}
 .market-page .fc-header .order-open{color:white;background:var(--navy)}
@@ -181,7 +181,7 @@ html:has(.market-dialog[open]){overflow:hidden}
 }
 @media(max-width:1150px){#catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){
-  .market-page .fc-brand img{width:48px;height:25px}
+  .market-page .fc-brand img{width:46px}
   .market-page .fc-utility-inner{min-height:35px}
   .market-page .fc-utility-inner .fc-socials a{height:34px}
   .market-page .fc-header .fc-primary{padding:8px 0}

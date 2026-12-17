@@ -8,7 +8,7 @@ const heroCta=document.getElementById('hero-cta');
 const heroStatus=document.getElementById('hero-status');
 const heroPosition=document.getElementById('hero-position');
 const heroItems=[
-{cta:'Выбрать раков',href:'varenye-raki.html'},
+{cta:'Выбрать раков',href:heroCta.getAttribute('href')},
 {cta:'Выбрать рыбу',href:'ryba.html'},
 {cta:'Выбрать креветки',href:'krevetki.html'}
 ];
@@ -89,7 +89,7 @@ document.addEventListener('visibilitychange',scheduleHero);
 Promise.all(sceneReady).then(()=>{heroReady=true;scheduleHero();});
 
 const orbitItems=[
-{title:'Варёные раки',kicker:'ГОТОВО К ПОДАЧЕ',image:'assets/photos/p146.webp',alt:'Варёные раки в деревянной коробке',copy:'Выберите размер и общий вес для ужина или компании.',facts:['5 размеров: от 20–40 г до 100+ г','Цена за килограмм; вес выбирается в карточке'],products:['p7','p9'],cta:'Выбрать варёных раков',href:'varenye-raki.html'},
+{title:'Варёные раки',kicker:'ГОТОВО К ПОДАЧЕ',image:'assets/photos/p146.webp',alt:'Варёные раки в деревянной коробке',copy:'Выберите размер и общий вес для ужина или компании.',facts:['5 размеров: от 20–40 г до 100+ г','Цена за килограмм; вес выбирается в карточке'],products:['p7','p9'],cta:'Выбрать варёных раков',href:document.getElementById('orbit-cta').getAttribute('href')},
 {title:'Рыба',kicker:'ДЛЯ ДОМАШНЕЙ КУХНИ',image:'assets/photos/p35.webp',alt:'Радужная форель на льду',copy:'Выберите целую рыбу, стейки или филе под свой рецепт.',facts:['Живая, охлаждённая и замороженная рыба','Цена за кг или упаковку указана в карточке'],products:['p35','p52'],cta:'Выбрать рыбу',href:'ryba.html'},
 {title:'Камчатский краб',kicker:'ЦЕЛЫЙ КРАБ И КОНЕЧНОСТИ',image:'assets/optimized/crab-cutout.webp',alt:'Целый варёно-мороженый камчатский краб',copy:'В разделе есть целый краб, конечности и салатное мясо.',facts:['Варёно-мороженые продукты','В подборке цена указана за килограмм'],products:['p110','p101'],cta:'Посмотреть краба',href:'products/p110.html'},
 {title:'Креветки',kicker:'ВЫБЕРИТЕ КАЛИБР И ФАСОВКУ',image:'assets/photos/p122.webp',alt:'Очищенные креветки на льду',copy:'Сравните калибр, фасовку и способ обработки.',facts:['В подборке калибры 16/20 и 50/70','Упаковки 1 кг и 0,45 кг; цена за упаковку'],products:['p122','p123'],cta:'Выбрать креветки',href:'krevetki.html'},

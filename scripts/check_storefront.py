@@ -20,6 +20,15 @@ for path in pages:
     assert unescape(re.search(r"<title>(.*?)</title>", html)[1]) == seo[path.stem]["title"], path
     descriptions = re.findall(r'<meta name="description" content="([^"]+)"', html)
     assert [unescape(value) for value in descriptions] == [seo[path.stem]["description"]], path
+    # Beside the text wordmark only the standalone fish symbol should appear.
+    logos = re.findall(r'<a class="(?:fc-brand|logo)"[^>]*>(.*?)</a>',html)
+    assert len(logos) == (2 if path.stem in by_id else 1), path
+    assert all('assets/fish-mark.svg"' in logo and logo.count('Fish City') == 1 for logo in logos), path
+    if path.stem == "index":
+        for title, key in (("Варёные раки","p7"),("Живые раки","p6")):
+            assert f'href="products/{key}.html">{title}</a>' in html, title
+        assert not re.search(r'href="(?:varenye|zhivye)-raki\.html', html)
+        assert 'href="raki.html"' in html
     key = path.stem
     blocks = re.findall(r'<script type="application/ld\+json" id="fc-schema">(.*?)</script>', html, re.S)
     assert len(blocks) == 1, path
