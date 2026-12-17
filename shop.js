@@ -76,7 +76,7 @@
   byId('city')?.addEventListener('change', event => chooseZone(event.target.value));
   document.querySelectorAll('[data-zone]').forEach(link => link.addEventListener('click', () => chooseZone(link.dataset.zone)));
   const sortOptions = ['default', 'name', 'price-asc', 'price-desc'];
-  const filterKeys = ['group', 'category', 'preparation', 'q', 'sort', 'unavailable', 'kind', 'min', 'max', 'per', 'saved'];
+  const filterKeys = ['group', 'category', 'preparation', 'q', 'sort', 'unavailable', 'kind', 'min', 'max', 'per', 'saved', 'dish', 'fishMax'];
   const phone = 'tel:+375299737895';
 
   let categories = new Map();
@@ -416,11 +416,73 @@
     if(submittedQuery==='')submittedQuery=null;
   }
   let categoryId='', showUnavailable=false;
+  // Apply meal choices before grouping so that only matching sizes are selectable.
+  const meals={
+    two:['На ужин двоим',[24,25,27,35,36,40,42,44,45,46,49,50,51,52,53,54,55,56,57,58,59,61,62,63,118,119,120,123,124,125]],
+    grill:['На гриль',[18,19,20,21,22,23,24,25,26,29,30,31,32,33,34,35,36,37,38,39,42,43,44,45,46,47,49,51,52,53,54,60,61,62,63,116,117,118,120,122]],
+    bake:['Для запекания',[18,19,20,21,22,23,24,25,26,27,29,30,31,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,49,50,51,52,55,56,57,58,59,62,63]],
+    soup:['Для ухи',[18,19,20,21,22,23,24,25,26,27,29,30,31,32,33,34,35,36,37,38,39,40,43,46,47,57,62,63]],
+    pan:['На сковороду',[24,25,27,35,36,40,42,44,45,46,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,114,116,117,118,119,120,121,122]],
+    plate:['Для нарезки',[64,66,67,68,69,70,71,72]],
+    salad:['Для салата',[119,121,122,124,125]],
+    snack:['На закуску',[113,114,115,123,124,125]]
+  };
+  const menus={fish:['two','grill','bake','soup','pan','plate'],shrimp:['two','grill','pan','salad','snack']};
+  let mealFilter='', fishLimit='';
+  function wholePrice(p){
+    if(!p.available)return null;
+    if(p.fish)return rangeCents(p,1)?.[1]??null;
+    if(p.unit==='шт.'&&['zhivaya-ryba','ohlazhdennaya-ryba','zamorozhennaya-ryba'].includes(p.category))return Math.round(p.price*100);
+    return null;
+  }
+  function matchesMeal(p){
+    if(mealFilter&&!meals[mealFilter][1].includes(Number(p.id.slice(1))))return false;
+    if(!fishLimit)return true;
+    const cost=wholePrice(p);
+    return cost!==null&&cost<=Number(fishLimit)*100;
+  }
+  const allowsBudget=()=>group==='fish'&&!['stejki-i-file','holodnoe-kopchenie'].includes(categoryId);
+  function availableMeals(){
+    return (menus[group]||[]).filter(key=>meals[key][1].some(n=>{
+      const p=productFor('p'+n);
+      return p?.available && categories.get(p.category).group===group &&
+        (!categoryId||categoryId===p.category) && (!quick||specific[quick](p));
+    }));
+  }
+  function showMenu(){
+    const panel=byId('menu-filter'), types=availableMeals();
+    panel.hidden=!types.length;
+    if(panel.hidden)return;
+    const dishes=byId('meal-choice'), limit=byId('fish-limit');
+    if(dishes.dataset.menu!==types.join(',')){
+      dishes.dataset.menu=types.join(',');
+      dishes.replaceChildren(new Option('Любой вариант',''),...types.map(id=>new Option(meals[id][0],id)));
+    }
+    byId('fish-limit-wrap').hidden=!allowsBudget();
+    limit.value=fishLimit;dishes.value=mealFilter;
+    byId('fish-limit-note').hidden=!fishLimit;
+    dishes.classList.toggle('applied',Boolean(mealFilter));
+    limit.classList.toggle('applied',Boolean(fishLimit));
+  }
+  function wireMenu(){
+    byId('meal-choice').onchange=e=>{
+      mealFilter=e.target.value;
+      if(mealFilter==='plate')fishLimit='';
+      dismissBlankSearch();updateFilters();
+    };
+    byId('fish-limit').onchange=e=>{
+      fishLimit=e.target.value;
+      if(fishLimit&&mealFilter==='plate')mealFilter='';
+      selections.clear();dismissBlankSearch();updateFilters();
+    };
+  }
   function chooseType(id) {
+    if(group!=='fish'||['stejki-i-file','holodnoe-kopchenie'].includes(id))fishLimit='';
     categoryId=quick=preparation='';
     if(group==='fish'||group==='seafood') categoryId=id;
     else if(group==='crayfish'&&['boiled','live'].includes(id)) preparation=id;
     else quick=id;
+    if(!availableMeals().includes(mealFilter))mealFilter='';
   }
   function quickButtons(){
     const bar=byId('quick-options');
@@ -438,7 +500,7 @@
         bar.append(link);
       }else{
         const b=button('market-tab',label,()=>{
-          if(!defaultGroup){group=id;chooseType('');buildTypes()}
+          if(!defaultGroup){if(group!==id)mealFilter=fishLimit='';group=id;chooseType('');buildTypes()}
           else chooseType(id);
           dismissBlankSearch();
           updateFilters();
@@ -592,6 +654,7 @@
     return n+' '+words[({one:0,few:1,many:2})[new Intl.PluralRules('ru').select(n)]??2];
   }
   function activeFilters(){
+    showMenu();
     const selected=preparation||quick||categoryId;
     highlightTabs(byId('quick-options'),defaultGroup?selected:group);
     highlightTabs(byId('quick-types'),selected);
@@ -604,6 +667,8 @@
     // Old bookmarks can include restrictions no longer offered in the toolbar.
     if(categoryId&&!quickSets[group]?.some(([k])=>k===categoryId))
       chip(categories.get(categoryId).title,()=>categoryId='');
+    if(mealFilter)chip(meals[mealFilter][0],()=>mealFilter='');
+    if(fishLimit)chip('До '+fishLimit+' BYN за рыбу',()=>fishLimit='');
     if(measure)chip('За '+measure,()=>measure='');
     if(budgetLow||budgetHigh)chip([budgetLow&&'от '+budgetLow.replace('.',','),budgetHigh&&'до '+budgetHigh.replace('.',','),'BYN'].filter(Boolean).join(' '),()=>{budgetLow=budgetHigh=''});
     if(showUnavailable)chip('Включая недоступные',()=>showUnavailable=false);
@@ -883,11 +948,13 @@
     budgetLow=validPrice('min');budgetHigh=validPrice('max');
     measure=['кг','шт.','упак.'].includes(params.get('per'))?params.get('per'):'';
     onlySaved=params.get('saved')==='1';
+    mealFilter=availableMeals().includes(params.get('dish'))?params.get('dish'):'';
+    fishLimit=allowsBudget()&&mealFilter!=='plate'&&Array.from(byId('fish-limit').options).some(o=>o.value===params.get('fishMax'))?params.get('fishMax'):'';
   }
 
   function currentFilters() {
     return {
-      group, preparation, category: categoryId, q: submittedQuery||'',
+      group, preparation, category: categoryId, q: submittedQuery||'',dish:mealFilter,fishMax:fishLimit,
       sort: sort.value === 'default' ? '' : sort.value,
       unavailable: showUnavailable ? '1' : '',kind:quick,min:budgetLow,max:budgetHigh,per:measure,saved:onlySaved?'1':''
     };
@@ -913,6 +980,7 @@
   }
 
   function comparePrice(first, second, descending) {
+    if(fishLimit)return (descending?-1:1)*(wholePrice(first)-wholePrice(second));
     if (first.price === null) return second.price === null ? 0 : 1;
     if (second.price === null) return -1;
     return descending ? second.price - first.price : first.price - second.price;
@@ -924,7 +992,8 @@
     const searching=submittedQuery!==null;
     searchWeight=query.weight;
     const found=Array.from(products.values()).filter(p=>!searching||query.scores.has(p.id));
-    const scoped=found.filter(inScope);
+    const base=found.filter(inScope);
+    const scoped=base.filter(matchesMeal);
     matches=scoped.filter(p=>showUnavailable||p.available);
     if(searching)matches.sort((a,b)=>query.scores.get(b.id)-query.scores.get(a.id));
     if (sort.value === 'name') matches.sort((a, b) => alphabet.compare(a.title, b.title));
@@ -950,10 +1019,12 @@
     updatePortions();
     activeFilters();
     const canBuy=matches.some(p=>p.available);
-    const elsewhere=searching&&!canBuy&&found.some(p=>p.available);
+    const blocked=!canBuy&&(mealFilter||fishLimit)&&(!searching||base.some(p=>p.available));
+    const elsewhere=searching&&!canBuy&&!blocked&&found.some(p=>p.available);
     let message='';
     if (!canBuy) {
-      if(searching&&!query.terms.length)message='Введите название продукта или оставьте заявку ниже.';
+      if(blocked)message='Нет подходящих вариантов. Измените выбор или снимите фильтр.';
+      else if(searching&&!query.terms.length)message='Введите название продукта или оставьте заявку ниже.';
       else if(onlySaved)message='В избранном нет подходящих товаров.';
       else if(elsewhere)message='Нашли подходящие товары в других разделах каталога.';
       else if(scoped.length)message='Этот товар временно недоступен.';
@@ -964,7 +1035,7 @@
     }
     if(canBuy&&query.onlyIngredients)message+=' · Совпадение в составе';
     status.textContent=message;
-    const showHelp=searching && submittedQuery===search.value.trim() && (!canBuy||query.onlyIngredients);
+    const showHelp=!blocked && searching && submittedQuery===search.value.trim() && (!canBuy||query.onlyIngredients);
     showRequest(showHelp&&!elsewhere,query);
     searchAdvice(query,elsewhere?found:matches,elsewhere);
     if(append&&shown>=cards.length&&document.activeElement===more&&fresh.length)fresh[0].querySelector('.product-link').focus({preventScroll:true});
@@ -993,6 +1064,49 @@
     if (!dialog.open) dialog.showModal();
     title.focus({ preventScroll: true });
     dialog.scrollTop = 0;
+  }
+
+  // Only the last few product identifiers stay in the current tab.
+  function wireRecent(){
+    const section=byId('recent-products');
+    if(!section)return;
+    const key='fc-recent-products-v1';
+    function draw(record){
+      const current=productPage?.dataset.productPurchase;
+      let ids=[];
+      try{
+        const saved=JSON.parse(sessionStorage.getItem(key)||'[]');
+        if(Array.isArray(saved))ids=[...new Set(saved.filter(id=>typeof id==='string'&&productFor(id)?.available))].slice(0,5);
+        if(record&&productFor(current)?.available){
+          ids=[current,...ids.filter(id=>id!==current)].slice(0,5);
+          sessionStorage.setItem(key,JSON.stringify(ids));
+        }
+      }catch{}
+      section.replaceChildren();
+      ids=ids.filter(id=>id!==current).slice(0,4);
+      section.hidden=!ids.length;
+      if(!ids.length)return;
+      const top=node('div','recent-heading'),title=node('h2','','Вы смотрели');
+      title.id='recent-title';
+      const clear=button('recent-clear','Очистить',()=>{
+        try{sessionStorage.removeItem(key)}catch{}
+        section.replaceChildren();section.hidden=true;
+      });
+      clear.setAttribute('aria-label','Очистить недавно просмотренные товары');
+      top.append(title,clear);
+      const list=node('div','recent-items');
+      for(const id of ids){
+        const p=productFor(id),link=productLink('recent-card',p,'');
+        const info=window.fishCityCards?.[id];
+        const name=info?[info.name,info.variant].filter(Boolean).join(' · '):itemTitle(p);
+        link.append(imageFor(p,'recent-image',true),node('strong','',name),node('span','',priceLabel(p)));
+        list.append(link);
+      }
+      section.append(top,list);
+    }
+    draw(true);
+    addEventListener('pageshow',e=>{if(e.persisted)draw(true)});
+    document.addEventListener('fishcity:view',()=>draw(true));
   }
 
   function updateProductPage() {
@@ -1654,13 +1768,13 @@
     const small=matchMedia('(max-width:340px)');
     const setHint=()=>{search.placeholder=small.matches?'Поиск':search.getAttribute('aria-label')};
     setHint();small.addEventListener('change',setHint);
-    wireFacets();
+    wireFacets();wireMenu();
     sort.addEventListener('change', () => {selections.clear();updateFilters()});
 
     reset.addEventListener('click', () => {
       group = defaultGroup;
       preparation = defaultPreparation;
-      quick=budgetLow=budgetHigh=measure='';onlySaved=false;
+      quick=budgetLow=budgetHigh=measure=mealFilter=fishLimit='';onlySaved=false;
       search.value = '';
       categoryId='';submittedQuery=null;buildTypes();
       sort.value = 'default';
@@ -1737,7 +1851,7 @@
     if (catalog && canonicalSection(new URL(location.href).searchParams)) return;
     if (status) status.textContent = 'Загружаем каталог…';
     try {
-      const response = await fetch(new URL('catalog-data.json?v=5b76ad87a3b5', siteRoot));
+      const response = await fetch(new URL('catalog-data.json?v=c48e69a9705d', siteRoot));
       if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
       const data = await response.json();
       categories = new Map(data.categories.map(entry => [entry.id, entry]));
@@ -1792,6 +1906,7 @@
     }
     if (productPage) updateProductPage();
     else applyWeightSelection();
+    wireRecent();
     if (!catalog) return;
     readFavorites();
     window.addEventListener('pageshow',event=>{if(event.persisted){readFavorites();render()}});

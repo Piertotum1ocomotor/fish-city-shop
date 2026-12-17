@@ -28,6 +28,8 @@ for script in ("shop.js", "script.js"):
     if updated!=current:
         (ROOT/script).write_text(updated, encoding="utf-8")
 boxes = json.loads(read("scripts/boxes.json"))
+gallery = json.loads(read("scripts/gallery.json"))
+box_sources = json.loads(read("scripts/box-sources.json"))
 pairings = {}
 for rule in json.loads(read("scripts/pairings.json")):
     count = len(rule["items"])
@@ -131,7 +133,10 @@ def title(p,group):
 def intro(p,group):
     i=p["id"]
     if not p["available"]:return "Сейчас этот вариант недоступен. Ниже можно выбрать другой товар."
-    if i in boxes:return " · ".join(boxes[i])
+    if i in boxes:
+        if i=="p156":return "Горбуша, кета и нерка · 3 банки по 100 г"
+        if i=="p157":return "Орехи и банка в подарочной коробке"
+        return " · ".join(v for v in boxes[i] if v not in ("Зелень", "Зелень и лимон", "Лимон"))
     if i=="p16":return "Готовая сухая смесь с укропом, чёрным перцем и сушёным апельсином."
     if group=="crayfish":
         return ("Варим с укропом, сушёным апельсином, лавровым листом и перцем." if p["format"]=="Варёные" else "Узкопалые раки для домашней варки.")
@@ -222,6 +227,11 @@ def photo_list(p,group,cray):
             heart = "assets/photos/p146-heart.jpg"
             shots.append(({"image":heart,"imageFull":heart,"imageWidth":1280,"imageHeight":853},
                           "22 варёных рака S в деревянной коробке в форме сердца", "", 'loading="lazy"'))
+    for shot in gallery.get(p["id"], []):
+        asset=dict(image=shot["file"], imageFull=shot["file"], imageWidth=shot["width"], imageHeight=shot["height"])
+        entry=(asset,e(shot["alt"]),"",'loading="lazy"')
+        if cray:shots.insert(-1,entry)
+        else:shots.append(entry)
     photo=""
     dots=""
     for n,(asset,alt,extra,attr) in enumerate(shots):
@@ -239,6 +249,34 @@ def photo_list(p,group,cray):
         dots+=f'<button data-dot="{n}" aria-label="Фото {n+1}" aria-pressed="{str(not n).lower()}"></button>'
     return photo,('<div class="dots">'+dots+'</div>' if len(shots)>1 else "")
 
+def portion_guide(p):
+    # Estimates for one adult. The customer can change the portion before using it.
+    i=p["id"]
+    if p["category"] in whole_categories:
+        return ("Целая рыба",400)
+    if p["category"]=="krevetki":
+        if i in ("p119","p121","p122","p124","p125"):return ("Очищенные креветки",200)
+        if i=="p114":return ("Креветки в панировке",200)
+        if i in ("p116","p118","p120"):return ("Креветки в панцире без головы",250)
+        return ("Креветки с панцирем",350)
+    if i=="p64" or p["category"]=="holodnoe-kopchenie":return ("Нарезка к другим блюдам",75)
+    if p["category"]=="stejki-i-file":return ("Стейки",250) if "Стейк" in p["title"] else ("Филе",200)
+    return None
+
+def portion_panel(p, guide):
+    product, grams=guide
+    options="".join(f'<option value="{n}"'+(' selected' if grams==n else '')+f'>{n} г</option>'
+                    for n in (50,75,100,150,200,250,300,350,400,450,500,600))
+    hint = "Считаем по весу рыбы с костями." if p["category"] in whole_categories else (
+        "Считаем по весу упаковки до разморозки." if p["category"]=="krevetki" else "Считаем по весу продукта до подачи.")
+    return f'''<div class="food-plan" id="food-plan" hidden>
+  <div class="food-rows"><div><b>Гостей</b><div class="guest-step"><button type="button" id="guest-down" aria-label="На одного гостя меньше">−</button><strong id="guest-count">2</strong><button type="button" id="guest-up" aria-label="На одного гостя больше">+</button></div></div>
+  <label><b>На человека</b><select id="per-guest">{options}</select></label></div>
+  <p class="food-hint">{product}. {hint} Размер порции можно изменить.</p>
+  <div aria-live="polite" aria-atomic="true"><strong id="plan-weight"></strong><p id="plan-desc"></p></div>
+  <button type="button" id="apply-plan"></button>
+</div>'''
+
 def purchase(p,cray):
     if not p["available"]:return '<a class="primary available-options" href="#similar">Посмотреть другие варианты</a>'
     label={"кг":"Вес заказа","шт.":"Количество","упак.":"Количество упаковок"}[p["unit"]]
@@ -249,10 +287,13 @@ def purchase(p,cray):
     elif p["category"] in whole_categories:
         label = "Количество рыб"
     calc='<button class="text" data-open="calc">'+icon("calc")+'Сколько взять?</button>' if cray else ''
+    guide=portion_guide(p)
+    if guide:
+        calc='<button type="button" class="text" id="plan-open" aria-controls="food-plan" aria-expanded="false">'+icon("calc")+'Сколько взять?</button>'
     extra=""
     if cray and p["format"]=="Живые" and products["p16"]["available"]:
         extra=f'<label class="spices"><input type="checkbox" id="spice-option"><span>Добавить специи для варки</span><b>+{money(products["p16"]["price"])}</b></label><div class="spices" id="spice-added" hidden><span></span><button type="button" class="text">Изменить</button></div><p class="spice-hint" hidden></p>'
-    return f'''<div class="label"><h2 id="quantity-label">{label}</h2>{calc}</div>
+    return f'''<div class="label"><h2 id="quantity-label">{label}</h2>{calc}</div>{portion_panel(p,guide) if guide else ""}
 <div class="portions"><div class="step" id="weight"><button data-by="-1" aria-label="Уменьшить количество">{icon("minus")}</button><strong><input id="quantity" aria-labelledby="quantity-label" maxlength="6" value="1" inputmode="numeric"><span id="unit"></span></strong><button data-by="1" aria-label="Увеличить количество">{icon("plus")}</button></div><div class="count" id="pieces" aria-live="polite"></div></div>
 <p id="quantity-error" role="alert"></p>{extra}
 <div class="buy" id="buy"><button class="primary" id="add" disabled>{icon("bag")}<span id="add-text">В корзину</span><span id="cost" aria-live="polite"></span></button></div>{after}
@@ -305,6 +346,8 @@ def info(p,cray):
         items=boxes[p["id"]]
         body=copy+'<p><b>Что в наборе</b></p><ul>'+''.join('<li>'+e(item)+'</li>' for item in items)+'</ul>'
         if any("напитка" in item for item in items):body+='<p>Название и объём напитка уточним при подтверждении.</p>'
+        package = box_sources[p['id']].get("packaging")
+        if package:body+=f'<p>{e(package)}</p>'
         return detail("bag","О продукте",body)+specs
     return detail("food","О продукте",copy)+specs
 
@@ -390,6 +433,7 @@ def build(p):
     lead=intro(p,group)
     page_type=("cray " + ("live" if p["format"]=="Живые" else "boiled")) if cray else "single"
     if len(name)>25:page_type+=" long"
+    if not cray and (i in gallery or i=="p146"):page_type+=" album"
     crumbs=f'<a href="../{route}.html">{category}</a><span>{e(name)}</span>'
     price='<div class="unit unavailable">Временно нет в продаже</div>'
     if p["available"]:
@@ -400,7 +444,7 @@ def build(p):
     upsell=""
     if cray and p["format"]=="Живые":
         upsell=f'<div class="cook"><img src="../assets/photos/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
-    fields=dict(revisions,id=i,title=e(seo[i]["title"]),
+    fields=dict(revisions,id=i,cards=revision("catalog-cards.js"),title=e(seo[i]["title"]),
         meta=e(seo[i]["description"]),name=e(name),lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
         variants=variants(p,group),purchase=purchase(p,cray),crumbs=crumbs,upsell=upsell,pickup=pickup,
         facts=info(p,cray),recommendations=recs(p,group),
@@ -410,7 +454,7 @@ def build(p):
     page=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template)
     page=page.replace(f'<a href="../{route}.html">{category}</a>',f'<a href="../{route}.html" aria-current="location">{category}</a>')
     page=page.replace("<body>", "<body>"+icons)
-    structured=ld.product(p,listing(p),categories[p["category"]]["title"],groups.get(i,[]),boxes.get(i))
+    structured=ld.product(p,listing(p),categories[p["category"]]["title"],groups.get(i,[]),boxes.get(i),gallery.get(i,[]))
     trail=[("index","Главная"),("catalog","Каталог"),(route,category),(i,name)]
     page=ld.inject(page,i,seo[i],"ItemPage",trail,structured)
     (ROOT/"products"/(i+".html")).write_text(page,encoding="utf-8")

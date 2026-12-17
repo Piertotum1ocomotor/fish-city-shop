@@ -10,12 +10,12 @@
 <link rel="stylesheet" href="header.css?v=b749967a5b52">
 <link rel="stylesheet" href="shop.css?v=e97bf7bc1e17">
 <link rel="stylesheet" href="theme.css?v=42bf49db58f5">
-<link rel="stylesheet" href="checkout.css?v=7bfd3d67b842">
-<link rel="stylesheet" href="market.css?v=daa23728351f">
+<link rel="stylesheet" href="checkout.css?v=c168e1e1da1a">
+<link rel="stylesheet" href="market.css?v=453789739fa2">
 <script src="header.js?v=a0ddb2c56f3c" defer></script>
-<script src="catalog-cards.js?v=4ef5f71cf6e0" defer></script>
+<script src="catalog-cards.js?v=bf73fa8db042" defer></script>
 <script src="catalog-search.js?v=d153c821ee8b" defer></script>
-<script src="shop.js?v=6c0c4df21ef4" defer></script>
+<script src="shop.js?v=2652540bd60f" defer></script>
 <link rel="canonical" href="https://piertotum1ocomotor.github.io/fish-city-shop/zhivye-raki.html"><meta property="og:url" content="https://piertotum1ocomotor.github.io/fish-city-shop/zhivye-raki.html"><meta property="og:title" content="Купить живых раков в Минске — пять размеров | Fish City"><meta property="og:description" content="Узкопалые раки для домашней варки. Выберите размер от 20–40 до 100+ г и общий вес. Отдельно можно добавить смесь специй или выбрать уже сваренных раков."><meta property="og:image" content="https://piertotum1ocomotor.github.io/fish-city-shop/assets/photos/p6.webp"><meta property="og:site_name" content="Fish City"><meta property="og:locale" content="ru_BY"><meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image"><script type="application/ld+json" id="fc-schema">{"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","@id":"https://piertotum1ocomotor.github.io/fish-city-shop/zhivye-raki.html#page","url":"https://piertotum1ocomotor.github.io/fish-city-shop/zhivye-raki.html","name":"Купить живых раков в Минске — пять размеров | Fish City","description":"Узкопалые раки для домашней варки. Выберите размер от 20–40 до 100+ г и общий вес. Отдельно можно добавить смесь специй или выбрать уже сваренных раков.","inLanguage":"ru-BY","isPartOf":{"@id":"https://piertotum1ocomotor.github.io/fish-city-shop/#website"},"breadcrumb":{"@id":"https://piertotum1ocomotor.github.io/fish-city-shop/zhivye-raki.html#breadcrumbs"},"mainEntity":{"@id":"https://piertotum1ocomotor.github.io/fish-city-shop/zhivye-raki.html#items"}},{"@type":"WebSite","@id":"https://piertotum1ocomotor.github.io/fish-city-shop/#website","name":"Fish City","url":"https://piertotum1ocomotor.github.io/fish-city-shop/","inLanguage":"ru-BY","publisher":{"@id":"https://piertotum1ocomotor.github.io/fish-city-shop/#shop"}},{"@type":"OnlineStore","@id":"https://piertotum1ocomotor.github.io/fish-city-shop/#shop","url":"https://piertotum1ocomotor.github.io/fish-city-shop/","name":"Fish City","logo":"https://piertotum1ocomotor.github.io/fish-city-shop/assets/logo.svg","telephone":"+375299737895","areaServed":"BY"},{"@type":"BreadcrumbList","@id":"https://piertotum1ocomotor.github.io/fish-city-shop/zhivye-raki.html#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Главная","item":"https://piertotum1ocomotor.github.io/fish-city-shop/"},{"@type":"ListItem","position":2,"name":"Каталог","item":"https://piertotum1ocomotor.github.io/fish-city-shop/catalog.html"},{"@type":"ListItem","position":3,"name":"Раки","item":"https://piertotum1ocomotor.github.io/fish-city-shop/raki.html"},{"@type":"ListItem","position":4,"name":"Живые раки","item":"https://piertotum1ocomotor.github.io/fish-city-shop/zhivye-raki.html"}]},{"@type":"ItemList","@id":"https://piertotum1ocomotor.github.io/fish-city-shop/zhivye-raki.html#items","numberOfItems":1,"itemListElement":[{"@type":"ListItem","position":1,"url":"https://piertotum1ocomotor.github.io/fish-city-shop/products/p6.html","name":"Живые раки"}]}]}</script></head>
 <body class="food-palette market-page">
 <a class="skip" href="#catalog">К товарам</a>
@@ -78,6 +78,19 @@
         </div>
       </div>
       <div class="market-types" id="quick-types" role="group" aria-label="Уточнить выбор" hidden></div>
+      <div id="menu-filter" hidden>
+        <div class="meal-controls">
+          <label><span>Что готовим?</span><select id="meal-choice" aria-label="Блюдо или способ приготовления"></select></label>
+          <label id="fish-limit-wrap"><span>За целую рыбу</span>
+            <select id="fish-limit" aria-label="Бюджет за одну целую рыбу">
+              <option value="">Любая цена</option><option value="50">До 50 BYN</option>
+              <option value="100">До 100 BYN</option><option value="150">До 150 BYN</option>
+              <option value="200">До 200 BYN</option><option value="300">До 300 BYN</option>
+            </select>
+          </label>
+        </div>
+        <p id="fish-limit-note" hidden>Учитываем максимальный вес одной рыбы. Доставка оплачивается отдельно.</p>
+      </div>
       <div class="market-state"><p id="catalog-status" role="status" aria-live="polite">Загружаем каталог…</p>
         <div id="filter-tags"></div><button type="button" id="catalog-reset" hidden>Сбросить всё</button>
       </div>
@@ -105,6 +118,7 @@
       </form>
     </aside>
   </section>
+  <section id="recent-products" class="market-wrap" aria-labelledby="recent-title" hidden></section>
 
 <section class="landing-guide"><div class="wrap"><h2>Что учесть при выборе</h2><div class="landing-guide-grid"><article><h3>Как сравнить размеры</h3><p>В каталоге пять категорий от 20–40 г до 100 г и больше. Сравните вес одной штуки и ориентировочное число штук в килограмме.</p></article><article><h3>Как забрать раков</h3><p>Раков можно заказать с доставкой или забрать по адресу ул. Киевская, 12 в Минске. Согласуйте время получения при заказе.</p></article></div></div></section>
 </main>

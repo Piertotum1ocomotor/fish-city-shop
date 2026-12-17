@@ -26,6 +26,13 @@
   zoom.ontouchstart=e=>x=e.touches[0].clientX;
   zoom.ontouchend=e=>{const dx=x-e.changedTouches[0].clientX;if(Math.abs(dx)>45)slide(index+Math.sign(dx))};
   const dots=all('[data-dot]');
+  if(page.classList.contains('album')){
+    dots.forEach((dot,i)=>{
+      const thumb=document.createElement('img');
+      thumb.src=shots.children[i].querySelector('img').src;
+      thumb.loading='lazy';thumb.alt='';dot.append(thumb);
+    });
+  }
   dots.forEach((d,k)=>d.onclick=()=>shots.scrollTo({left:k*(shots.clientWidth+10),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}));
   shots.onscroll=()=>dots.forEach((d,k)=>d.setAttribute('aria-pressed',String(k===Math.round(shots.scrollLeft/(shots.clientWidth+10)))));
   all('[data-dismiss]').forEach(el=>el.onclick=()=>el.closest('dialog').close());
@@ -258,7 +265,7 @@
       }
       Object.assign(item,{'@id':url+'#product',url,sku:p.id,size,
         name:byId('name').textContent+' · '+size,description:p.description.replaceAll('\n',' '),
-        image:[base+(p.imageFull||p.image)]});
+        image:[base+(p.imageFull||p.image),...item.image.slice(1)]});
       item.offers.url=url;
       item.offers.price=item.offers.priceSpecification.price=p.price;
       trail['@id']=url+'#breadcrumbs';
@@ -271,6 +278,7 @@
     function switchSize(p){
       current=p;lastSaved=quantityOf(key());
       page.dataset.productPurchase=current.id;
+      document.dispatchEvent(new Event('fishcity:view'));
       const shelf=shelves.get(current.id);
       if(shelf&&shelf!==byId('extras')){
         byId('extras')?.replaceWith(shelf);
@@ -365,6 +373,73 @@
       byId('add-text').textContent=add.disabled?'Выберите икру':saved===weight&&!pending?'В корзине':saved?'Обновить':'В корзину';
       renderBundle();
     }
+    function wireFoodPlan(){
+      const panel=byId('food-plan');
+      if(!panel)return;
+      const open=byId('plan-open'),portionSelect=byId('per-guest'),apply=byId('apply-plan');
+      const less=byId('guest-down'),more=byId('guest-up');
+      const mass=g=>g>=1000?num(g/1000)+' кг':num(g)+' г';
+      const stored=new URL(location.href).searchParams;
+      let guests=Number(stored.get('diners'));
+      if(!Number.isInteger(guests)||guests<1||guests>30)guests=2;
+      let recommended=null;
+      function refresh(){
+        const target=Number(portionSelect.value)*guests;
+        less.disabled=guests===1;more.disabled=guests===30;
+        byId('guest-count').textContent=guests;
+        byId('plan-weight').textContent='На '+guests+' '+plural(guests,['гостя','гостей','гостей'])+' нужно около '+mass(target);
+        let note='',quantity='';
+        recommended=null;
+        if(current.fish||['zhivaya-ryba','ohlazhdennaya-ryba','zamorozhennaya-ryba'].includes(current.category)){
+          const range=current.fish||current.format.match(/^(\d+)[–-](\d+)\s*г$/)?.slice(1).map(x=>Number(x)/1000);
+          if(!range||range[0]===null){
+            note='Вес одной рыбы уточним при заказе. Назовите менеджеру желаемый общий вес.';
+          }else{
+            const [min,max]=range;
+            recommended=Math.ceil(target/Math.round(1000*(max||min)));
+            const low=Math.round(recommended*min*1000);
+            const high=max===null?null:Math.round(recommended*max*1000);
+            quantity=recommended+' '+plural(recommended,['рыбу','рыбы','рыб']);
+            note=(high===null?'Общий вес от '+mass(low):'Общий вес от '+mass(low)+' до '+mass(high))+'. ';
+            if(max===null)note+='Считаем по минимальному весу. Уточним количество после взвешивания.';
+            else if(target>low)note+=(recommended===1?'Попросите рыбу весом от ':'Попросите подобрать рыб общим весом от ')+mass(target)+'.';
+            else if(target<low)note+='В этом размере останется запас.';
+          }
+        }else if(unit==='упак.'){
+          const pack=current.format.match(/^(\d+(?:[.,]\d+)?)\s*(кг|г)$/);
+          if(pack){
+            const grams=Math.round(Number(pack[1].replace(',','.'))*(pack[2]==='кг'?1000:1));
+            recommended=Math.ceil(target/grams);
+            quantity=recommended+' '+plural(recommended,['упаковку','упаковки','упаковок']);
+            note='В упаковке '+mass(grams)+'. Всего '+mass(recommended*grams)+'.';
+          }
+        }else if(unit==='кг'){
+          recommended=Math.ceil(target/(1000*step))*step;
+          quantity=num(recommended)+' кг';
+          note='Шаг заказа '+num(step)+' кг.'+(recommended*1000>target?' Округлили вверх.':'');
+        }
+        byId('plan-desc').textContent=note;
+        apply.hidden=!recommended;
+        if(recommended)apply.textContent='Выбрать '+quantity+' · '+total(current,recommended);
+      }
+      function toggle(show){
+        panel.hidden=!show;open.setAttribute('aria-expanded',String(show));
+        if(show)refresh();
+      }
+      open.onclick=()=>toggle(panel.hidden);
+      less.onclick=()=>{if(guests>1)guests--;refresh()};
+      more.onclick=()=>{if(guests<30)guests++;refresh()};
+      portionSelect.onchange=refresh;
+      apply.onclick=()=>{
+        if(!recommended)return;
+        setQty(recommended);
+        toggle(false);
+        open.focus({preventScroll:true});
+        if(byId('add').getBoundingClientRect().bottom>innerHeight)byId('weight').scrollIntoView({block:'center'});
+      };
+      panel.onkeydown=e=>{if(e.key==='Escape'){toggle(false);open.focus()}};
+    }
+    wireFoodPlan();
     function setQty(value,typing=false){
       weight=Math.max(step,Math.min(maxQuantity,value));
       if(!typing&&(isCray||params.has('qty')))updateURL();

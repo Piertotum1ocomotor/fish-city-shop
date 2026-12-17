@@ -58,7 +58,7 @@ def trail(crumbs):
     return {"@type":"BreadcrumbList", "@id":url(crumbs[-1][0])+"#breadcrumbs","itemListElement":entries}
 
 
-def product(p, card, category, family, box):
+def product(p, card, category, family, box, gallery=()):
     key = p["id"]
     size = card["variant"] or (p["format"].replace(".",",") if p["available"] else "")
     if key == "p138":
@@ -69,6 +69,7 @@ def product(p, card, category, family, box):
     images = [BASE + (p.get("imageFull") or p["image"])]
     if key == "p146":
         images.append(BASE+"assets/photos/p146-heart.jpg")
+    images.extend(BASE+shot["file"] for shot in gallery)
     result = {"@type":"Product","@id":url(key)+"#product","name":name,"url":url(key),
               "description":p["description"].replace("\n"," "),"image":images,"category":category,"sku":key}
     if size:

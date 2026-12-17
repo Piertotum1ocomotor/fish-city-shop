@@ -162,3 +162,20 @@ html:has(#order-dialog[open]){overflow:hidden}
 #order-dialog .fc-conflict .fc-hint,.cart-review{color:#78351e;background:#fce9df;border-radius:12px;padding:12px}
 #order-dialog .fc-conflict .fc-text-link,.cart-review .fc-text-link{min-height:40px}
 #order-dialog .cart-review a{color:#052b72;overflow-wrap:anywhere}
+
+/* A short per-tab history, shared by the catalogue and product pages. */
+#recent-products:not([hidden]){display:block;padding-block:28px 36px;border-top:1px solid var(--palette-line-soft)}
+.recent-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+#recent-products h2{font:700 clamp(1.75rem,3vw,2.55rem)/1.14 Oswald,Arial,sans-serif;letter-spacing:-.03em;text-transform:uppercase;margin:0;color:var(--palette-ink)}
+.recent-clear{background:none;border:0;font:700 .89rem/1.4 Manrope,Arial,sans-serif;color:var(--palette-primary);cursor:pointer;min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px}
+.recent-items{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+#recent-products .recent-card{display:flex;flex-direction:column;gap:8px;color:var(--palette-ink);text-decoration:none;overflow-wrap:anywhere;line-height:1.35;font-size:.98rem}
+#recent-products .recent-card:hover strong{color:var(--palette-primary);text-decoration:underline;text-underline-offset:3px}
+.recent-card .recent-image{width:100%;height:auto;aspect-ratio:1.65;border-radius:14px;object-fit:cover}
+.recent-card span{font-size:.9rem;color:var(--palette-muted);font-weight:700;margin-top:auto}
+@media(max-width:760px){
+  .recent-items{display:flex;gap:14px;scroll-snap-type:x mandatory;overflow-x:auto;padding:4px 3px 10px;scrollbar-width:thin}
+  #recent-products .recent-card{flex:none;width:min(61vw,245px);scroll-snap-align:start;font-size:.91rem}
+  #recent-products:not([hidden]){padding-block:21px}
+  .recent-heading{margin-bottom:8px}
+}

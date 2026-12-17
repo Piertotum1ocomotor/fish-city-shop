@@ -21,6 +21,8 @@ assert sorted(v.text for v in locations) == sorted(url(k) for k in seo)
 catalog_links=set(re.findall(r'href="products/([pu]\d+)\.html"',(root/"catalog.html").read_text()))
 assert {p["id"] for p in catalog if p["available"]} <= catalog_links
 facts=json.loads((root/"scripts/product-facts.json").read_text())
+gallery = json.loads((root/"scripts/gallery.json").read_text())
+assert set(gallery) <= set(by_id)
 for path in pages:
     html = path.read_text()
     assert len(re.findall(r"<title>(.*?)</title>", html)) == 1, path
@@ -70,6 +72,12 @@ for path in pages:
         assert product["sku"] == key and product["url"] == url(key), path
         assert product["description"] == p["description"].replace("\n"," "), path
         assert all(src.startswith(BASE) and (root/src[len(BASE):]).is_file() for src in product["image"]), path
+        for shot in gallery.get(key, []):
+            src = shot["file"]
+            assert shot["source"].startswith("https://fish-city.by/wp-content/uploads/"), path
+            assert BASE+src in product["image"] and f'data-full="../{src}"' in html, path
+            assert shot["alt"] and shot["width"] > 0 and shot["height"] > 0, path
+        assert html.count('id="recent-products"') == 1, path
         if p["available"]:
             offer = product["offers"]
             spec = offer["priceSpecification"]
@@ -79,6 +87,8 @@ for path in pages:
             assert offer["priceCurrency"] == spec["priceCurrency"] == "BYN", path
             assert qty["value"] == 1 and qty["unitText"] == p["unit"], path
             is_fish = p["category"] in {"zhivaya-ryba","ohlazhdennaya-ryba","zamorozhennaya-ryba"}
+            has_guide = is_fish or p["category"] in {"krevetki","stejki-i-file","holodnoe-kopchenie"}
+            assert ('id="food-plan"' in html) == ('id="plan-open"' in html) == has_guide, path
             weighed = is_fish and p["unit"] == "кг"
             assert ('class="weigh-note"' in html) == weighed, path
             if weighed:

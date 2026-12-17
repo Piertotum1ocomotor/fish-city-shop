@@ -118,7 +118,7 @@ function renderOrbitProducts(index){
  });
  orbitProducts.replaceChildren(...cards);
 }
-fetch('catalog-data.json?v=5b76ad87a3b5').then(response=>{if(!response.ok)throw new Error('catalog');return response.json();}).then(data=>{allProducts=data.products;renderOrbitProducts(orbitIndex);}).catch(()=>{catalogFailed=true;renderOrbitProducts(orbitIndex);});
+fetch('catalog-data.json?v=c48e69a9705d').then(response=>{if(!response.ok)throw new Error('catalog');return response.json();}).then(data=>{allProducts=data.products;renderOrbitProducts(orbitIndex);}).catch(()=>{catalogFailed=true;renderOrbitProducts(orbitIndex);});
 function chooseOrbit(index,moveFocus=false){
  index=(index+orbitItems.length)%orbitItems.length;
  if(index===orbitIndex){if(moveFocus)orbitButtons[index].focus({preventScroll:true});return;}

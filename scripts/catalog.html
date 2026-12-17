@@ -68,6 +68,19 @@
         </div>
       </div>
       <div class="market-types" id="quick-types" role="group" aria-label="Уточнить выбор" hidden></div>
+      <div id="menu-filter" hidden>
+        <div class="meal-controls">
+          <label><span>Что готовим?</span><select id="meal-choice" aria-label="Блюдо или способ приготовления"></select></label>
+          <label id="fish-limit-wrap"><span>За целую рыбу</span>
+            <select id="fish-limit" aria-label="Бюджет за одну целую рыбу">
+              <option value="">Любая цена</option><option value="50">До 50 BYN</option>
+              <option value="100">До 100 BYN</option><option value="150">До 150 BYN</option>
+              <option value="200">До 200 BYN</option><option value="300">До 300 BYN</option>
+            </select>
+          </label>
+        </div>
+        <p id="fish-limit-note" hidden>Учитываем максимальный вес одной рыбы. Доставка оплачивается отдельно.</p>
+      </div>
       <div class="market-state"><p id="catalog-status" role="status" aria-live="polite">Загружаем каталог…</p>
         <div id="filter-tags"></div><button type="button" id="catalog-reset" hidden>Сбросить всё</button>
       </div>
@@ -95,6 +108,7 @@
       </form>
     </aside>
   </section>
+  <section id="recent-products" class="market-wrap" aria-labelledby="recent-title" hidden></section>
 @directory@
 @guide@
 </main>
