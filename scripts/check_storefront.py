@@ -51,6 +51,14 @@ for path in pages:
         assert '<article class="fc-story">' in html,path
     elif path.stem not in ("index","dostavka","oplata","kontakty"):
         assert 'class="preview-card" href="products/' in html and 'id="request-phone"' not in html
+        # Related collections and reading links always follow the full catalogue.
+        main=html.split('</main>',1)[0]
+        if 'class="fc-explore ' in main:
+            before,after=main.split('class="fc-explore ',1)
+            assert 'id="catalog-grid"' in before and 'id="recent-products"' in before,path
+            assert '<section' not in after and after.rstrip().endswith('</nav>'),path
+        for slug in {"moreprodukty":("kraby",),"ikra":("krasnaya-ikra","chernaya-ikra","kak-vybrat-krasnuyu-ikru")}.get(path.stem,()):
+            assert f'href="{slug}.html" class="fc-' in main.split('id="recent-products"',1)[1],path
     # Beside the text wordmark only the standalone fish symbol should appear.
     logos = re.findall(r'<a class="(?:fc-brand|logo)"[^>]*>(.*?)</a>',html)
     assert len(logos) == (2 if path.stem in by_id else 1), path

@@ -43,7 +43,7 @@
 .fc-explore a:after{content:"→";margin-left:auto;font-size:22px}
 .fc-explore b{display:block;font-size:18px;font-weight:800;margin-bottom:3px}
 .fc-explore a:hover,.read-tip:hover{background:#d4eef5}
-.fc-explore+.market-list{padding-top:0}
+.fc-explore+.fc-explore{padding-top:0}
 .catch-more{display:grid;grid-template-columns:1fr 1fr;gap:6%;margin-block:40px;font-size:16px;line-height:1.6}
 .catch-more>a{display:grid;grid-template-columns:40% 1fr;background:#e4f4f8;align-items:center;color:var(--navy);border-radius:16px;overflow:hidden}
 .catch-more img{width:100%;height:100%;object-fit:cover}

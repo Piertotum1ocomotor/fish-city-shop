@@ -627,8 +627,8 @@ def build_catalog():
                     bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),heart=icon("heart"),
                     search=icon("search"),placeholder="Поиск в разделе" if group else "Поиск по каталогу",**copy[key])
         fields.update(explore=ed.related(key,products),scope="",lead="",modifier="")
-        articles=ed.related(key,products,articles=True)
-        if fields["explore"] or articles or data:
+        fields["explore"]+=ed.related(key,products,articles=True)
+        if fields["explore"] or data:
             fields["styles"]+=extra_style
         if data:
             fields["styles"]+=editorial_script
@@ -644,25 +644,18 @@ def build_catalog():
             fields['feature'],cover=ed.feature(key,products,crumbs)
             fields.update(scope=f' data-collection="{key}" data-members="{" ".join(selected)}"',
                           tabs=ed.anchor(parent,{"roe":"Вся икра","seafood":"Все морепродукты","fish":"Вся рыба"}[group],"market-tab"))
-            fields['guide']+=fields['explore']
-            fields['explore']=''
-        if key=='catalog':
-            fields['guide']=fields['explore']+fields['guide']
-            fields['explore']=''
-        if data:
             for field in ("preview","directory"):
                 fields[field]=fields[field].replace('.html">',f'.html?section={key}">')
         if group=="crayfish":
             fields["directory"]='<nav class="cray-links wrap" aria-label="Другие разделы раков"><a href="raki.html">Все раки</a><a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a></nav>'+fields["directory"]
         if key=="raki":
             fields["styles"]+='\n<link rel="stylesheet" href="portions.css?v='+revision("portions.css")+'">'
-        fields["guide"]+=articles
         fields["seotitle"]=e(seo[key]["title"])
         fields["meta"]=e(seo[key]["description"])
         fields["sorticon"]='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>'
         layout=template
         if data:
-            layout=layout[:layout.index('<div class="market-mast')]+'@feature@'+layout[layout.index('@explore@'):]
+            layout=layout[:layout.index('<div class="market-mast')]+'@feature@'+layout[layout.index('  <section class="market-wrap market-list"'):]
         html=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],layout)
         trail=[("index","Главная")]
         if group:trail.append(("catalog","Каталог"))
