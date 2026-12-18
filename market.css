@@ -421,20 +421,21 @@ html:has(.market-dialog[open]){overflow:hidden}
 .meal-controls{display:flex;align-items:center;gap:12px 24px;flex-wrap:wrap}
 .meal-controls label:not([hidden]){display:flex;align-items:center;gap:9px;min-width:0}
 .meal-controls label span,#fish-limit-note{font-size:.87rem;color:var(--muted);font-weight:650}
-.meal-controls select{border:1px solid #bcd1d9;background:white;border-radius:12px;min-height:44px;max-width:100%;font:750 .9rem/1.2 Manrope,Arial,sans-serif;color:var(--navy);padding:0 10px;cursor:pointer}
-.meal-controls select.applied{background:var(--ice);border-color:#7abdd4}
+.market-page .meal-controls select{border:1px solid #bcd1d9;background:white;border-radius:12px;min-height:44px;max-width:100%;font:750 .9rem/1.2 Manrope,Arial,sans-serif;color:var(--navy);padding:0 10px;cursor:pointer}
+.market-page .meal-controls select.applied{background:var(--ice);border-color:#7abdd4}
 #fish-limit-note{margin:9px 0 0}
 @media(max-width:760px){
   #menu-filter{margin-top:9px}
   .meal-controls{display:grid;grid-template-columns:minmax(0,1.14fr) minmax(0,1fr);gap:8px}
   .meal-controls label:not([hidden]){display:grid;gap:4px;grid-template-columns:minmax(0,1fr)}
   .meal-controls label span,#fish-limit-note{font-size:.8rem}
-  .meal-controls select{width:100%;font-size:.84rem;padding:0 5px}
-  .meal-controls:has(#fish-limit-wrap[hidden]){display:block}
-  .meal-controls:has(#fish-limit-wrap[hidden]) label:not([hidden]){display:flex;gap:12px}
-  .meal-controls:has(#fish-limit-wrap[hidden]) select{flex:1}
+  .market-page .meal-controls select{width:100%;font-size:.84rem;padding:0 5px}
+  .meal-controls:has(#fish-limit-wrap[hidden]){grid-template-columns:minmax(0,1fr)}
 }
-@media(max-width:360px){.meal-controls select{font-size:.76rem;padding-inline:2px}}
+@media(max-width:470px){
+  .meal-controls{grid-template-columns:minmax(0,1fr)}
+  .market-page .meal-controls select{font-size:.9rem;padding:0 10px}
+}
 
 .market-page .market-bar #quick-options{flex-wrap:wrap;max-width:100%;width:auto;overflow:visible;padding-right:0}
 .market-page #quick-options span.market-tab{cursor:default}

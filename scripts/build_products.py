@@ -438,10 +438,11 @@ def cards(label,items,kind="extras",base=None,first=3):
                 f'<div class="recs" id="pair-list">{"".join(links)}</div></section>')
     return f'<section class="also {kind}" id="{kind}">{head}<div class="recs">{"".join(links)}</div></section>'
 
-def with_pricing(page,prefix=""):
-    page=re.sub(r'<script src="(?:\.\./)?pricing\.js[^"]*" defer></script>',"",page)
+def with_checkout_scripts(page,prefix=""):
+    page=re.sub(r'<script src="(?:\.\./)?(?:pricing|phone)\.js[^"]*" defer></script>',"",page)
     target='<script src="'+prefix+'shop.js'
-    return page.replace(target, '<script src="'+prefix+'pricing.js?v='+revision("pricing.js")+'" defer></script>'+target)
+    dependencies="".join(f'<script src="{prefix}{name}?v={revision(name)}" defer></script>' for name in ("pricing.js","phone.js"))
+    return page.replace(target, dependencies+target)
 
 def build(p):
     i=p["id"]
@@ -481,7 +482,7 @@ def build(p):
         calc=read("scripts/calculator.html") if cray else "")
     fields["class"]=page_type
     page=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template)
-    page=with_pricing(page,"../")
+    page=with_checkout_scripts(page,"../")
     page=page.replace(f'<a href="../{route}.html">{category}</a>',f'<a href="../{route}.html" aria-current="location">{category}</a>')
     page=page.replace("<body>", "<body>"+icons)
     trail=[("index","Главная"),("catalog","Каталог"),(route,category),(i,name)]
@@ -626,7 +627,8 @@ def build_catalog():
                     bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),heart=icon("heart"),
                     search=icon("search"),placeholder="Поиск в разделе" if group else "Поиск по каталогу",**copy[key])
         fields.update(explore=ed.related(key,products),scope="",lead="",modifier="")
-        if fields["explore"] or data:
+        articles=ed.related(key,products,articles=True)
+        if fields["explore"] or articles or data:
             fields["styles"]+=extra_style
         if data:
             fields["styles"]+=editorial_script
@@ -654,6 +656,7 @@ def build_catalog():
             fields["directory"]='<nav class="cray-links wrap" aria-label="Другие разделы раков"><a href="raki.html">Все раки</a><a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a></nav>'+fields["directory"]
         if key=="raki":
             fields["styles"]+='\n<link rel="stylesheet" href="portions.css?v='+revision("portions.css")+'">'
+        fields["guide"]+=articles
         fields["seotitle"]=e(seo[key]["title"])
         fields["meta"]=e(seo[key]["description"])
         fields["sorticon"]='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>'
@@ -687,7 +690,7 @@ for p in products.values():
 for path in ROOT.glob("*.html"):
     if path.name=="404.html":continue
     original=read(path)
-    page=with_pricing(original)
+    page=with_checkout_scripts(original)
     page,count=re.subn(r'(?:<div class="fc-materials">.*?</nav></div>)?</footer>',
                        lambda _:guide_footer()+"</footer>",page)
     if count!=1:

@@ -94,8 +94,7 @@ body.food-palette .shop-dialog .button-outline{background-color:transparent;colo
 body.food-palette .dialog-close button{background-color:var(--palette-hero);color:var(--palette-ink)}
 body.food-palette .order-item{border-color:var(--palette-line)}
 body.food-palette .order-quantity-input{color:var(--palette-ink);background-color:var(--palette-paper);border-color:var(--palette-line)}
-body.food-palette .order-remove,body.food-palette .order-copy-text{color:var(--palette-ink)}
-body.food-palette .order-copy-text{background-color:var(--palette-paper);border-color:var(--palette-line)}
+body.food-palette .order-remove{color:var(--palette-ink)}
 body.food-palette .order-error{color:var(--palette-error)}
 body.food-palette .calculated-weight{background-color:var(--palette-hero);color:var(--palette-ink)}
 @media(max-width:700px){

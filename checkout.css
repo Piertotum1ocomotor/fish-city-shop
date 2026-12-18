@@ -5,7 +5,7 @@ html:has(#order-dialog[open]){overflow:hidden}
 #order-dialog[open]{animation:showcart .22s ease-out}
 @keyframes showcart {from{opacity:0;transform:translateY(10px)}}
 #order-dialog *{box-sizing:border-box;min-width:0}
-#order-dialog [hidden],#order-dialog :is(.fc-error,.order-status,.fc-progress):empty{display:none}
+#order-dialog [hidden],#order-dialog :is(.fc-error,.fc-progress):empty{display:none}
 #order-dialog .dialog-close{position:absolute;top:19px;right:25px;z-index:2;margin:0}
 #order-dialog .dialog-close button,#order-dialog .fc-back{border:0;border-radius:50%;background:var(--palette-footer);color:var(--palette-primary);display:grid;place-items:center;width:44px;height:44px;font:400 28px/1 Arial,sans-serif}
 #order-dialog :is(.dialog-close button,.fc-back):hover{background:var(--palette-hero)}
@@ -60,18 +60,12 @@ html:has(#order-dialog[open]){overflow:hidden}
 .fc-receive label{font-size:13px;font-weight:800}
 #order-dialog #order-zone{font-size:15px;width:100%;font-weight:700}
 .fc-receive+.fc-bill-line,.fc-bill>.fc-hint:not(.fc-note)+.fc-bill-line{border-top:1px solid var(--palette-line);padding-top:13px}
-.fc-contact-actions{display:flex;flex-wrap:wrap;gap:0 14px;justify-content:space-between;align-items:center}
-.fc-contact-actions .order-status{margin:0;width:100%}
-#order-dialog .fc-contact-actions .fc-text-link{font-size:13px}
 .fc-cart-footer{grid-row:4;display:flex;flex-wrap:wrap;gap:9px 18px;align-items:center;justify-content:space-between;padding:16px 30px;background:#fff;border-top:1px solid var(--palette-line-soft);box-shadow:0 -9px 26px #052b7207;z-index:1}
 .fc-estimate{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 16px;font-size:15px;font-weight:700}
 .fc-estimate strong{color:var(--palette-primary);font-size:25px;letter-spacing:-.04em;line-height:1.25;font-weight:800}
 #order-dialog .fc-primary-action{display:flex;justify-content:center;align-items:center;width:min(320px,42%);padding:13px 20px;min-height:53px;background:var(--palette-primary);color:white;text-align:center;border:0;border-radius:50px;font-size:16px;font-weight:800;text-decoration:none}
 #order-dialog .fc-primary-action:not(:disabled):hover{background:#0d418f}
 #order-dialog .fc-primary-action:disabled{background:#dce5ea;color:#4d626d}
-.fc-demo{display:grid;gap:3px;background:var(--palette-calculator);border-radius:12px;padding:13px 16px;margin:0 0 19px;font-size:14px}
-.fc-demo strong{color:#873522}
-.fc-demo p{font-size:13px}
 .fc-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .fc-fields .fc-wide{grid-column:1/-1}
 .fc-fields h3:not(:first-child){margin-top:10px!important}
@@ -181,3 +175,6 @@ html:has(#order-dialog[open]){overflow:hidden}
 }
 
 #order-dialog select{height:46px;appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%),linear-gradient(135deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:7px 8px;background-repeat:no-repeat}
+
+.fc-order-notice{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;background:var(--palette-calculator);border-radius:12px;padding:6px 16px;margin-bottom:19px;font-size:14px}
+#order-dialog .fc-call{font-size:14px;justify-self:start}

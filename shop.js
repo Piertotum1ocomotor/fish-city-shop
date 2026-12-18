@@ -40,8 +40,8 @@
   const inCollection = id => !collection || members.has(id);
   const zoneKey = 'fish-city-shop-zone';
   const zones = {
-    minsk: { label: 'Минск в пределах МКАД', fee: 15, payment: 'При получении наличными или картой', copy: 'В пределах МКАД — до 2 часов с оформления заказа. Точное время согласуем по телефону. Оплата при получении наличными или картой.' },
-    belarus: { label: 'Другой город Беларуси', fee: 20, payment: 'Полная предоплата до отправки', copy: 'Отправляем маршрутным транспортом после полной оплаты. Возможна отправка в день заказа или на выбранную дату. Рейс и стоимость согласуем заранее.' }
+    minsk: { label: 'Минск в пределах МКАД', fee: 15, copy: 'В пределах МКАД — до 2 часов с оформления заказа. Точное время согласуем по телефону. Оплата при получении наличными или картой.' },
+    belarus: { label: 'Другой город Беларуси', fee: 20, copy: 'Отправляем маршрутным транспортом после полной оплаты. Возможна отправка в день заказа или на выбранную дату. Рейс и стоимость согласуем заранее.' }
   };
   const pickupKey = 'fish-city-shop-pickup';
   function savedPickup() {
@@ -413,14 +413,14 @@
   let categoryId='', showUnavailable=false;
   // Apply meal choices before grouping so that only matching sizes are selectable.
   const meals={
-    two:['На ужин двоим',[24,25,27,35,36,40,42,44,45,46,49,50,51,52,53,54,55,56,57,58,59,61,62,63,118,119,120,123,124,125]],
-    grill:['На гриль',[18,19,20,21,22,23,24,25,26,29,30,31,32,33,34,35,36,37,38,39,42,43,44,45,46,47,49,51,52,53,54,60,61,62,63,116,117,118,120,122]],
+    two:['Для ужина на двоих',[24,25,27,35,36,40,42,44,45,46,49,50,51,52,53,54,55,56,57,58,59,61,62,63,118,119,120,123,124,125]],
+    grill:['Для гриля',[18,19,20,21,22,23,24,25,26,29,30,31,32,33,34,35,36,37,38,39,42,43,44,45,46,47,49,51,52,53,54,60,61,62,63,116,117,118,120,122]],
     bake:['Для запекания',[18,19,20,21,22,23,24,25,26,27,29,30,31,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,49,50,51,52,55,56,57,58,59,62,63]],
     soup:['Для ухи',[18,19,20,21,22,23,24,25,26,27,29,30,31,32,33,34,35,36,37,38,39,40,43,46,47,57,62,63]],
-    pan:['На сковороду',[24,25,27,35,36,40,42,44,45,46,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,114,116,117,118,119,120,121,122]],
+    pan:['Для жарки',[24,25,27,35,36,40,42,44,45,46,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,114,116,117,118,119,120,121,122]],
     plate:['Для нарезки',[64,66,67,68,69,70,71,72]],
     salad:['Для салата',[119,121,122,124,125]],
-    snack:['На закуску',[113,114,115,123,124,125]]
+    snack:['Для закуски',[113,114,115,123,124,125]]
   };
   const menus={fish:['two','grill','bake','soup','pan','plate'],shrimp:['two','grill','pan','salad','snack']};
   let mealFilter='', fishLimit='';
@@ -449,9 +449,10 @@
     panel.hidden=!types.length;
     if(panel.hidden)return;
     const dishes=byId('meal-choice'), limit=byId('fish-limit');
+    dishes.labels[0].querySelector('span').textContent=group==='shrimp'?'Для чего выбираете креветки?':'Для чего выбираете рыбу?';
     if(dishes.dataset.menu!==types.join(',')){
       dishes.dataset.menu=types.join(',');
-      dishes.replaceChildren(new Option('Любой вариант',''),...types.map(id=>new Option(meals[id][0],id)));
+      dishes.replaceChildren(new Option('Для любого блюда',''),...types.map(id=>new Option(meals[id][0],id)));
     }
     byId('fish-limit-wrap').hidden=!allowsBudget();
     limit.value=fishLimit;dishes.value=mealFilter;
@@ -541,17 +542,6 @@
       (!measure||p.unit===measure) &&
       (!budgetLow||p.price!==null&&p.price>=Number(budgetLow)) &&
       (!budgetHigh||p.price!==null&&p.price<=Number(budgetHigh));
-  }
-  function validPhone(value) {
-    if (!/^\+?[\d ()-]+$/.test(value)) return false;
-    const digits=value.replace(/\D/g,'');
-    if (digits.length<9 || digits.length>15 || /^(\d)\1+$/.test(digits)) return false;
-    let national=digits;
-    if (digits.startsWith('375')) national=digits.slice(3);
-    else if (value.startsWith('+')) return /^[1-9]\d{8,14}$/.test(digits) && !/0{7}$/.test(digits);
-    else if (digits.length===11 && digits.startsWith('80')) national=digits.slice(2);
-    else if (digits.length===10 && digits.startsWith('0')) national=digits.slice(1);
-    return /^(?:1[5-7]|2[1-59]|33|44)\d{7}$/.test(national) && !/0{7}$/.test(national);
   }
   function searchAdvice(query,items,elsewhere){
     const panel=byId('search-advice');
@@ -1241,7 +1231,7 @@
     const shipping = zones[zone];
     const fee = pickup ? 'По согласованию' : 'от ' + shipping.fee + ' BYN';
     const estimate = pickup ? value : missing ? 'Уточнить при заказе' : rangeLabel([low + shipping.fee * 100, null]);
-    return { title, value, fee, estimate, payment: pickup ? 'Способ оплаты согласуем при подтверждении' : shipping.payment };
+    return { title, value, fee, estimate };
   }
   // The checkout draft lives in this document only. Only quantities and variant
   // keys are part of the saved shopping list.
@@ -1252,7 +1242,6 @@
     return order.size > 0 && Array.from(order.keys()).every(k => isWeighedCrayfish(skuFor(k)));
   }
   function pickupConflict() { return pickup && order.size>0 && !canCollect(); }
-  function destinationLabel() { return pickup ? 'Самовывоз · ' + pickupAddress : zones[zone].label; }
   function shippingHint() {
     if (pickupConflict()) return 'Самовывоз можно согласовать для раков. Уберите другие товары, выберите доставку для всего заказа или позвоните нам.';
     if (pickup) return pickupAddress + '. Пн–сб, 9:00–19:30. Самовывоз по согласованию. Уточните время до поездки.';
@@ -1270,9 +1259,6 @@
     byId('fee-label').textContent = pickup ? 'Самовывоз' : 'Доставка';
     byId('due-label').textContent = pickup ? 'За товары' : 'С доставкой';
     byId('order-payment').textContent = shippingHint();
-    orderContent.querySelector('.order-copy-text')?.remove();
-    const message = orderContent.querySelector('.order-status');
-    if (message) message.textContent = '';
   }
   function shippingPanel() {
     const el = node('section','fc-receive');
@@ -1281,8 +1267,9 @@
     const select = node('select','');
     select.id = label.htmlFor;
     select.append(new Option('Курьер · Минск','minsk'), new Option('Другой город Беларуси','belarus'));
-    if (canCollect() || pickup) select.append(new Option(pickupConflict()?'Уточните получение':'Самовывоз раков','pickup'));
-    if (pickupConflict()) select.querySelector('[value="pickup"]').disabled=true;
+    const collect = new Option(canCollect() ? 'Самовывоз раков' : 'Самовывоз · только раки','pickup');
+    collect.disabled = !canCollect();
+    select.append(collect);
     select.value = pickup ? 'pickup' : zone;
     select.addEventListener('change',() => {
       setPickup(select.value === 'pickup');
@@ -1305,8 +1292,11 @@
           setOrderQuantity('p16',0); renderOrder(); byId('order-zone').focus();
         }));
       }
-    } else if (!canCollect() && Array.from(order.keys()).some(key => isWeighedCrayfish(skuFor(key)))) {
-      el.append(node('small','fc-hint','Самовывоз можно согласовать для отдельного заказа раков.'));
+    } else if (collect.disabled) {
+      const hint = node('small','fc-hint','Самовывоз доступен только для отдельного заказа раков.');
+      hint.id = 'pickup-note';
+      select.setAttribute('aria-describedby',hint.id);
+      el.append(hint);
     }
     return el;
   }
@@ -1465,7 +1455,7 @@
       const key = name === 'address' ? addressKey : name;
       input.value = draft[key] || '';
       input.required = required;
-      input.maxLength = type==='tel' ? 24 : type==='textarea' ? 350 : name==='address' ? 160 : 64;
+      if (type!=='tel') input.maxLength = type==='textarea' ? 350 : name==='address' ? 160 : 64;
       input.placeholder=placeholder;
       const problem = node('small','fc-error');
       problem.id='error-'+name;
@@ -1481,7 +1471,7 @@
     }
     panel.append(node('h3','fc-wide','Контакты'));
     field('name','Имя','text','Как к вам обращаться');
-    field('phone','Телефон','tel','+375 29 000-00-00',true);
+    field('phone','Телефон','tel','+375 XX XXX-XX-XX',true);
     panel.append(node('h3','fc-wide fc-method-title',pickup?'Самовывоз':'Доставка'));
     if (!pickup) {
       if (zone==='belarus') field('city','Город','text','Например, Гродно',true,true);
@@ -1494,7 +1484,7 @@
     if (pickup) { time.min='09:00'; time.max='19:30'; }
     panel.append(node('p','fc-hint fc-wide','Дату и время можно не указывать. Точное время согласуем по телефону.'));
     field('note','Комментарий','textarea','Например, подарок к семейному ужину',false,true);
-    panel.append(node('small','fc-hint fc-wide','* Обязательные поля. Для примера можно ввести вымышленные данные.'));
+    panel.append(node('small','fc-hint fc-wide','* Обязательные поля.'));
     return panel;
   }
   function validDetails() {
@@ -1507,8 +1497,8 @@
       byId('error-'+key).textContent=problem || '';
       if (problem && !first) first=field;
     }
-    const number = (draft.phone || '').trim();
-    check('phone', validPhone(number) ? '' : 'Проверьте номер телефона и код оператора');
+    draft.phone=byId('co-phone').value;
+    check('phone',window.fishCityPhone(draft.phone).error);
     const city=normalized(String(draft.city||'').replace(/і/giu,'и'));
     const minsk=/^(?:(?:г|город|горад|city|беларусь|рб) )?(?:минск|minsk)(?: г| беларусь| by)?$/u;
     check('city',minsk.test(city) ?
@@ -1534,7 +1524,7 @@
         const product = skuFor(key);
         return {productId:product.id, quantity:qty, unit:countUnit(product), roe:variantOf(key)||null};
       }),
-      customer:{name:value('name'),phone:value('phone')},
+      customer:{name:value('name'),phone:window.fishCityPhone(value('phone')).number},
       receiving:{method:pickup?'pickup':zone,city:pickup || zone==='minsk'?'Минск':value('city'),
         address:pickup?pickupAddress:value(zone==='minsk'?'minskAddress':'otherAddress'),preferredDate:value('date'),preferredTime:value('time'),timeZone:'Europe/Minsk'},
       note:value('note')
@@ -1591,40 +1581,10 @@
     const title=renderOrder();
     title.focus({preventScroll:true});
   }
-  function copyText() {
-    // This action exports only the shopping list, never checkout fields.
-    const lines = Array.from(order, ([key,quantity]) => {
-      const product = skuFor(key);
-      return [product.fish?itemTitle(product):productName(product),variantLabel(key),decimal.format(quantity)+' '+countUnit(product),
-        product.fish?fishCaptionParts(product,quantity).join(' · '):portion(product,quantity),lineAmount(product,quantity)].filter(Boolean).join(' · ');
-    });
-    const summary = orderSummary();
-    return ['Список Fish City',...lines,summary.title+' · '+summary.value,
-      destinationLabel()+' · '+summary.fee, summary.payment,
-      pickup?'Самовывоз по согласованию':'С доставкой '+summary.estimate].join('\n');
-  }
-  function contactActions() {
-    const actions=node('div','fc-contact-actions');
-    const call=node('a','fc-text-link','Позвонить');
+  function callLink() {
+    const call=node('a','fc-text-link fc-call','Позвонить');
     call.href=phone;
-    const feedback=node('span','order-status');
-    feedback.setAttribute('role','status');
-    const copy=button('fc-text-link order-copy','Скопировать список',async()=>{
-      if (!canProceed()) return;
-      const text=copyText();
-      try {
-        await navigator.clipboard.writeText(text);
-        feedback.textContent='Список скопирован';
-      } catch {
-        actions.querySelector('textarea')?.remove();
-        const area=node('textarea','order-copy-text');
-        area.setAttribute('aria-label','Список товаров'); area.readOnly=true; area.rows=5; area.value=text;
-        actions.append(area);
-        area.focus(); area.select();
-      }
-    });
-    actions.append(copy,call,feedback);
-    return actions;
+    return call;
   }
   function totalsPanel() {
     const el=node('aside','fc-totals');
@@ -1642,11 +1602,7 @@
     goods.append(node('span','',orderSummary().title),sum);
     fee.append(label,estimate);
     panel.append(goods,fee,node('p','fc-hint fc-note','Точный вес, стоимость и время получения согласуем по телефону.'));
-    if (!checkoutStep) {
-      const actions=contactActions();
-      if(pickupConflict())actions.querySelector('.order-copy')?.remove();
-      panel.append(actions);
-    }
+    if (!checkoutStep) panel.append(callLink());
     el.append(panel);
     return el;
   }
@@ -1715,9 +1671,8 @@
         main.append(empty);
       }
     } else {
-      const note=node('div','fc-demo');
-      note.append(node('strong','',checkoutStep===1?'Пробное оформление':'Заказ не отправлен'),
-        node('p','',checkoutStep===1?'Заказы пока не принимаем. Контактные данные останутся в этой вкладке.':'Отправка отключена. Вы можете проверить состав заказа и вернуться в корзину.'));
+      const note=node('div','fc-order-notice');
+      note.append(node('span','','Заказы через сайт пока не принимаем.'),callLink());
       main.append(note,checkoutStep===1?checkoutFields():reviewPanel());
     }
     body.append(main);

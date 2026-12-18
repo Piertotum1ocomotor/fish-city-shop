@@ -74,14 +74,16 @@ def feature(key, products, crumbs):
         </div>
       </div>
     </section>"""
+    jump=('<a href="#picker">Сравнить коллекции</a>' if key=='chernaya-ikra' else
+          f'<a href="#picker" hidden data-picker-link>{picker.tools[key][0]}</a>')
     html+=f"""<nav class="market-wrap offer-links" aria-label="На этой странице">
-        <a href="#picker" hidden data-picker-link>{picker.tools[key][0]}</a>
+        {jump}
         <a href="#delivery-help">Доставка и оплата</a>
         <a href="#category-faq">Вопросы и ответы</a>
       </nav>"""
     return html,item['large']
 
-def related(key,products):
+def related(key,products,*,articles=False):
     if key=='catalog':
         keys=['forel','kraby','krasnaya-ikra','stejki-i-file','chernaya-ikra','zhivaya-ryba']
     elif key in GUIDES:
@@ -89,6 +91,7 @@ def related(key,products):
     else:
         parent=PAGES[key]['parent'] if key in PAGES else ('raki' if key.endswith('-raki') else key)
         keys=[k for k,v in PAGES.items() if v['parent']==parent and k!=key and not (key=='chernaya-ikra' and k in GUIDES)]
+    keys=[k for k in keys if (k in GUIDES)==articles]
     if not keys:
         return ''
     links=[]
@@ -101,7 +104,33 @@ def related(key,products):
         hint='Читать статью' if article else d['prompt']
         css='fc-guide-link' if article else 'fc-range-link'
         links.append(f'<a href="{k}.html" class="{css}"><img src="{img}" loading="lazy" width="110" height="80" alt=""><span><b>{e(title)}</b>{e(hint)}</span></a>')
-    return f'<nav aria-label="Подборки и советы" class="fc-explore market-wrap" data-total="{len(keys)}">{"".join(links)}</nav>'
+    label='Полезные материалы' if articles else 'Подборки товаров'
+    return f'<nav aria-label="{label}" class="fc-explore market-wrap" data-total="{len(keys)}">{"".join(links)}</nav>'
+
+def roe_comparison(products):
+    # Tasting notes and additional processing: Admiral Husso catalogue, https://tpp74.ru/storage/files3.pdf#page=6
+    data=COLLECTIONS['chernaya-ikra']
+    descriptions={
+        'Original': 'Если любите классический вкус осетровой икры с лёгкой пряной нотой, попробуйте Original.',
+        'Premium': 'Для Premium икру дополнительно очищают. Выберите эту коллекцию, если вам нравится мягкое, бархатистое послевкусие.'
+    }
+    cards=[]
+    for name,(number,) in zip(data['choices'],data['skus']):
+        sku=f'p{number}'
+        product=products[sku]
+        assert product['available'] and name in product['title'] and product['format']=='50 г'
+        href=f'products/{sku}.html?section=chernaya-ikra'
+        cards.append(f"""<article class="roe-series">
+           <div><h3>{name}</h3><p>{descriptions[name]}</p></div>
+           <img src="{e(product['image'])}" alt="" width="144" height="144" loading="lazy">
+           <div class="roe-price"><strong>{money(product['price'])} BYN <small>за 50 г</small></strong>
+           <a href="{href}" data-series="{sku}">Выбрать {name} →</a></div>
+        </article>""")
+    return f"""<section class="market-wrap roe-compare" id="picker" aria-labelledby="picker-title">
+        <h2 id="picker-title">Original или Premium?</h2>
+        <p>У обеих коллекций Admiral Husso одинаковый состав. Разница — в обработке икры и оттенках вкуса.</p>
+        <div class="roe-pair">{''.join(cards)}</div>
+    </section>"""
 
 def selection_guide(key,products):
     d=COLLECTIONS[key]
@@ -118,7 +147,8 @@ def selection_guide(key,products):
     p=products[sku]
     section=key if sku in members(key,products) else p['category']
     assert p['available']
-    return picker.render(key)+consult.render(key,products)+f"""<section class="market-wrap catch-more" id="category-faq"><a href="products/{sku}.html?section={section}">
+    comparison=roe_comparison(products) if key=="chernaya-ikra" else picker.render(key)
+    return comparison+consult.render(key,products)+f"""<section class="market-wrap catch-more" id="category-faq"><a href="products/{sku}.html?section={section}">
        <img src="{p['image']}" alt="" loading="lazy"><div><h2>{title}</h2><p>{body}</p>
        <b>{money(p['price'])} BYN / {p['unit']} →</b></div></a>
        <div class="catch-tips"><h2>{e(d["faq"])}</h2>{text}<a href="#catalog">Вернуться к товарам ↑</a></div></section>"""

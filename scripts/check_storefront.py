@@ -43,7 +43,8 @@ for path in pages:
     assert len(footer)==2 and all(f'{slug}.html"' in footer[1].split('</footer>')[0] for slug in GUIDES),path
     assert ('editorial.js?v=' in html) == ('data-picks=' in html or 'class="read-tool"' in html),path
     assert 'заявк' not in html.lower(),path
-    assert html.count('pricing.js?v=') == 1 and html.index("pricing.js?v=") < html.index("shop.js?v="), path
+    for dependency in ("pricing.js?v=", "phone.js?v="):
+        assert html.count(dependency)==1 and html.index(dependency)<html.index("shop.js?v="),path
     if path.parent.name=="products":
         assert 'id="purchase-options" disabled' in html
     elif path.stem in GUIDES:

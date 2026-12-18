@@ -29,6 +29,13 @@
         pick();
       });
     }
+    // Plain links still open the matching product when JavaScript is unavailable.
+    for (const link of document.querySelectorAll('[data-series]')) {
+      const index = choices.findIndex(item => item.sku === link.dataset.series);
+      if (index < 0) continue;
+      link.href = '#delivery-help';
+      link.addEventListener('click', () => groups[0].children[index].click());
+    }
     hero.querySelector('.catch-switch').hidden = false;
   }
 
@@ -80,15 +87,14 @@
           .sort((x,y) => x.price - y.price)[0];
         if (p) reason = p.details.split('Упаковка: ')[1].replace('железная','металлическая') + ' · ' + money(Math.round(p.price * 10000 / parseInt(p.format))) + ' за 100 г';
         else missing = 'Для этого вкуса нет такой упаковки. Выберите «Любая» или другой вкус.';
-      } else if (key === 'chernaya-ikra' || key === 'zhivaya-ryba') {
-        const fish = key === 'zhivaya-ryba';
+      } else if (key === 'zhivaya-ryba') {
         qty = Number(b);
         const options = stock.filter(x => x.title.toLowerCase().includes(a.toLowerCase()) &&
-          (!fish || x.fish?.[1] != null));
+          x.fish?.[1] != null);
         const max = x => rangeCents(x,qty)[1];
-        const size = x => fish ? x.fish[1] : parseInt(x.format);
+        const size = x => x.fish[1];
         p = options.filter(x => max(x) <= c * 100).sort((x,y) => size(y)-size(x))[0];
-        if (p) reason = 'Остаток бюджета' + (fish ? ' при максимальном весе' : '') + ' — ' + money(c*100-max(p)) + '.';
+        if (p) reason = 'Остаток бюджета при максимальном весе — ' + money(c*100-max(p)) + '.';
         else if (options.length) missing = 'Для такого количества нужен бюджет от ' + money(Math.min(...options.map(max))) +
           '. Увеличьте бюджет или уменьшите количество.';
       } else {
