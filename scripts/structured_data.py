@@ -75,7 +75,15 @@ def product(p, card, category, family, box, gallery=()):
     if size:
         result["size"] = size
     if len(family)>1:
-        result["inProductGroupWithID"] = "fc-" + card["family"]
+        group_id="fc-" + card["family"]
+        result["inProductGroupWithID"] = group_id
+        if category and p["category"]=="raki" and size:
+            result["isVariantOf"]={
+                "@type":"ProductGroup","@id":BASE+"#"+group_id,
+                "name":card["name"],"productGroupID":group_id,
+                "variesBy":["https://schema.org/size"],
+                "hasVariant":[{"@type":"Product","@id":url(k)+"#product","url":url(k)} for k in family]
+            }
     for brand in ("Охотоморье","Admiral Husso","Vici","Камча"):
         if brand in p["title"]:
             result["brand"] = {"@type":"Brand","name":brand}

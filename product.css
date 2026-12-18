@@ -1,4 +1,4 @@
-@font-face{font-family:Manrope;src:url('assets/fonts/manrope-cyrillic.woff2') format('woff2');font-weight:200 800;font-display:swap;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}@font-face{font-family:Manrope;src:url('assets/fonts/manrope-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}@font-face{font-family:Oswald;src:url('assets/fonts/oswald-variable.ttf') format('truetype');font-weight:200 700;font-display:swap}
+@font-face{font-family:Manrope;src:url('assets/fonts/manrope-cyrillic.woff2') format('woff2');font-weight:200 800;font-display:swap;unicode-range:U+0400-052F,U+2DE0-2DFF,U+A640-A69F}@font-face{font-family:Manrope;src:url('assets/fonts/manrope-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}@font-face{font-family:Oswald;src:url('assets/fonts/oswald-variable.woff2') format('woff2');font-weight:200 700;font-display:swap}
 
 :root{--blue:#052b72;--ink:#172932;--muted:#51646e;--line:#d7e1e5;--sky:#85d6ee;--aqua:#e0f5fa;--warm:#fff1ea;--red:#b4371c;--palette-primary:var(--blue);--palette-ink:var(--ink);--palette-muted:var(--muted);--palette-line:#a1b4bc;--palette-line-soft:var(--line);--palette-paper:#f5f9fa;--palette-error:#9c290d;--palette-accent:#a3432b;--palette-calculator:#f8ddcf;--palette-footer:var(--aqua);--palette-hero:var(--sky)}
 *{box-sizing:border-box}html{scroll-padding-top:24px}html:has(dialog[open]){overflow:hidden}body,h1,h2,h3,p,ul,ol,dialog{margin:0;padding:0}body{font:500 1rem/1.48 Manrope,Arial,sans-serif;background:white;color:var(--ink);-webkit-font-smoothing:antialiased}a,button,input{font:inherit;color:inherit}a{text-decoration:none}button{cursor:pointer;background:none;border:0;padding:0;line-height:1.28;touch-action:manipulation}button:disabled{cursor:default}button,a,summary{-webkit-tap-highlight-color:transparent;transition:background .17s,color .17s,border-color .17s}button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #0076a5;outline-offset:3px}svg,img{display:block}.icon{display:inline-block;width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}.wrap{width:min(1240px,90%);margin:auto}.circle,.order-open,.text,.phone,.util>button,.logo,.tools,.contacts,.label,.step,.heading,.portions,.primary,.serves,.expand,.pophead,.head nav,.head,.crumbs,.util,.unit,.dots,.step strong,footer .wrap,.recs article>div{display:flex;align-items:center}
@@ -45,6 +45,10 @@ dialog{border:none;margin:auto;max-width:calc(100% - 30px);max-height:92dvh;bord
 
 /* Catalogue formats and compact photography */
 [hidden]{display:none!important}
+#purchase-options{min-width:0;margin:0;padding:0;border:0}
+#purchase-error{margin-top:12px;color:var(--palette-error)}
+#purchase-retry,.recs a.text{min-height:44px;padding-inline:6px}
+.recs article:has(a.text){gap:8px}
 .skip{position:fixed;top:-80px;left:8px;z-index:5;background:white;padding:10px}
 .skip:focus{top:8px}
 .head nav{gap:clamp(15px,1.7vw,32px)}

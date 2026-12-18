@@ -1,20 +1,5 @@
 /* Fish City • catalogues */
-body.market-page{--navy:var(--palette-primary);--ink:#182b34;--muted:#50636e;--line:#d7e2e7;--ice:#e2f6fc;--coral:#ac3920;color:var(--ink);background:white;-webkit-font-smoothing:antialiased}
-.market-page :is(.fc-wrap,.market-wrap,.landing-guide>.wrap){width:min(1240px,91%);margin-inline:auto}
-.market-page .icon{display:inline-block;vertical-align:middle;width:22px;height:22px;flex:none;stroke:currentColor;stroke-width:1.85;fill:none;stroke-linecap:round;stroke-linejoin:round}
-body.market-page .fc-utility{background:var(--ice)}
-.market-page .fc-utility-inner{min-height:39px}
-.market-page .fc-contact{gap:15px}
-.market-page .fc-phone{font-size:16px}
-.market-page .fc-header{background:white;color:var(--ink)}
-.market-page .fc-brand{color:var(--navy)}
-.market-page .fc-brand img{width:60px;height:auto;flex:none}
-.market-page .fc-categories a{position:relative;max-width:none;font-weight:800;font-size:clamp(.86rem,1.08vw,1rem)}
-.market-page .fc-categories a[aria-current]{color:var(--coral);text-decoration:none}
-.market-page .fc-header .order-open{color:white;background:var(--navy)}
-.market-page .fc-header .order-open #order-count{color:var(--navy);background:white}
 .market-page :is(.market-list,.market-dialog,.mast-inner) :where(input,select,button){padding:0;background:none;color:inherit;border:0;touch-action:manipulation}
-.market-page :is(a,button,select,input):focus-visible{outline:3px solid #087ca4;outline-offset:3px;box-shadow:none}
 .market-page button:disabled{opacity:.48;cursor:default}
 .market-mast{background:linear-gradient(105deg,#e6f8fc 0%,#caeff9 52%,#86d8ed);overflow:hidden}
 .mast-inner{display:flex;align-items:center;min-height:146px;position:relative}
@@ -99,12 +84,11 @@ body.market-page .fc-utility{background:var(--ice)}
 .market-meta,.market-size,.cray-recipe{font-size:.895rem;color:var(--muted);line-height:1.45;font-weight:550;overflow-wrap:anywhere}
 .market-size{font-weight:750;color:var(--ink)}
 .market-variant{font-size:.88rem;font-weight:750;min-height:37px;color:var(--navy);padding:6px 10px 6px 12px;border-radius:10px;background:var(--ice);gap:10px;cursor:pointer;line-height:1.25}
-.market-variant .icon{height:17px;width:17px}
-.market-variant select{position:absolute;inset:0;height:100%;width:100%;cursor:pointer;opacity:0}
+.market-variant .icon{height:17px;width:17px;flex-shrink:0}
+.market-variant span{min-width:0;overflow-wrap:anywhere}
+.market-variant select{position:absolute;inset:0;height:100%;width:100%;min-width:0;max-width:100%;overflow:hidden;cursor:pointer;opacity:0}
 .fish-size-label{font-size:.9rem;font-weight:700}
 .fish-spec .market-variant{max-width:100%;min-height:44px}
-.fish-spec .market-variant .icon{flex-shrink:0}
-.fish-spec .market-variant span{overflow-wrap:anywhere}
 .fish-estimate summary{display:flex;align-items:center;gap:7px;justify-content:flex-start;cursor:pointer;font-size:.89rem;line-height:1.45;font-weight:650;list-style:none;color:var(--muted);min-height:36px;padding:4px 0}
 .fish-per-piece span{display:inline-block}
 .fish-estimate summary:focus-visible{outline-offset:1px;outline:2px solid var(--navy);border-radius:5px}
@@ -196,19 +180,8 @@ html:has(.market-dialog[open]){overflow:hidden}
   .market-page .product-order .product-add{padding:9px 13px}
   .market-buy{gap:7px}
 }
-@media(min-width:1001px){
-  body.market-page .fc-header a[aria-current="page"]{text-decoration:none}
-  .market-page .fc-categories a[aria-current]:after{content:"";position:absolute;left:0;right:0;height:3px;background:#ea6446;bottom:-7px}
-  .market-page .fc-categories{gap:clamp(13px,1.65vw,25px)}
-  .market-page .fc-header .fc-primary{gap:16px}
-}
 @media(max-width:1150px){#catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1000px){
-  .market-page .fc-brand img{width:46px}
-  .market-page .fc-utility-inner{min-height:35px}
-  .market-page .fc-utility-inner .fc-socials a{height:34px}
-  .market-page .fc-header .fc-primary{padding:8px 0}
-  .market-page .fc-header .fc-phone{font-size:.9rem}
   .mast-inner{min-height:115px}
   .market-tools{width:100%;margin:0}
   .market-page .market-tools .market-search{flex:1;min-width:0;width:0}
@@ -224,9 +197,6 @@ html:has(.market-dialog[open]){overflow:hidden}
   .cray-choice .market-meta{font-size:.83rem}
 }
 @media(max-width:760px){
-  .market-page :is(.market-wrap,.fc-wrap,.landing-guide>.wrap){width:calc(100% - 32px)}
-  .market-page .fc-header .order-open{font-size:0;gap:0;min-height:42px;padding:8px 12px}
-  .market-page .fc-header .order-open .icon{margin-right:7px}
   .mast-inner{min-height:101px}
   .mast-copy{padding:14px 0 18px}
   .mast-title{margin-top:7px;gap:13px}
@@ -314,7 +284,6 @@ html:has(.market-dialog[open]){overflow:hidden}
   .market-mast:has(.art-seafood) h1{font-size:clamp(1.48rem,6.2vw,2rem)}
 }
 @media(max-width:390px){
-  .market-page :is(.market-wrap,.fc-wrap,.landing-guide>.wrap){width:calc(100% - 26px)}
   #quick-options .market-tab{padding-inline:10px}
   .market-page .market-bar #quick-options{width:calc(100% + 13px);max-width:calc(100% + 13px);padding-right:13px}
   .grade-options .grade-option{font-size:clamp(.67rem,3.15vw,.77rem)}
@@ -333,16 +302,6 @@ html:has(.market-dialog[open]){overflow:hidden}
 #product-request a:hover{color:var(--coral)}
 .request-copy a{display:block;width:fit-content;margin:15px 0 0}
 #product-request .request-call{font-size:1.1rem;text-decoration:none}
-#request-elsewhere{font-size:.925rem}
-#request-form{display:grid;gap:14px;min-width:0}
-#request-form label{font-weight:800;font-size:.92rem}
-#request-form input{display:block;width:100%;min-width:0;padding:12px 15px;border:1px solid #a2bcc9;background:white;border-radius:12px;font:550 1rem/1.35 Manrope,sans-serif;min-height:48px;margin-top:6px;color:var(--ink)}
-#request-form input::placeholder{color:#647783}
-#request-form p{font-size:.89rem;line-height:1.45;margin:0;color:#3b555f}
-#request-form #request-result{font-weight:750;color:var(--navy)}
-#request-result:empty{display:none}
-#request-form .market-primary{justify-self:start;min-height:48px;padding:12px 22px;font-size:.95rem}
-#request-form .market-primary:hover{background:#0647ac}
 .market-page .market-state #catalog-status{overflow-wrap:anywhere}
 #catalog-grid:empty{display:none}
 @media(max-width:900px){
@@ -354,16 +313,10 @@ html:has(.market-dialog[open]){overflow:hidden}
   #product-request .request-copy p{font-size:.94rem;max-width:none;margin-top:9px}
   .request-copy a{margin-top:9px}
   #product-request .request-call{font-size:.96rem}
-  #request-form{gap:10px}
-  #request-form input{padding:10px;min-height:46px}
-  #request-form .market-primary{width:100%}
-  #request-form label,#request-form p{font-size:.86rem}
-  #request-form input::placeholder{font-size:.86rem}
 }
 
 .market-page #catalog-search:focus-visible{box-shadow:none;outline:0}
 .market-page #find-products:focus-visible{box-shadow:none;outline:2px solid white;outline-offset:-4px}
-.market-page #request-form :is(input,button):focus-visible,
 .market-page #product-request .request-copy a:focus-visible,
 .market-page #catalog-controls :is(.market-tab,.type-option,#catalog-reset,.market-chip,#only-saved):focus-visible{box-shadow:none;outline:2px solid #03769e;outline-offset:2px}
 .market-page #catalog-controls :is(.market-tab,.type-option):focus-visible{outline-offset:-3px}
@@ -399,99 +352,6 @@ html:has(.market-dialog[open]){overflow:hidden}
  .market-mast:has(.art-seafood) h1{font-size:clamp(1.42rem,6.2vw,2rem)}
  .market-mast:has(.art-crayfish,.art-gifts) h1{font-size:clamp(1.5rem,7.25vw,2rem)}
 }
-/* Shared serving planner, with an animated pot on the home page. */
-#calculator{padding-block:clamp(20px,3vw,42px);background:#fff;scroll-margin-top:8px}
-.serving-plan:not([hidden]){
-  --plan-blue:var(--palette-primary);--plan-padding:clamp(24px,3vw,40px);
-  display:grid;gap:16px;align-items:center;
-  padding:var(--plan-padding);border-radius:24px;color:var(--palette-ink);
-  background:linear-gradient(112deg,#dff5fb,#bfeaf6);
-}
-#calculator .serving-plan{grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));column-gap:clamp(16px,2vw,30px)}
-#portions:not([hidden]){margin:28px 0 12px;scroll-margin-top:20px;grid-template-columns:1.25fr 1fr 1fr}
-.serving-plan h2{margin:0;font:700 clamp(28px,3.5vw,48px)/1.13 Oswald,sans-serif;letter-spacing:-.035em;text-transform:uppercase}
-#calculator-title,#guest-form,#serving-hint{grid-column:2/-1}
-#calculator .cooker-v4{grid-area:1/1/5/2;width:100%;margin:0 auto}
-#calculator .cooker-v4-stage{margin:0 auto;width:min(400px,100%)}
-#serving-hint{font-size:14px;line-height:1.5;color:#314754;max-width:100%;margin:0}
-#guest-form,.portion-settings,.portion-people,.party-step,.portion-types{display:flex;align-items:center}
-#guest-form{justify-content:space-between;gap:8px 14px;flex-wrap:wrap}
-.portion-settings{flex-direction:column;align-items:flex-start;gap:14px}
-.portion-settings h2{font-size:clamp(24px,2.45vw,36px)}
-.portion-people{gap:14px;font-weight:800}
-.party-step,.portion-types{background:white;border-radius:28px;padding:3px;color:var(--plan-blue)}
-.serving-plan button{background:none;border:none;color:inherit;min-height:44px;border-radius:28px;font:inherit;font-weight:800;cursor:pointer}
-.serving-plan button:disabled{opacity:.4;cursor:default}
-.party-step input{background:none;border:0;min-width:0;width:52px;text-align:center;font:800 20px/1.3 Manrope,sans-serif;color:var(--palette-ink);padding:0;border-radius:8px;font-variant-numeric:tabular-nums}
-.party-step button{width:44px;font-size:24px;padding:0}
-.serving-plan .portion-types button{padding-inline:18px;font-size:15px}
-.serving-plan .portion-types [aria-pressed="true"]{background:var(--plan-blue);color:white}
-.portion-error{flex-basis:100%;font-size:14px;color:var(--palette-error);margin:0}
-.portion-error:empty{display:none}
-.portion-result{display:flex;flex-direction:column;align-self:stretch;align-items:stretch;gap:5px;background:#fff;border-radius:17px;padding:clamp(16px,1.7vw,24px)}
-.portion-result strong{font-size:clamp(16px,1.5vw,20px);line-height:1.3;letter-spacing:-.025em;font-weight:800}
-.portion-result span{font-size:15px;color:#425a64;margin-bottom:14px;line-height:1.4}
-.portion-choice{display:flex;justify-content:center;align-items:center;margin-top:auto;min-height:48px;padding:10px 12px;line-height:1.3;font-weight:800;font-size:16px;text-align:center;border-radius:28px;background:var(--plan-blue);color:#fff;text-decoration:none}
-.portion-choice[aria-disabled]{opacity:.52;cursor:default}
-@media(hover:hover){
- .portion-choice[href]:hover{color:#fff;background:#0a449e}
- .serving-plan button:enabled:not([aria-pressed=true]):hover{background:#e2f6fc}
-}
-@media(max-width:960px){
- #calculator .serving-plan{grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr))}
- .serving-plan .portion-types button{font-size:14px;padding-inline:12px}
- .portion-people{gap:9px;font-size:15px}
- .portion-result{padding:15px}
- .portion-choice{font-size:14px}
- #portions:not([hidden]){grid-template-columns:1.34fr 1fr 1fr;gap:12px;padding:22px 18px}
-}
-@media(max-width:800px){
- #calculator .serving-plan,#portions:not([hidden]){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:640px;margin-inline:auto}
- #calculator-title,#guest-form,#serving-hint,.portion-settings{grid-column:1/-1}
- #calculator .cooker-v4{grid-area:2/1/3/-1;max-width:260px}
- #calculator-title,.portion-settings h2{text-align:center;font-size:clamp(26px,5.6vw,34px)}
- .portion-settings{display:grid;grid-template-columns:auto auto;justify-content:space-between;gap:12px}
- .portion-settings h2,.portion-error{grid-column:1/-1}
- .portion-error{order:3}
- #serving-hint{text-align:center;margin-inline:auto}
-}
-@media(max-width:525px){
- #calculator .serving-plan,#portions:not([hidden]){padding:20px 14px 16px;border-radius:20px;gap:10px}
- #calculator .cooker-v4{width:min(65%,210px)}
- #calculator-title,.portion-settings h2{font-size:clamp(23px,7.1vw,32px)}
- #guest-form,.portion-settings{display:flex;flex-direction:column;align-items:stretch;gap:10px}
- .portion-people{justify-content:space-between;padding-inline:4px;font-size:17px}
- .serving-plan .portion-types button{flex:1;font-size:15px}
- .party-step,.portion-types{padding:2px}
- .portion-result{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;padding:13px;border-radius:15px}
- .portion-result strong{font-size:15px}
- .portion-result span{font-size:13px;margin:0}
- .portion-choice{grid-area:1/2/3/3;margin:0;font-size:14px;min-height:44px;min-width:8.8em;padding-inline:10px}
- #serving-hint{font-size:13px;text-align:left;margin:2px 3px 0}
-}
-@media(max-width:374px){
- #calculator .serving-plan,#portions:not([hidden]){padding-inline:10px}
- .portion-result{gap:3px 6px;padding:10px}
- .portion-result strong{font-size:14px}
- .portion-choice{font-size:13px;padding-inline:9px;min-width:8.1em}
-}
-.market-page .shop-footer .wrap{width:min(1240px,91%);display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px 24px}
-.market-page .shop-footer :is(nav,p,small){margin:0}
-.market-page .shop-footer .footer-wordmark{font-size:28px;grid-column:1}
-.market-page .shop-footer p:first-of-type{grid-row:2;grid-column:1}
-.market-page .shop-footer nav{grid-row:3;grid-column:1;font-weight:800}
-.market-page .shop-footer a:hover{text-decoration:underline;text-underline-offset:4px}
-.market-page .shop-footer .shop-footer-phone{grid-area:1/2;text-align:right}
-.market-page .shop-footer p:last-of-type,.market-page .shop-footer small{text-align:right}
-@media(max-width:760px){
- .market-page .shop-footer .wrap{display:flex;flex-direction:column;align-items:start}
- .market-page .shop-footer nav{gap:12px;margin:8px 0}
- .market-page .shop-footer p:last-of-type,.market-page .shop-footer small{text-align:left}
-}
-
-.market-page .fc-utility-links [aria-current=page]{color:var(--coral);font-weight:800}
-.market-page .fc-utility-inner .quick-search input{height:32px}
-.market-page .fc-utility-inner .quick-search button{height:32px}
 .service-mast .mast-copy{padding:30px 0 34px;width:58%}
 .service-mast .mast-title{margin:18px 0}
 .service-mast .mast-copy p{max-width:54ch;line-height:1.6;font-weight:600;text-wrap:pretty}
@@ -575,3 +435,19 @@ html:has(.market-dialog[open]){overflow:hidden}
   .meal-controls:has(#fish-limit-wrap[hidden]) select{flex:1}
 }
 @media(max-width:360px){.meal-controls select{font-size:.76rem;padding-inline:2px}}
+
+.market-page .market-bar #quick-options{flex-wrap:wrap;max-width:100%;width:auto;overflow:visible;padding-right:0}
+.market-page #quick-options span.market-tab{cursor:default}
+.market-page .market-bar[inert] .market-tools{opacity:.65}
+#catalog-grid:has(.preview-card){min-height:85vh;align-content:start}
+.preview-card{min-width:0}
+.preview-card:after{content:"";display:block;margin-top:12px;width:58%;height:26px;border-radius:8px;background:#edf5f7}
+.cray-links{display:flex;flex-wrap:wrap;gap:4px 24px;margin-bottom:36px}
+.cray-links a{display:inline-flex;align-items:center;min-height:44px;color:#052b72;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+@media(max-width:760px){
+ .mast-art.art-all .food-0{right:12%}
+ .mast-art.art-all picture{display:none}
+ #catalog-grid .preview-card:nth-child(n+3){display:none}
+ .market-page .market-bar #quick-options{width:100%;gap:6px}
+ .market-page #quick-options .market-tab{flex:1 0 auto;padding-inline:10px}
+}

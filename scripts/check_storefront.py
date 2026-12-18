@@ -29,6 +29,11 @@ for path in pages:
     assert unescape(re.search(r"<title>(.*?)</title>", html)[1]) == seo[path.stem]["title"], path
     descriptions = re.findall(r'<meta name="description" content="([^"]+)"', html)
     assert [unescape(value) for value in descriptions] == [seo[path.stem]["description"]], path
+    assert html.count('pricing.js?v=') == 1 and html.index("pricing.js?v=") < html.index("shop.js?v="), path
+    if path.parent.name=="products":
+        assert 'id="purchase-options" disabled' in html
+    elif path.stem not in ("index","dostavka","oplata","kontakty"):
+        assert 'class="preview-card" href="products/' in html and 'id="request-phone"' not in html
     # Beside the text wordmark only the standalone fish symbol should appear.
     logos = re.findall(r'<a class="(?:fc-brand|logo)"[^>]*>(.*?)</a>',html)
     assert len(logos) == (2 if path.stem in by_id else 1), path
@@ -69,6 +74,10 @@ for path in pages:
         p = by_id[key]
         product = graph["Product"]
         assert page["@type"] == "ItemPage" and page["mainEntity"]["@id"] == product["@id"], path
+        if "isVariantOf" in product:
+            parent=product["isVariantOf"]
+            assert parent["productGroupID"]==product["inProductGroupWithID"]
+            assert url(key) in [v["url"] for v in parent["hasVariant"]]
         assert product["sku"] == key and product["url"] == url(key), path
         assert product["description"] == p["description"].replace("\n"," "), path
         assert all(src.startswith(BASE) and (root/src[len(BASE):]).is_file() for src in product["image"]), path

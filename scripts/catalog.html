@@ -52,9 +52,9 @@
   </div>
   <section class="market-wrap market-list" id="catalog" data-catalog-group="@group@" data-catalog-preparation="@prep@" aria-labelledby="catalog-title">
     <div class="catalog-heading"></div>
-    <div id="catalog-controls" hidden>
-      <div class="market-bar">
-        <div id="quick-options" role="group" aria-label="Быстрый выбор"></div>
+    <div id="catalog-controls">
+      <div class="market-bar" inert>
+        <div id="quick-options" role="group" aria-label="Быстрый выбор">@tabs@</div>
         <div class="market-tools">
           <form class="market-search" role="search" action="#catalog">
             <input type="search" id="catalog-search" name="q" aria-label="@placeholder@" placeholder="@placeholder@" maxlength="120" autocomplete="off" enterkeyhint="search">
@@ -67,8 +67,8 @@
           <button id="only-saved" type="button" aria-pressed="false" title="Только избранное" aria-label="Только избранное">@heart@</button>
         </div>
       </div>
-      <div class="market-types" id="quick-types" role="group" aria-label="Уточнить выбор" hidden></div>
-      <div id="menu-filter" hidden>
+      <div class="market-types" id="quick-types" inert role="group" aria-label="Уточнить выбор" hidden></div>
+      <div id="menu-filter" inert hidden>
         <div class="meal-controls">
           <label><span>Что готовим?</span><select id="meal-choice" aria-label="Блюдо или способ приготовления"></select></label>
           <label id="fish-limit-wrap"><span>За целую рыбу</span>
@@ -87,25 +87,18 @@
     </div>
     <noscript>Включите JavaScript для выбора товаров или позвоните <a href="tel:+375299737895">+375 (29) 973-78-95</a>.</noscript>
     <aside id="search-advice" aria-label="Рекомендации по запросу" hidden></aside>
-    <div id="catalog-grid"></div>
+    <div id="catalog-grid" data-layout="@layout@">@preview@</div>
 @calculator@
     <div class="market-more"><button id="catalog-more" type="button" hidden>Показать ещё</button></div>
     <aside id="product-request" aria-labelledby="request-heading" hidden>
       <div class="request-copy">
         <h2 id="request-heading">Не нашли нужный товар?</h2>
-        <p>Позвоните нам, и мы поможем подобрать продукт. Отправка заявки на сайте пока недоступна.</p>
-        <a class="request-call" href="tel:+375299737895">+375 (29) 973-78-95</a>
+        <p>Позвоните нам, и мы поможем подобрать продукт.</p>
       </div>
-      <form id="request-form" autocomplete="off">
-        <label>Что вы ищете?
-          <input id="request-product" placeholder="Например, 2 кг филе палтуса" maxlength="160" required>
-        </label>
-        <label>Телефон для звонка
-          <input id="request-phone" type="tel" inputmode="tel" placeholder="+375 (__) ___-__-__" maxlength="25" required>
-        </label>
-        <button class="market-primary" type="submit">Отправить заявку</button>
-        <p id="request-result" role="status"></p>
-      </form>
+      <div class="request-copy">
+        <a class="request-call" href="tel:+375299737895">+375 (29) 973-78-95</a>
+        <p>Пн–сб, 9:00–19:30</p>
+      </div>
     </aside>
   </section>
   <section id="recent-products" class="market-wrap" aria-labelledby="recent-title" hidden></section>

@@ -22,7 +22,7 @@
  function render(count){
   const nodes=positions.slice(0,Math.min(count,8)).map(([x,y,angle])=>{
    const image=document.createElement('img');
-   image.src=new URL('assets/optimized/crayfish-single.webp',root).href;image.alt='';image.className='cooker-v4-piece';
+   image.src=new URL('assets/small/optimized/crayfish-single.webp',root).href;image.alt='';image.className='cooker-v4-piece';
    image.style.setProperty('--piece-x',x+'%');image.style.setProperty('--piece-y',y+'%');image.style.setProperty('--piece-angle',angle+'deg');
    return image;
   });
@@ -80,5 +80,5 @@
   update(data.count,Number.isInteger(data.previous)?data.previous:lastCount,true);
  });
  motion.addEventListener('change',()=>{cancel();render(lastCount);});
- for(const path of ['assets/optimized/crayfish-single.webp','assets/optimized/crayfish-live-v4.webp']){const image=new Image();image.src=new URL(path,root).href;}
+
 })();

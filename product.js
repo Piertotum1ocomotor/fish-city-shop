@@ -29,7 +29,7 @@
   if(page.classList.contains('album')){
     dots.forEach((dot,i)=>{
       const thumb=document.createElement('img');
-      thumb.src=shots.children[i].querySelector('img').src;
+      thumb.src=shots.children[i].querySelector('img').src.replace('/assets/photos/','/assets/small/photos/');
       thumb.loading='lazy';thumb.alt='';dot.append(thumb);
     });
   }
@@ -44,14 +44,21 @@
     el.closest('dialog')?.close();
     byId(el.dataset.open).showModal();
   });
-  document.addEventListener('fishcity:offline',()=>{
-    const fallback = document.createElement('p');
-    fallback.innerHTML = 'Не удалось загрузить каталог. <a class="text" href="">Попробовать снова</a>';
-    document.querySelector('.unit').after(fallback);
-    all('.extra,.order-open,.buy,.portions,[data-open="calc"],[data-open="compare"]').forEach(b=>b.hidden=true);
+  // Remember edits even when the catalog is slow or has to be retried.
+  const input=byId('quantity');
+  let edited=false, selectedRoe='';
+  if(input)input.oninput=()=>{edited=true};
+  const roeButtons=all('[data-roe]');
+  roeButtons.forEach(b=>b.onclick=()=>{
+    selectedRoe=b.dataset.roe;
+    roeButtons.forEach(option=>option.setAttribute('aria-pressed',String(option===b)));
   });
+  const waiting=all('#weight button,.extra,.save,[data-open="calc"],[data-open="compare"],#plan-open,[data-region]');
+  waiting.forEach(b=>b.disabled=true);
+  byId('purchase-options').disabled=false;
 
   document.addEventListener('fishcity:ready', event => {
+    waiting.forEach(b=>b.disabled=false);
     const {productFor,countUnit,stepFor,readQuantity,rangeCents,selectedWeight,maxQuantity,
       sizeOf,portion,fishEstimate,currency,decimal,variantKey,roeOptions,node,button,imageFor,
       quantityOf,setOrderQuantity,openOrder,orderDialog,siteRoot,zones,zoneId,isPickup,chooseZone}=event.detail;
@@ -212,13 +219,14 @@
       return;
     }
     const types=roeOptions.get(current.id);
-    let type=types?.includes(params.get('roe'))?params.get('roe'):types?.find(t=>quantityOf(variantKey(current.id,t)))||'';
+    const requestedRoe=selectedRoe||params.get('roe');
+    let type=types?.includes(requestedRoe)?requestedRoe:types?.find(t=>quantityOf(variantKey(current.id,t)))||'';
     const key=()=>variantKey(current.id,type);
     const unit=countUnit(current), step=stepFor(current);
-    const input=byId('quantity'), add=byId('add'), buy=byId('buy'), spice=byId('spice-option');
+    const add=byId('add'), buy=byId('buy'), spice=byId('spice-option');
     let weight=(isCray&&selectedWeight)||readQuantity(params.get('qty')||'',unit)||quantityOf(key())||(isCray?2:1);
     let lastSaved=quantityOf(key());
-    let wantSpice=false;
+    let wantSpice=Boolean(spice?.checked);
     const spiceAdded=byId('spice-added'), spiceHint=page.querySelector('.spice-hint');
     if(spiceAdded)spiceAdded.querySelector('button').onclick=e=>openOrder(e.currentTarget);
     function showSpice(){
@@ -259,6 +267,8 @@
       const base=entity('WebSite').url, url=base+'products/'+p.id+'.html';
       const item=entity('Product'), doc=entity('ItemPage'), trail=entity('BreadcrumbList');
       const size=sizeOf(p).weight;
+      const recipe=page.querySelector('.recipe');
+      recipe.textContent=recipe.textContent.replace(/^Вес одного рака — [^.]+\./,'Вес одного рака — '+size+'.');
       document.querySelector('link[rel="canonical"]').href=url;
       for(const [field,value] of Object.entries({url,title:tab.dataset.title,description:tab.dataset.meta,image:base+(p.imageFull||p.image)})){
         document.querySelector('meta[property="og:'+field+'"]').content=value;
@@ -336,7 +346,7 @@
           b.href=url.href;
         });
         const img=byId('grade-photo');
-        img.src=new URL(current.image,siteRoot).href;
+        img.src=new URL(current.image.replace('assets/photos/','assets/small/photos/'),siteRoot).href;
         img.dataset.full=new URL(current.imageFull || current.image,siteRoot).href;
         img.width=current.imageWidth;
         img.height=current.imageHeight;
@@ -368,9 +378,11 @@
       byId('weight').firstElementChild.disabled=weight<=step;
       byId('weight').lastElementChild.disabled=weight>=maxQuantity;
       const pending=spice&&wantSpice&&!quantityOf('p16');
-      byId('cost').textContent=pending?money((rangeCents(current,weight)[0]+rangeCents(productFor('p16'),1)[0])/100):total(current,weight);
+      const cost=pending?money((rangeCents(current,weight)[0]+rangeCents(productFor('p16'),1)[0])/100):total(current,weight);
+      if(byId('cost').textContent!==cost)byId('cost').textContent=cost;
       add.disabled=Boolean(types&&!type);
-      byId('add-text').textContent=add.disabled?'Выберите икру':saved===weight&&!pending?'В корзине':saved?'Обновить':'В корзину';
+      const label=add.disabled?'Выберите икру':saved===weight&&!pending?'В корзине':saved?'Обновить':'В корзину';
+      if(byId('add-text').textContent!==label)byId('add-text').textContent=label;
       renderBundle();
     }
     function wireFoodPlan(){
@@ -454,7 +466,12 @@
       byId('bundle').hidden=true;
       add.disabled=true;
     };
-    input.onchange=()=>{if(input.getAttribute('aria-invalid')!=='true')setQty(weight)};
+    input.onchange=()=>{
+      if(input.getAttribute('aria-invalid')==='true')return;
+      // Replacing a tap target on blur can cancel the first tap in WebKit.
+      input.value=num(weight);
+      if(isCray||params.has('qty'))updateURL();
+    };
     input.onfocus=()=>input.select();
     all('#weight button').forEach(b=>b.onclick=()=>setQty(weight+step*Number(b.dataset.by)));
     all('.size').forEach(b=>b.onclick=e=>{
@@ -487,7 +504,9 @@
     if('IntersectionObserver' in window)new IntersectionObserver(entries=>{
       buy.classList.toggle('pinned',entries[0].boundingClientRect.bottom<0);
     }).observe(buy);
-    render();
+    render(edited);
+    if(edited)input.oninput();
+    if(selectedRoe||edited&&input.getAttribute('aria-invalid')!=='true'&&(isCray||params.has('qty')))updateURL();
     if(!isCray)return;
     function stepDisplay(id,value,lo,hi,label){
       const group=byId(id);

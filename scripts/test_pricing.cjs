@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {readQuantity,rangeCents,fishRange,countUnit}=require('../pricing.js');
+const products=require('../catalog-data.json').products;
+const get=id=>products.find(p=>p.id===id);
+assert.equal(readQuantity('1,5','кг'),1.5);
+for (const n of ['0','-1','0,3','1000','2e3','NaN','']) assert.equal(readQuantity(n,'кг'),null);
+assert.equal(readQuantity('0.5','шт.'),null);
+assert.deepEqual(rangeCents(get('p7'),3),[32700,32700]);
+assert.deepEqual(rangeCents(get('p7'),1.5),[16350,16350]);
+const fish=id=>({...get(id),fish:fishRange(get(id))});
+assert.equal(countUnit(fish('p35')),'шт.');
+assert.deepEqual(rangeCents(fish('p35'),1),[2360,3540]);
+assert.equal(rangeCents(fish('p42'),1),null);
+assert.equal(rangeCents(get('u9'),1),null);
+console.log('Pricing checks passed');

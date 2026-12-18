@@ -21,7 +21,7 @@ evidence = json.loads(read("scripts/product-facts.json"))
 assert evidence["items"].keys() <= products.keys()
 seo = json.loads(read("scripts/seo.json"))
 # Keep storefront and carousel requests in sync with their generated data.
-for script in ("shop.js", "script.js"):
+for script in ("shop.js",):
     current=read(script)
     updated=re.sub(r"(catalog-data|products)\.json\?v=[a-f0-9]+",
                    lambda m: m[1]+".json?v="+revision(m[1]+".json"), current)
@@ -237,12 +237,15 @@ def photo_list(p,group,cray):
     for n,(asset,alt,extra,attr) in enumerate(shots):
         cls="photo main-pic" if n==0 else "photo"
         url=img(asset)
+        if n:
+            url="../"+preview_path(asset["image"])
+            if "loading=" not in attr:attr+=' loading="lazy"'
         full="../"+asset["imageFull"]
         width,height=asset["imageWidth"],asset["imageHeight"]
         layout=""
         if n==0:
             sizes="(max-width: 760px) calc(100vw - 36px), (max-width: 1150px) 46vw, "+("640px" if cray else "510px")
-            attr=(f'fetchpriority="high" srcset="{url} {width}w, {full} {asset["fullWidth"]}w" sizes="{sizes}"')
+            attr=(f'fetchpriority="high" srcset="../{preview_path(asset["image"])} 360w, {url} {width}w, {full} {asset["fullWidth"]}w" sizes="{sizes}"')
             if not cray:
                 layout=f' style="--photo-ratio:{asset["fullWidth"]}/{asset["fullHeight"]}"'
         photo+=f'<button class="{cls}" data-large="{n}"{layout} aria-label="Увеличить фото · {alt}"><img src="{url}" data-full="{full}" width="{width}" height="{height}" alt="{alt}" {attr}>{extra}</button>'
@@ -409,7 +412,7 @@ def cards(label,items,kind="extras",base=None,first=3):
                     f'aria-label="Выбрать вес · {e(name)}">Выбрать вес</button>')
         else:
             action=f'<button class="circle extra" data-extra="{i}" aria-label="Добавить · {e(name)}">{icon("plus")}</button>'
-        picture=f'<img src="{img(p)}" alt="" loading="lazy">'
+        picture=f'<img src="../{preview_path(p["image"])}" alt="" loading="lazy">'
         links.append(f'<article><a href="{i}.html">{picture}{extra}<h3>{e(name)}</h3>{hint}</a><div><b>{price} <small>/ {p["unit"]}</small></b>{action}</div></article>')
     if not links:return ""
     head=f'<h2>{e(label)}</h2>'
@@ -424,6 +427,11 @@ def cards(label,items,kind="extras",base=None,first=3):
                 f'<div class="recs" id="pair-list">{"".join(links)}</div></section>')
     return f'<section class="also {kind}" id="{kind}">{head}<div class="recs">{"".join(links)}</div></section>'
 
+def with_pricing(page,prefix=""):
+    page=re.sub(r'<script src="(?:\.\./)?pricing\.js[^"]*" defer></script>',"",page)
+    target='<script src="'+prefix+'shop.js'
+    return page.replace(target, '<script src="'+prefix+'pricing.js?v='+revision("pricing.js")+'" defer></script>'+target)
+
 def build(p):
     i=p["id"]
     group=categories[p["category"]]["group"]
@@ -431,6 +439,8 @@ def build(p):
     cray=group=="crayfish" and i!="p16"
     name=title(p,group)
     lead=intro(p,group)
+    if cray:
+        lead="Вес одного рака — "+listing(p)["variant"]+". "+lead
     page_type=("cray " + ("live" if p["format"]=="Живые" else "boiled")) if cray else "single"
     if len(name)>25:page_type+=" long"
     if not cray and (i in gallery or i=="p146"):page_type+=" album"
@@ -452,6 +462,7 @@ def build(p):
         calc=read("scripts/calculator.html") if cray else "")
     fields["class"]=page_type
     page=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template)
+    page=with_pricing(page,"../")
     page=page.replace(f'<a href="../{route}.html">{category}</a>',f'<a href="../{route}.html" aria-current="location">{category}</a>')
     page=page.replace("<body>", "<body>"+icons)
     structured=ld.product(p,listing(p),categories[p["category"]]["title"],groups.get(i,[]),boxes.get(i),gallery.get(i,[]))
@@ -499,10 +510,30 @@ def product_directory(cards):
         sections.append(f'<details><summary>{heading}</summary><ul>{"".join(links)}</ul></details>')
     return '<section class="product-directory wrap" aria-label="Быстрый переход к товару"><h2>Все товары по разделам</h2>'+''.join(sections)+'</section>'
 
+def preview(items, cards, group):
+    """Stable, linked first row before the interactive list replaces it."""
+    out=[]
+    for n,item in enumerate(items["itemListElement"][:2 if group=="crayfish" else 4]):
+        key=item["url"].rsplit("/",1)[1].split(".")[0]
+        p=products[key]
+        photo=p["image"]
+        if p["category"]=="raki" and key!="p16":
+            photo="assets/photos/"+("dish" if p["format"]=="Варёные" else "live")+".webp"
+        small=preview_path(photo)
+        priority='fetchpriority="high"' if n==0 else 'loading="lazy"'
+        label=e(cards[key]["name"])
+        out.append(f'<a class="preview-card" href="products/{key}.html"><div class="product-media"><img class="product-image" src="{small}" srcset="{small} 360w, {photo} 640w" sizes="(max-width: 760px) 46vw, (max-width: 1150px) 30vw, 295px" {priority} alt=""></div><h3 class="product-title">{label}</h3></a>')
+    return "".join(out)
+
+def preview_path(source):
+    small=source.replace("assets/photos/", "assets/small/photos/").replace(".jpg",".webp")
+    return small if (ROOT/small).is_file() else source
+
 def build_catalog():
+    tabs=json.loads(read("scripts/catalog-tabs.json"))
     cards={key:listing(p) for key,p in products.items()}
     order=json.dumps({"first":ld.FIRST,"size":ld.WINDOW},ensure_ascii=False)
-    (ROOT/"catalog-cards.js").write_text("// Generated by scripts/build_products.py\nwindow.fishCityOrder = "+order+";\nwindow.fishCityCards = "+json.dumps(cards,ensure_ascii=False,indent=2)+";\n",encoding="utf-8")
+    (ROOT/"catalog-cards.js").write_text("// Generated by scripts/build_products.py\nwindow.fishCityTabs = "+json.dumps(tabs,ensure_ascii=False)+";\nwindow.fishCityOrder = "+order+";\nwindow.fishCityCards = "+json.dumps(cards,ensure_ascii=False,indent=2)+";\n",encoding="utf-8")
     pages={
         "catalog":("Каталог", "", "", ["crayfish-single","shrimp-cutout-v4","crab-cutout"]),
         "raki":("Раки", "crayfish", "", ["crayfish-single","crayfish-single"]),
@@ -528,13 +559,26 @@ def build_catalog():
         if prep:crumbs+='<a href="raki.html">Раки</a>'
         crumbs+=f'<span aria-current="page">{name}</span>'
         calc=read("scripts/portions.html") if key=="raki" else ""
-        images="".join(f'<img class="food-{n}" src="assets/optimized/{food}.webp" alt="">' for n,food in enumerate(art))
+        images=""
+        for n,food in enumerate(art):
+            img=f'<img class="food-{n}" src="assets/small/optimized/{food}.webp" alt="">'
+            if key=="catalog" and n>0:
+                img='<picture><source media="(max-width:760px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">'+img+'</picture>'
+            images+=img
         images+='<img class="market-dill" src="assets/optimized/dill-sprig.webp" alt="">'
         fields=dict(title=name,nav=nav,crumbs=crumbs,group=group,prep=prep,styles=styles,icons=icons,shop=revisions["shop"],
                     cards=revision("catalog-cards.js"),finder=revision("catalog-search.js"),calculator=calc,art=images,artclass="art-"+(group or "all"),
                     bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),heart=icon("heart"),
                     search=icon("search"),placeholder="Поиск в разделе" if group else "Поиск по каталогу",**copy[key])
+        items=ld.listing(key,group,prep,products,categories,cards)
+        fields["tabs"]="".join(f'<span class="market-tab">{e(label)}</span>' for _,label in tabs[group])
+        fields["preview"]=preview(items,cards,group)
+        fields["layout"]=("comparison" if prep else "crayfish") if group=="crayfish" else "standard"
         fields["directory"]=product_directory(cards) if key=="catalog" else ""
+        if group=="crayfish":
+            fields["directory"]='<nav class="cray-links wrap" aria-label="Другие разделы раков"><a href="raki.html">Все раки</a><a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a></nav>'
+        if key=="raki":
+            fields["styles"]+='\n<link rel="stylesheet" href="portions.css?v='+revision("portions.css")+'">'
         fields["seotitle"]=e(seo[key]["title"])
         fields["meta"]=e(seo[key]["description"])
         fields["sorticon"]='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>'
@@ -543,7 +587,6 @@ def build_catalog():
         if group:trail.append(("catalog","Каталог"))
         if prep:trail.append(("raki","Раки"))
         trail.append((key,name))
-        items=ld.listing(key,group,prep,products,categories,cards)
         (ROOT/(key+".html")).write_text(ld.inject(html,key,seo[key],"CollectionPage",trail,items),encoding="utf-8")
 
 build_catalog()
@@ -551,10 +594,15 @@ build_catalog()
 for p in products.values():
     build(p)
 for path in ROOT.glob("*.html"):
-    page=read(path)
+    original=read(path)
+    page=with_pricing(original)
+    if path.stem=="index":
+        rates=[p["price"] for p in products.values() if p["available"] and p["category"]=="raki" and p["format"]=="Варёные"]
+        caption=("От "+money(min(rates))+"/кг. " if rates else "")+"Варим с укропом и сушёным апельсином."
+        page=re.sub(r'(<p data-hero-caption="0"[^>]*>).*?</p>',lambda m:m[1]+caption+"</p>",page)
     updated=re.sub(r'shop\.js\?v=[a-f0-9]+','shop.js?v='+revisions["shop"],page)
-    for file in ("theme.css","checkout.css","shop.css","script.js","market.css","cooker-v4.js"):
-        updated=re.sub(re.escape(file)+r"\?v=[a-f0-9]+",file+"?v="+revision(file),updated)
+    for file in ("theme.css","checkout.css","shop.css","script.js","market.css","cooker-v4.js","header.css","style.css","cooker-v4.css","portions.css"):
+        updated=re.sub(r'(?<=")'+re.escape(file)+r'(?:\?v=[a-f0-9]+)?(?=")',file+"?v="+revision(file),updated)
     updated=re.sub(r'header\.js(?:\?v=[a-f0-9]+)?','header.js?v='+revision("header.js"),updated)
     if path.stem in seo:
         entry=seo[path.stem]
@@ -562,6 +610,6 @@ for path in ROOT.glob("*.html"):
         updated=re.sub(r'<meta name="description" content="[^"]*">',lambda _: '<meta name="description" content="'+e(entry['description'])+'">',updated)
         if path.stem=="index" or path.stem in ld.SERVICE:
             updated=ld.inject(updated,path.stem,entry)
-    if updated!=page:path.write_text(updated,encoding="utf-8")
+    if updated!=original:path.write_text(updated,encoding="utf-8")
 ld.write_sitemap(ROOT,seo)
 print("Built",len(products),"product pages")

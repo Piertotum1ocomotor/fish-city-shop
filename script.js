@@ -13,21 +13,19 @@ const heroItems=[
 {cta:'Выбрать креветки',href:'krevetki.html'}
 ];
 const unavailableScenes=new Set();
-let activeScene=0,requestedScene=0,heroTransition=false,heroTimer,heroMetaTimer,heroEffects=[],heroRun=0,hoverPause=false,focusPause=false,heroReady=false;
-const sceneReady=heroScenes.map(async(scene,index)=>{
- const outcomes=await Promise.all(Array.from(scene.querySelectorAll('img')).map(async image=>{
-  try{if(image.decode)await image.decode();else if(!image.complete)await new Promise((resolve,reject)=>{image.addEventListener('load',resolve,{once:true});image.addEventListener('error',reject,{once:true});});return image.naturalWidth>0;}catch{return false;}
- }));
- const ready=outcomes.every(Boolean);
- if(!ready)unavailableScenes.add(index);
- return ready;
-});
-function heroAutoAllowed(){return heroReady&&!hoverPause&&!focusPause&&!document.hidden&&!motionPreference.matches;}
-function availableHero(index,direction=1){for(let i=0;i<heroScenes.length;i++){const value=(index+i*direction+heroScenes.length*2)%heroScenes.length;if(!unavailableScenes.has(value))return value;}return activeScene;}
-function scheduleHero(){
- clearTimeout(heroTimer);heroTimer=undefined;
- if(heroAutoAllowed())heroTimer=setTimeout(()=>requestHero(availableHero(activeScene+1),false),7000);
+let activeScene=0,requestedScene=0,heroTransition=false,heroMetaTimer,heroEffects=[],heroRun=0;
+async function sceneReady(index){
+ const images=Array.from(heroScenes[index].querySelectorAll('img'));
+ for (const image of images) {
+  if(image.dataset.source){
+   image.src=image.dataset.source;
+   delete image.dataset.source;
+  }
+ }
+ try {await Promise.all(images.map(image=>image.decode()));return true;}
+ catch {unavailableScenes.add(index);return false;}
 }
+function availableHero(index,direction=1){for(let i=0;i<heroScenes.length;i++){const value=(index+i*direction+heroScenes.length*2)%heroScenes.length;if(!unavailableScenes.has(value))return value;}return activeScene;}
 function heroMetadata(index,announce){
  const item=heroItems[index];heroCta.textContent=item.cta;heroCta.href=item.href;heroPosition.textContent=String(index+1).padStart(2,'0')+' / 03';
  heroScenes.forEach((scene,i)=>{scene.inert=i!==index;scene.setAttribute('aria-hidden',String(i!==index));});
@@ -44,15 +42,15 @@ async function startHero(announce){
  if(heroTransition||requestedScene===activeScene)return;
  heroTransition=true;const token=++heroRun;
  let target=requestedScene;
- let ready=await sceneReady[target];
- while(target!==requestedScene&&token===heroRun){target=requestedScene;ready=await sceneReady[target];}
+ let ready=await sceneReady(target);
+ while(target!==requestedScene&&token===heroRun){target=requestedScene;ready=await sceneReady(target);}
  if(token!==heroRun)return;
- if(!ready){requestedScene=activeScene;heroTransition=false;heroStatus.textContent='Фотография раздела временно недоступна. Можно открыть каталог продуктов.';scheduleHero();return;}
- if(target===activeScene){heroTransition=false;scheduleHero();return;}
+ if(!ready){requestedScene=activeScene;heroTransition=false;heroStatus.textContent='Фотография раздела временно недоступна. Можно открыть каталог продуктов.';return;}
+ if(target===activeScene){heroTransition=false;return;}
  const from=activeScene,to=target;
  if(motionPreference.matches||!heroScenes[from].animate){settleHero(to,announce);heroTransition=false;if(requestedScene!==activeScene)startHero(announce);return;}
  hero.setAttribute('aria-busy','true');
- scheduleHero();
+
  requestAnimationFrame(async()=>{
   if(token!==heroRun)return;
   const timing={duration:1100,easing:'ease-in-out',fill:'forwards'};
@@ -72,7 +70,7 @@ async function startHero(announce){
   clearTimeout(heroMetaTimer);settleHero(to,announce);heroEffects.forEach(effect=>effect.cancel());heroEffects=[];
   heroTransition=false;hero.removeAttribute('aria-busy');
   if(requestedScene!==activeScene)startHero(announce);
-  else if(!heroTimer)scheduleHero();
+
  });
 }
 function requestHero(index,announce=true){
@@ -81,13 +79,6 @@ function requestHero(index,announce=true){
 }
 document.querySelector('.hero-prev').addEventListener('click',()=>requestHero(requestedScene-1));
 document.querySelector('.hero-next').addEventListener('click',()=>requestHero(requestedScene+1));
-hero.addEventListener('pointerenter',event=>{if(event.pointerType!=='touch'){hoverPause=true;scheduleHero();}});
-hero.addEventListener('pointerleave',()=>{hoverPause=false;scheduleHero();});
-hero.addEventListener('focusin',()=>{focusPause=true;scheduleHero();});
-hero.addEventListener('focusout',()=>setTimeout(()=>{focusPause=hero.contains(document.activeElement);scheduleHero();},0));
-document.addEventListener('visibilitychange',scheduleHero);
-Promise.all(sceneReady).then(()=>{heroReady=true;scheduleHero();});
-
 const orbitItems=[
 {title:'Варёные раки',kicker:'ГОТОВО К ПОДАЧЕ',image:'assets/photos/p146.webp',alt:'Варёные раки в деревянной коробке',copy:'Выберите размер и общий вес для ужина или компании.',facts:['5 размеров: от 20–40 г до 100+ г','Цена за килограмм; вес выбирается в карточке'],products:['p7','p9'],cta:'Выбрать варёных раков',href:document.getElementById('orbit-cta').getAttribute('href')},
 {title:'Рыба',kicker:'ДЛЯ ДОМАШНЕЙ КУХНИ',image:'assets/photos/p35.webp',alt:'Радужная форель на льду',copy:'Выберите целую рыбу, стейки или филе под свой рецепт.',facts:['Живая, охлаждённая и замороженная рыба','Цена за кг или упаковку указана в карточке'],products:['p35','p52'],cta:'Выбрать рыбу',href:'ryba.html'},
@@ -110,7 +101,7 @@ function renderOrbitProducts(index){
  }
  const cards=item.products.map(id=>allProducts.find(product=>product.id===id)).filter(Boolean).map(product=>{
   const link=document.createElement('a');link.className='orbit-product';link.href='products/'+product.id+'.html';
-  const image=document.createElement('img');image.src=product.image;image.alt='';image.width=120;image.height=100;image.loading='lazy';
+  const image=document.createElement('img');image.src=product.image.replace('assets/photos/','assets/small/photos/');image.alt='';image.width=120;image.height=100;image.loading='lazy';
   const copy=document.createElement('span'),name=document.createElement('strong'),price=document.createElement('span'),unit=document.createElement('small');
   name.textContent=product.title;price.className='orbit-product-price';price.textContent=priceFormat.format(product.price)+' BYN ';unit.textContent='/ '+product.unit;price.append(unit);copy.append(name,price);
   if(!product.available){const status=document.createElement('span');status.className='orbit-stock';status.textContent='Сейчас недоступно';copy.append(status);}
@@ -118,7 +109,7 @@ function renderOrbitProducts(index){
  });
  orbitProducts.replaceChildren(...cards);
 }
-fetch('catalog-data.json?v=c48e69a9705d').then(response=>{if(!response.ok)throw new Error('catalog');return response.json();}).then(data=>{allProducts=data.products;renderOrbitProducts(orbitIndex);}).catch(()=>{catalogFailed=true;renderOrbitProducts(orbitIndex);});
+
 function chooseOrbit(index,moveFocus=false){
  index=(index+orbitItems.length)%orbitItems.length;
  if(index===orbitIndex){if(moveFocus)orbitButtons[index].focus({preventScroll:true});return;}
@@ -190,16 +181,21 @@ updateGuests(false);
 window.addEventListener('pageshow',()=>updateGuests(false));
 motionPreference.addEventListener('change',()=>{
  heroRun++;clearTimeout(heroMetaTimer);heroEffects.forEach(effect=>effect.cancel());heroEffects=[];heroTransition=false;hero.removeAttribute('aria-busy');settleHero(availableHero(requestedScene),false);
- orbitEffects.forEach(effect=>effect.cancel());scheduleHero();
+ orbitEffects.forEach(effect=>effect.cancel());
 });
 const categoryNames={raki:'Варёные раки','ohlazhdennaya-ryba':'Охлаждённая рыба',krevetki:'Креветки',ikra:'Икра'};
-fetch('products.json?v=9a37502112d0').then(r=>{if(!r.ok)throw new Error('products');return r.json();}).then(products=>{
+function displayCatalog({products}){
+ if(allProducts===products)return;
+ catalogFailed=false;
+ allProducts=products;
+ renderOrbitProducts(orbitIndex);
  const ids=['p7','p35','p122','p78'],grid=document.getElementById('product-grid');
+ grid.replaceChildren();
  for(const id of ids){
- const p=products.find(p=>p.id===id);if(!p)continue;
+ const p=products.find(p=>p.id===id);if(!p?.available)continue;
  const a=document.createElement('a');a.className='product';a.href=BASE+'products/'+p.id+'.html';
  const photo=document.createElement('div');photo.className='product-photo';
- const img=document.createElement('img');img.src=p.image;img.alt=p.title;img.width=p.imageWidth;img.height=p.imageHeight;img.loading='lazy';photo.append(img);
+ const img=document.createElement('img');img.src=p.image.replace('assets/photos/','assets/small/photos/');img.alt=p.title;img.width=p.imageWidth;img.height=p.imageHeight;img.loading='lazy';photo.append(img);
  const category=document.createElement('span');category.className='product-category';category.textContent=categoryNames[p.category]||'Fish City';
  const title=document.createElement('h3');title.textContent=p.title;
  const price=document.createElement('p');price.className='product-price';price.textContent=new Intl.NumberFormat('ru-BY',{minimumFractionDigits:2,maximumFractionDigits:2}).format(p.price)+' BYN ';
@@ -207,4 +203,14 @@ fetch('products.json?v=9a37502112d0').then(r=>{if(!r.ok)throw new Error('product
  const link=document.createElement('span');link.className='text-link';link.textContent='Выбрать продукт';
  a.append(photo,category,title,price,link);grid.append(a);
  }
-}).catch(()=>{const a=document.createElement('a');a.className='button navy';a.href=BASE+'catalog.html';a.textContent='Открыть товары в каталоге';document.getElementById('product-grid').append(a);});
+}
+document.addEventListener('fishcity:catalog',event=>displayCatalog(event.detail));
+window.loadFishCatalog().then(displayCatalog).catch(()=>{
+ catalogFailed=true;
+ renderOrbitProducts(orbitIndex);
+ const link=document.createElement('a');
+ link.className='button navy';
+ link.href=BASE+'catalog.html';
+ link.textContent='Открыть товары в каталоге';
+ document.getElementById('product-grid').replaceChildren(link);
+});

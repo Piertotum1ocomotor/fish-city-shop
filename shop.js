@@ -18,7 +18,7 @@
   const orderLinks = Array.from(document.querySelectorAll('.order-open'));
   const pageSize = window.fishCityOrder?.size || 16;
   const firstProducts = window.fishCityOrder?.first || {};
-  const maxQuantity = 999;
+  const {maxQuantity, fishRange, countUnit, stepFor, readQuantity, rangeCents} = window.fishCityPricing;
   const orderKey = 'fish-city-shop-order-v1';
   const selectedWeight = readQuantity(new URL(location.href).searchParams.get('weight') || '', 'кг');
   const currency = new Intl.NumberFormat('ru-BY', {
@@ -158,16 +158,6 @@
     const unit=grams?' г':' кг', value=n=>decimal.format(grams?n*1000:n);
     return (max===null?'от '+value(min):value(min)+'–'+value(max))+unit;
   }
-  function fishRange(product) {
-    if (!['zhivaya-ryba','ohlazhdennaya-ryba','zamorozhennaya-ryba'].includes(product.category) || product.unit !== 'кг') return null;
-    const match = (product.format || product.title).match(/(\d+(?:[.,]\d+)?)\s*(?:[-–]\s*(\d+(?:[.,]\d+)?)|\+)\s*(кг|г)/i);
-    // Whole fish are ordered by piece even when the supplier gives no weight range.
-    if (!match) return [null,null];
-    const kg = raw => Number(raw.replace(',', '.')) / (match[3] === 'г' ? 1000 : 1);
-    return [kg(match[1]), match[2] ? kg(match[2]) : null];
-  }
-  function countUnit(product) { return product.fish ? 'шт.' : product.unit || 'шт.'; }
-  function stepFor(product) { return countUnit(product) === 'кг' ? 0.5 : 1; }
   function invalidQuantity(unit) { return unit === 'кг' ? 'Введите от 0,5 до 999 кг с шагом 0,5 кг.' : 'Введите целое число от 1 до 999.'; }
   function sizeOf(product) {
     const match = product.title.match(/(\d+)(?:-(\d+)|\+)/);
@@ -248,10 +238,15 @@
     if (!product.image) return node('span', 'product-placeholder', 'Фото отсутствует');
     const image = node('img', className);
     const cover = isWeighedCrayfish(product) ? 'assets/photos/'+(product.preparation==='boiled'?'dish':'live')+'.webp' : product.image;
-    image.src = new URL(cover, siteRoot).href;
+    if (lazy) image.loading = 'lazy';
+    const small = cover.replace('assets/photos/', 'assets/small/photos/');
+    if (className === 'product-image' && small !== cover) {
+      image.sizes = '(max-width: 760px) 46vw, (max-width: 1150px) 30vw, 295px';
+      image.srcset = new URL(small,siteRoot).href + ' 360w, ' + new URL(cover,siteRoot).href + ' 640w';
+    }
+    image.src = new URL(small, siteRoot).href;
     image.alt = '';
     image.decoding = 'async';
-    if (lazy) image.loading = 'lazy';
     if (product.imageWidth) image.width = product.imageWidth;
     if (product.imageHeight) image.height = product.imageHeight;
     return image;
@@ -393,15 +388,7 @@
     svg.append(use);
     return svg;
   }
-  const quickSets = {
-    '': [['','Все'],['crayfish','Раки'],['fish','Рыба'],['shrimp','Креветки'],['seafood','Морепродукты'],['roe','Икра'],['gifts','Наборы']],
-    crayfish: [['','Все'],['boiled','Варёные'],['live','Живые'],['spices','Специи']],
-    fish: [['','Вся рыба'],['ohlazhdennaya-ryba','Охлаждённая'],['zhivaya-ryba','Живая'],['zamorozhennaya-ryba','Замороженная'],['stejki-i-file','Стейки и филе'],['holodnoe-kopchenie','Копчёная']],
-    seafood: [['','Все'],['kraby','Крабы'],['midii','Мидии и вонголе'],['kalmar','Кальмары'],['osminogi','Осьминоги'],['ustricy','Устрицы'],['grebeshok','Гребешки']],
-    roe: [['','Вся икра'],['pink','Горбуша'],['keta','Кета'],['sockeye','Нерка'],['black','Чёрная икра']],
-    shrimp: [['','Все'],['clean','Очищенные'],['shell','В панцире'],['cooked','Варёно-мороженые'],['breaded','В панировке']],
-    gifts: [['','Все наборы'],['raki','С раками'],['crab','С крабом'],['caviar','С икрой']]
-  };
+  const quickSets = window.fishCityTabs;
   const specific = {
     spices:p=>p.id==='p16',pink:p=>/горбуш/i.test(p.title),keta:p=>/кеты/i.test(p.title),sockeye:p=>/нерки/i.test(p.title),
     black:p=>/ч[её]рная/i.test(p.title),clean:p=>/очищ/i.test(p.title+p.details),shell:p=>/в панцире/i.test(p.title+p.details),
@@ -486,6 +473,7 @@
   }
   function quickButtons(){
     const bar=byId('quick-options');
+    bar.replaceChildren();
     for(const [id,label] of quickSets[defaultGroup]){
       if(defaultGroup==='crayfish'){
         const link=node('a','market-tab',label);
@@ -556,36 +544,6 @@
     else if (digits.length===11 && digits.startsWith('80')) national=digits.slice(2);
     else if (digits.length===10 && digits.startsWith('0')) national=digits.slice(1);
     return /^(?:1[5-7]|2[1-59]|33|44)\d{7}$/.test(national) && !/0{7}$/.test(national);
-  }
-  function wireRequest(){
-    const form=byId('request-form'), product=byId('request-product'), tel=byId('request-phone');
-    const result=byId('request-result');
-    function clear(){
-      result.textContent='';
-      tel.setCustomValidity('');product.setCustomValidity('');
-    }
-    form.addEventListener('input',clear);
-    form.addEventListener('reset',clear);
-    form.addEventListener('submit',event=>{
-      event.preventDefault();
-      const wanted=product.value.trim(), number=tel.value.trim();
-
-      if(!/[а-яёa-z0-9]/i.test(wanted))product.setCustomValidity('Укажите, какой товар вам нужен.');
-      if(!validPhone(number))tel.setCustomValidity('Проверьте номер телефона с кодом оператора.');
-      if(!form.reportValidity())return;
-      // The request form has no receiving service yet. Never confirm a delivery here.
-      result.textContent='Заявка не отправлена. Пока заказать подбор можно по телефону.';
-    });
-  }
-  function showRequest(visible,query){
-    const box=byId('product-request');
-    const input=byId('request-product');
-    const text=visible&&query.terms.length?submittedQuery:'';
-    if(box.hidden!==!visible||input.defaultValue!==text){
-      input.defaultValue=text;
-      byId('request-form').reset();
-    }
-    box.hidden=!visible;
   }
   function searchAdvice(query,items,elsewhere){
     const panel=byId('search-advice');
@@ -680,7 +638,6 @@
   }
   function wireFacets(){
     quickButtons();
-    wireRequest();
     byId('only-saved').onclick=()=>{onlySaved=!onlySaved;dismissBlankSearch();updateFilters()};
     const modal=byId('market-weight');
     modal.querySelector('.dismiss').onclick=()=>modal.close();
@@ -824,7 +781,7 @@
     spec.append(line,details);
     return spec;
   }
-  function productCard(variants){
+  function productCard(variants, position){
     const card=node('article','product-card');
     const filters=cardContext();
     const cray=defaultGroup==='crayfish'&&isWeighedCrayfish(variants[0]);
@@ -845,7 +802,8 @@
       const photo=productLink('product-media',p,'',filters);
       photo.setAttribute('aria-label','Подробнее · '+p.title);
       photo.tabIndex=-1;
-      const img=imageFor(p,'product-image',true);
+      const img=imageFor(p,'product-image',position>=2);
+      if(position===0) img.fetchPriority='high';
       photo.append(img);
       const cover=node('div','market-cover');cover.append(photo,saved);
       const body=node('div','market-body');
@@ -1008,7 +966,7 @@
     cards=groupItems(matches);
     cards.forEach(family=>{if(family.length>1)family.sort((a,b)=>alphabet.compare(choiceLabel(a),choiceLabel(b)))});
     const start=append?grid.querySelectorAll(".product-card").length:0;
-    const fresh=cards.slice(start,shown).map(productCard);
+    const fresh=cards.slice(start,shown).map((variants,i)=>productCard(variants,start+i));
     if(append)grid.append(...fresh);else grid.replaceChildren(...fresh);
     syncListing();
     if(portions) {
@@ -1024,7 +982,7 @@
     let message='';
     if (!canBuy) {
       if(blocked)message='Нет подходящих вариантов. Измените выбор или снимите фильтр.';
-      else if(searching&&!query.terms.length)message='Введите название продукта или оставьте заявку ниже.';
+      else if(searching&&!query.terms.length)message='Введите название продукта или позвоните нам.';
       else if(onlySaved)message='В избранном нет подходящих товаров.';
       else if(elsewhere)message='Нашли подходящие товары в других разделах каталога.';
       else if(scoped.length)message='Этот товар временно недоступен.';
@@ -1034,9 +992,14 @@
       if(query.correction)message+=' · Поиск по запросу «'+query.correction+'»';
     }
     if(canBuy&&query.onlyIngredients)message+=' · Совпадение в составе';
+    if(submittedQuery)message='Запрос «'+submittedQuery+'» · '+message;
+    if(sort.value.startsWith('price-')&&canBuy){
+      const units=new Set(matches.filter(p=>p.available).map(p=>p.unit));
+      const basis=units.size===1?{'кг':'килограмм','шт.':'штуку','упак.':'упаковку'}[units.values().next().value]:null;
+      message+=' · Сравниваем цены за '+(fishLimit?'целую рыбу по максимальному весу':basis||'килограмм, штуку или упаковку');
+    }
     status.textContent=message;
-    const showHelp=!blocked && searching && submittedQuery===search.value.trim() && (!canBuy||query.onlyIngredients);
-    showRequest(showHelp&&!elsewhere,query);
+    byId('product-request').hidden=blocked||!searching||elsewhere||canBuy&&!query.onlyIngredients;
     searchAdvice(query,elsewhere?found:matches,elsewhere);
     if(append&&shown>=cards.length&&document.activeElement===more&&fresh.length)fresh[0].querySelector('.product-link').focus({preventScroll:true});
     more.hidden=shown>=cards.length;
@@ -1157,15 +1120,6 @@
     });
   }
 
-  function readQuantity(value, unit) {
-    const raw = String(value).trim();
-    const pattern = unit === 'кг' ? /^\d+(?:[.,]\d{1,3})?$/ : /^\d+$/;
-    if (!pattern.test(raw)) return null;
-    const quantity = Number(raw.replace(',', '.'));
-    const step = unit === 'кг' ? 0.5 : 1;
-    return quantity >= step && quantity <= maxQuantity && Number.isInteger(quantity / step) ? quantity : null;
-  }
-
   const oldItems = new Map();
   function readOrder() {
     oldItems.clear();
@@ -1214,12 +1168,6 @@
     for (const control of document.querySelectorAll('[data-card-order-product]')) updateCardOrder(control);
   }
 
-  // Money is rounded per line, in kopecks. An open weight range has no upper bound.
-  function rangeCents(product, quantity) {
-    if (product.price === null || product.fish?.[0] === null) return null;
-    const rate = Math.round(product.price * 100);
-    return (product.fish || [1,1]).map(weight => weight === null ? null : Math.round(rate * quantity * weight));
-  }
   function rangeLabel([low,high]) {
     const value = cents => currency.format(cents / 100);
     return (high === null ? 'от ' + value(low) : high === low ? value(low) : value(low) + '–' + value(high)) + ' BYN';
@@ -1468,7 +1416,7 @@
       const input = node(type==='textarea'?'textarea':'input','');
       input.id='co-'+name;
       if (type !== 'textarea') input.type=type;
-      input.autocomplete = 'off';
+      input.autocomplete = ({name:'name',phone:'tel',city:'address-level2',address:'street-address'})[name] || 'off';
       const key = name === 'address' ? addressKey : name;
       input.value = draft[key] || '';
       input.required = required;
@@ -1741,7 +1689,23 @@
   function openOrder(opener) {
     checkoutStep = 0;
     orderOpener = opener;
-    showDialog(orderDialog, renderOrder());
+    if (catalogState === 'ready') {
+      showDialog(orderDialog, renderOrder());
+      return;
+    }
+    const title = heading('Корзина','order-title','order-title');
+    const header = node('header','fc-cart-header');
+    header.append(title);
+    const body = node('div','fc-cart-scroll only-main');
+    const panel = node('div','fc-empty');
+    panel.setAttribute('role','status');
+    if (catalogState === 'failed') {
+      panel.append(node('p','','Не удалось загрузить цены и проверить корзину.'),
+        button('fc-primary-action','Повторить загрузку',loadFishCatalog));
+    } else panel.append(node('p','','Загружаем цены и проверяем корзину…'));
+    body.append(panel);
+    orderContent.replaceChildren(header,body);
+    showDialog(orderDialog,title);
   }
 
   function focusOpener(opener, fallback) {
@@ -1751,9 +1715,8 @@
 
   function wireCatalogInteractions() {
     search.addEventListener('input', () => {
-      // Only reset a cleared search or dismiss an earlier unsuccessful one.
       // Drafts never feed the results, navigation links, or portion estimates.
-      if(submittedQuery!==null&&(!search.value||!byId('product-request').hidden||!byId('search-advice').hidden)){
+      if(submittedQuery!==null&&!search.value){
         submittedQuery=null;
         updateFilters();
       }
@@ -1796,6 +1759,7 @@
   }
 
   function syncOrder() {
+    if (catalogState !== 'ready') return;
     order = readOrder();
     updateOrderMarkers();
     document.dispatchEvent(new Event('fishcity:orderchange'));
@@ -1815,7 +1779,6 @@
   }
 
   function wireOrderInteractions() {
-    order = readOrder();
     for (const link of orderLinks) {
       link.addEventListener('click', event => {
         event.preventDefault();
@@ -1844,16 +1807,48 @@
     window.addEventListener('pageshow', event => {
       if (event.persisted) { pickup=savedPickup(); chooseZone(savedZone(),false); syncOrder(); }
     });
-    updateOrderMarkers();
   }
 
-  async function start() {
-    if (catalog && canonicalSection(new URL(location.href).searchParams)) return;
-    if (status) status.textContent = 'Загружаем каталог…';
+  let catalogRequest;
+  let catalogState;
+  function setCatalogState(state) {
+    catalogState = state;
+    const failed = state === 'failed';
+    if (status) status.textContent = failed ? 'Каталог не загрузился.' : 'Загружаем каталог…';
+    if (catalog && failed) {
+      grid.replaceChildren(node('p','','Каталог не загрузился.'),
+        button('market-primary','Повторить загрузку',loadFishCatalog));
+    } else if (catalog && state === 'loading' && grid.querySelector('button.market-primary')) {
+      grid.replaceChildren(node('p','','Загружаем каталог…'));
+    }
+    if (productPage) {
+      byId('purchase-error').hidden = !failed;
+      const action = byId('add-text');
+      if (action && state !== 'ready') action.textContent = failed ? 'Каталог недоступен' : 'Загружаем…';
+    }
+    if (orderDialog?.open) openOrder(orderOpener);
+  }
+
+  // All page widgets share one request, including retries after a network failure.
+  function loadFishCatalog() {
+    if (catalogRequest) return catalogRequest;
+    setCatalogState('loading');
+    catalogRequest = fetchCatalog();
+    catalogRequest.then(start, () => {
+      catalogRequest = null;
+      setCatalogState('failed');
+    });
+    return catalogRequest;
+  }
+
+  async function fetchCatalog() {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const response = await fetch(new URL('catalog-data.json?v=c48e69a9705d', siteRoot));
+      const response = await fetch(new URL('catalog-data.json?v=c48e69a9705d', siteRoot), {signal:controller.signal});
       if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
       const data = await response.json();
+      if (!Array.isArray(data.categories) || !Array.isArray(data.products) || !data.products.length) throw new Error('Invalid catalog');
       categories = new Map(data.categories.map(entry => [entry.id, entry]));
       groups = new Set(data.categories.map(entry => entry.group));
       products = new Map(data.products.filter(product => categories.has(product.category)).map(product => {
@@ -1865,20 +1860,14 @@
         return [item.id,item];
       }));
       if(catalog)findProducts=fishCitySearch.compile(Array.from(products.values()));
-    } catch {
-      if (productPage) document.dispatchEvent(new Event('fishcity:offline'));
-      if (!catalog) return;
-      status.textContent = 'Каталог не загрузился.';
-      grid.replaceChildren(
-        node('p', '', 'Каталог не загрузился. Повторите попытку.'),
-        button('button', 'Загрузить ещё раз', event => {
-          event.currentTarget.disabled = true;
-          start();
-        })
-      );
-      return;
+      if (!products.size || productPage && !productFor(productPage.dataset.productPurchase)) throw new Error('Missing products');
+      return data;
+    } finally {
+      clearTimeout(timeout);
     }
+  }
 
+  function start(data) {
     if (catalog) {
       readFilters();
       const url = new URL(location.href);
@@ -1893,7 +1882,8 @@
       }
     }
     if (hasOrder) {
-      wireOrderInteractions();
+      order = readOrder();
+      updateOrderMarkers();
       document.addEventListener('click', event => {
         const control = event.target.closest('[data-add-item]');
         if (!control) return;
@@ -1904,6 +1894,8 @@
         else { setOrderQuantity(product.id, quantity); control.textContent = 'В корзине · Открыть'; }
       });
     }
+    setCatalogState('ready');
+    document.dispatchEvent(new CustomEvent('fishcity:catalog', {detail:data}));
     if (productPage) updateProductPage();
     else applyWeightSelection();
     wireRecent();
@@ -1916,7 +1908,10 @@
     wireCatalogInteractions();
     render();
     const controls = byId('catalog-controls');
-    if (controls) controls.hidden = false;
+    if (controls) {
+      controls.hidden = false;
+      controls.querySelectorAll('[inert]').forEach(el => el.inert = false);
+    }
     activeFilters();
     if (previousPosition) restoreCatalogPosition(previousPosition);
     else if (sizesPage && selectedWeight) requestAnimationFrame(() => catalog.scrollIntoView({behavior:'instant'}));
@@ -1926,5 +1921,9 @@
     if (redirectLegacyCatalog()) return;
     window.addEventListener('hashchange', redirectLegacyCatalog);
   }
-  if (catalog || hasOrder) start();
+  if (catalog && canonicalSection(new URL(location.href).searchParams)) return;
+  if (hasOrder) wireOrderInteractions();
+  if (productPage) byId('purchase-retry').onclick = loadFishCatalog;
+  window.loadFishCatalog = loadFishCatalog;
+  if (catalog || hasOrder) loadFishCatalog();
 })();
