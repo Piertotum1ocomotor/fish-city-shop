@@ -60,7 +60,7 @@ def trail(crumbs):
 
 def product(p, card, category, family, box, gallery=()):
     key = p["id"]
-    size = card["variant"] or (p["format"].replace(".",",") if p["available"] else "")
+    size = card["variant"].removesuffix(" · потрошёная") or (p["format"].replace(".",",") if p["available"] else "")
     if key == "p138":
         size = "400 г"
     name = card["name"]
@@ -74,16 +74,16 @@ def product(p, card, category, family, box, gallery=()):
               "description":p["description"].replace("\n"," "),"image":images,"category":category,"sku":key}
     if size:
         result["size"] = size
-    if len(family)>1:
+    if len(family)>1 and key in family and card["variant"]:
         group_id="fc-" + card["family"]
         result["inProductGroupWithID"] = group_id
-        if category and p["category"]=="raki" and size:
-            result["isVariantOf"]={
-                "@type":"ProductGroup","@id":BASE+"#"+group_id,
-                "name":card["name"],"productGroupID":group_id,
-                "variesBy":["https://schema.org/size"],
-                "hasVariant":[{"@type":"Product","@id":url(k)+"#product","url":url(k)} for k in family]
-            }
+        result["isVariantOf"]={
+            "@type":"ProductGroup","@id":BASE+"#"+group_id,
+            "name":card["name"],"productGroupID":group_id,
+            "variesBy":["https://schema.org/size"],
+            # Reference the full Product on this page and link to sibling pages by URL.
+            "hasVariant":[{"@id":result["@id"],"url":url(k)} if k==key else {"url":url(k)} for k in family]
+        }
     for brand in ("Охотоморье","Admiral Husso","Vici","Камча"):
         if brand in p["title"]:
             result["brand"] = {"@type":"Brand","name":brand}
@@ -173,7 +173,7 @@ def inject(html, key, meta, kind="WebPage", crumbs=None, main=None):
     if os.environ.get("FISH_CITY_INDEXABLE")=="1":
         if not os.environ.get("FISH_CITY_URL") or urlsplit(BASE).hostname.endswith("github.io"):
             raise ValueError("Set a production FISH_CITY_URL before enabling indexing")
-        robots="index,follow"
+        robots="noindex,follow" if kind=="ItemPage" and "offers" not in main else "index,follow"
     html=re.sub(r'<meta name="robots" content="[^"]+">',f'<meta name="robots" content="{robots}">',html)
     return html.replace("</head>",tags+tag+"</head>")
 

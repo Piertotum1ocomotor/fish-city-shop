@@ -259,6 +259,10 @@
       history.replaceState(history.state,'',url);
     }
     function updateCrayfishDetails(p,tab){
+      const size=sizeOf(p).weight;
+      byId('name').querySelector('span').textContent=size;
+      const name=byId('name').textContent;
+      document.querySelector('.crumbs span').textContent=name;
       byId('cray-description').replaceChildren(...p.description.split('\n').filter(Boolean).map(t=>node('p','',t)));
       const schema=byId('fc-schema');
       if(!schema)return;
@@ -266,20 +270,19 @@
       const entity=type=>data['@graph'].find(entry=>entry['@type']===type);
       const base=entity('WebSite').url, url=base+'products/'+p.id+'.html';
       const item=entity('Product'), doc=entity('ItemPage'), trail=entity('BreadcrumbList');
-      const size=sizeOf(p).weight;
-      const recipe=page.querySelector('.recipe');
-      recipe.textContent=recipe.textContent.replace(/^Вес одного рака — [^.]+\./,'Вес одного рака — '+size+'.');
       document.querySelector('link[rel="canonical"]').href=url;
       for(const [field,value] of Object.entries({url,title:tab.dataset.title,description:tab.dataset.meta,image:base+(p.imageFull||p.image)})){
         document.querySelector('meta[property="og:'+field+'"]').content=value;
       }
       Object.assign(item,{'@id':url+'#product',url,sku:p.id,size,
-        name:byId('name').textContent+' · '+size,description:p.description.replaceAll('\n',' '),
+        name,description:p.description.replaceAll('\n',' '),
         image:[base+(p.imageFull||p.image),...item.image.slice(1)]});
+      const group=item.isVariantOf;
+      group.hasVariant=group.hasVariant.map(v=>v.url===url?{'@id':item['@id'],url}:{url:v.url});
       item.offers.url=url;
       item.offers.price=item.offers.priceSpecification.price=p.price;
       trail['@id']=url+'#breadcrumbs';
-      trail.itemListElement.at(-1).item=url;
+      Object.assign(trail.itemListElement.at(-1),{item:url,name});
       Object.assign(doc,{'@id':url+'#page',url,name:tab.dataset.title,description:tab.dataset.meta});
       doc.mainEntity['@id']=item['@id'];
       doc.breadcrumb['@id']=trail['@id'];

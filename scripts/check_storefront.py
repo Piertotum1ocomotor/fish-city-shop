@@ -7,7 +7,7 @@ from xml.etree import ElementTree as ET
 import os
 
 root = Path(__file__).resolve().parents[1]
-pages = sorted(root.glob("*.html")) + sorted((root / "products").glob("*.html"))
+pages = sorted(set(root.glob("*.html"))-{root/"404.html"}) + sorted((root / "products").glob("*.html"))
 catalog = json.loads((root / "catalog-data.json").read_text())["products"]
 seo = json.loads((root / "scripts/seo.json").read_text())
 assert {p.stem for p in pages} == set(seo)
@@ -17,7 +17,11 @@ for key in ("title", "description"):
 by_id = {p["id"]: p for p in catalog}
 assert len({p["description"] for p in catalog}) == len(catalog)
 locations=ET.parse(root/"sitemap.xml").findall(".//{*}loc")
-assert sorted(v.text for v in locations) == sorted(url(k) for k in seo)
+assert sorted(v.text for v in locations) == sorted(url(k) for k in seo if k not in by_id or by_id[k]["available"])
+missing=(root/"404.html").read_text()
+assert 'content="noindex,nofollow"' in missing and f'href="{BASE}catalog.html"' in missing
+headings=set()
+groups={c["id"]:c["group"] for c in json.loads((root/"catalog-data.json").read_text())["categories"]}
 catalog_links=set(re.findall(r'href="products/([pu]\d+)\.html"',(root/"catalog.html").read_text()))
 assert {p["id"] for p in catalog if p["available"]} <= catalog_links
 facts=json.loads((root/"scripts/product-facts.json").read_text())
@@ -25,6 +29,11 @@ gallery = json.loads((root/"scripts/gallery.json").read_text())
 assert set(gallery) <= set(by_id)
 for path in pages:
     html = path.read_text()
+    h1=re.findall(r'<h1[^>]*>(.*?)</h1>',html,re.S)
+    assert len(h1)==1,path
+    heading=unescape(re.sub("<[^>]+>","",h1[0])).strip()
+    assert heading and heading not in headings,(path,heading)
+    headings.add(heading)
     assert len(re.findall(r"<title>(.*?)</title>", html)) == 1, path
     assert unescape(re.search(r"<title>(.*?)</title>", html)[1]) == seo[path.stem]["title"], path
     descriptions = re.findall(r'<meta name="description" content="([^"]+)"', html)
@@ -45,6 +54,8 @@ for path in pages:
         assert 'href="raki.html"' in html
     key = path.stem
     robots="index,follow" if os.environ.get("FISH_CITY_INDEXABLE")=="1" else "noindex,nofollow"
+    if robots=="index,follow" and key in by_id and not by_id[key]["available"]:
+        robots="noindex,follow"
     assert html.count(f'<meta name="robots" content="{robots}">')==1,path
     assert re.findall(r'<link rel="canonical" href="([^"]+)"',html)==[url(key)],path
     for prop,expected in [("title",seo[key]["title"]),("description",seo[key]["description"]),("url",url(key))]:
@@ -74,7 +85,9 @@ for path in pages:
         p = by_id[key]
         product = graph["Product"]
         assert page["@type"] == "ItemPage" and page["mainEntity"]["@id"] == product["@id"], path
+        assert ("isVariantOf" in product)==("inProductGroupWithID" in product),path
         if "isVariantOf" in product:
+            assert heading==product["name"],(path,heading,product["name"])
             parent=product["isVariantOf"]
             assert parent["productGroupID"]==product["inProductGroupWithID"]
             assert url(key) in [v["url"] for v in parent["hasVariant"]]
@@ -110,6 +123,13 @@ for path in pages:
             assert "offers" not in product, path
     elif key not in {"index","dostavka","oplata","kontakty"}:
         assert page["@type"] == "CollectionPage", path
+        section = {"raki":"crayfish","varenye-raki":"crayfish","zhivye-raki":"crayfish","ryba":"fish",
+                   "ikra":"roe","moreprodukty":"seafood","podarochnye-nabory":"gifts","krevetki":"shrimp","catalog":""}[key]
+        prep={"varenye-raki":"Варёные","zhivye-raki":"Живые"}.get(key)
+        targets={p["id"] for p in catalog if p["available"] and (not section or groups[p["category"]]==section)
+                 and (not prep or p["format"]==prep)}
+        directory=html.split('class="product-directory wrap"')[1].split("</section>")[0]
+        assert sorted(targets)==sorted(re.findall(r'href="products/([pu]\d+)\.html"',directory)),path
         entries = graph["ItemList"]["itemListElement"]
         valid = {url(p["id"]) for p in catalog if p["available"]}
         assert graph["ItemList"]["numberOfItems"] == len(entries) > 0, path

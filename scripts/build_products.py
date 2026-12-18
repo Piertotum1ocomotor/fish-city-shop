@@ -130,20 +130,26 @@ def title(p,group):
     if n in [106,107,108,109,110,111]:return re.sub(r",? варено-морож.*|,? в/м.*","",name).replace(" (Опилио)","") + (" · лом" if n in [106,108] else " целый" if n==110 else "")
     return re.sub(r",? \d+(?:,\d+)? к?г$","",name) if p["format"] else name
 
-def intro(p,group):
+def intro(p,group,variant):
     i=p["id"]
     if not p["available"]:return "Сейчас этот вариант недоступен. Ниже можно выбрать другой товар."
     if i in boxes:
         if i=="p156":return "Горбуша, кета и нерка · 3 банки по 100 г"
         if i=="p157":return "Орехи и банка в подарочной коробке"
-        return " · ".join(v for v in boxes[i] if v not in ("Зелень", "Зелень и лимон", "Лимон"))
+        parts=[v for v in boxes[i] if v not in ("Зелень", "Зелень и лимон", "Лимон")]
+        if variant:
+            parts[0]=re.sub(r"^[\d,]+ (?:кг )?варёных раков ", "Варёные раки размера ", parts[0])
+            parts=[v for v in parts if v!="Деревянный бокс"]
+        return " · ".join(parts)
     if i=="p16":return "Готовая сухая смесь с укропом, чёрным перцем и сушёным апельсином."
     if group=="crayfish":
         return ("Варим с укропом, сушёным апельсином, лавровым листом и перцем." if p["format"]=="Варёные" else "Узкопалые раки для домашней варки.")
     f=facts(p)
     if group=="roe":
-        return " · ".join(filter(None,[tid(p["format"]),{"стекло":"Стеклянная банка","железная банка":"Металлическая банка","пластик":"Пластиковая упаковка"}.get(f.get("Упаковка"),f.get("Упаковка","").capitalize())]))
-    if p["category"]=="kraby":return " · ".join(filter(None,["Варёно-мороженый краб","Размер "+choice(p) if choice(p) else "Цена за килограмм"]))
+        return " · ".join(filter(None,["" if variant else tid(p["format"]),{"стекло":"Стеклянная банка","железная банка":"Металлическая банка","пластик":"Пластиковая упаковка"}.get(f.get("Упаковка"),f.get("Упаковка","").capitalize())]))
+    if p["category"]=="kraby":
+        if variant:return "Варёно-мороженый краб"
+        return " · ".join(["Варёно-мороженый краб","Размер "+choice(p) if choice(p) else "Цена за килограмм"])
     if "Состав" in f: return f["Состав"].replace("/",", ").capitalize()+"."
     orig=f.get("Страна") or ("Беларусь" if f.get("Производитель")=="РБ" else "")
     split=f.get("Вид разделки","").replace("непотрошеный","без потрошения").replace("потрошеный","выпотрошенная рыба")
@@ -154,7 +160,7 @@ def intro(p,group):
     if group=="shrimp":
         if i=="p113":split="глазированные"
         prep="Варёно-мороженые" if "варено" in p["title"] else "Замороженные"
-        return " · ".join(filter(None,[prep,split,tid(p["format"]),orig]))
+        return " · ".join(filter(None,[prep,split,"" if variant else tid(p["format"]),orig]))
     prep="Варёно-мороженые" if i in ["p127","p128","p129"] else "Замороженные" if i in ["p53","p54","p130","p134","p138"] else "Замороженный" if i in ["p132","p133","p66"] else ""
     if i=="p138":return "Замороженные · 400 г · "+orig
     if i=="p66":return "Замороженная · "+orig+" · На вес" if orig else "Замороженная · На вес"
@@ -187,7 +193,7 @@ def variants(p,group):
             options.append(f'<a data-variant="{key}" href="{key}.html"{active}><span>{e(choice(other))}{subtitle}</span><b>{money(other["price"])} / кг</b></a>')
         note = fish_rate_note(p)
         hint = f'<p class="fish-rate-note">{e(note)}</p>' if note else ""
-        return (f'<details class="fish-choices"><summary><b>Вес одной рыбы</b><span>{e(label)}</span>{icon("down")}</summary>'
+        return (f'<details class="fish-choices"><summary><b>Вес одной рыбы</b><span>Изменить</span>{icon("down")}</summary>'
                 f'<nav aria-label="Примерный вес одной рыбы">{"".join(options)}</nav></details>{hint}')
     if i in flavours:
         items="".join(f'<button class="chip" aria-pressed="false" data-roe="{v}">{roe[v]}</button>' for v in flavours[i])
@@ -198,7 +204,7 @@ def variants(p,group):
         for j,key in enumerate(family):
             label=choice(products[key])
             options+=f'<a class="size" href="{key}.html" data-id="{key}" data-title="{e(seo[key]["title"])}" data-meta="{e(seo[key]["description"])}" aria-current="{"page" if key==i else "false"}"><svg style="height:{28+4*j}px" viewBox="0 0 64 72" aria-hidden="true"><use href="#cray"/></svg><span>{label}</span></a>'
-        return f'<div class="label"><h2>Размер рака</h2><button class="text" data-open="compare">{icon("ruler")}Как выбрать?</button></div><div id="scales" role="group" aria-label="Вес одного рака">{options}</div>'
+        return f'<div class="label"><h2>Вес одного рака</h2><button class="text" data-open="compare">{icon("ruler")}Как выбрать?</button></div><div id="scales" role="group" aria-label="Вес одного рака">{options}</div>'
     label={"fish":"Вес одной рыбы","roe":"Вес банки","gifts":"Раки в наборе","shrimp":"Калибр и вес упаковки"}.get(group,"Размер")
     options=""
     for key in family:
@@ -437,10 +443,14 @@ def build(p):
     group=categories[p["category"]]["group"]
     route,category=routes[group]
     cray=group=="crayfish" and i!="p16"
-    name=title(p,group)
-    lead=intro(p,group)
-    if cray:
-        lead="Вес одного рака — "+listing(p)["variant"]+". "+lead
+    card=listing(p)
+    structured=ld.product(p,card,categories[p["category"]]["title"],groups.get(i,[]),boxes.get(i),gallery.get(i,[]))
+    variant=structured["size"] if "isVariantOf" in structured else ""
+    name=structured["name"] if variant else title(p,group)
+    heading=e(name)
+    if variant:
+        heading=e(card["name"])+f' · <span style="white-space:nowrap">{e(variant)}</span>'
+    lead=intro(p,group,variant)
     page_type=("cray " + ("live" if p["format"]=="Живые" else "boiled")) if cray else "single"
     if len(name)>25:page_type+=" long"
     if not cray and (i in gallery or i=="p146"):page_type+=" album"
@@ -455,7 +465,7 @@ def build(p):
     if cray and p["format"]=="Живые":
         upsell=f'<div class="cook"><img src="../assets/photos/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
     fields=dict(revisions,id=i,cards=revision("catalog-cards.js"),title=e(seo[i]["title"]),
-        meta=e(seo[i]["description"]),name=e(name),lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
+        meta=e(seo[i]["description"]),heading=heading,lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
         variants=variants(p,group),purchase=purchase(p,cray),crumbs=crumbs,upsell=upsell,pickup=pickup,
         facts=info(p,cray),recommendations=recs(p,group),
         howmany='<button data-open="calc">Сколько взять?</button>' if cray else '<a href="../index.html#calculator">Сколько раков взять?</a>',
@@ -465,7 +475,6 @@ def build(p):
     page=with_pricing(page,"../")
     page=page.replace(f'<a href="../{route}.html">{category}</a>',f'<a href="../{route}.html" aria-current="location">{category}</a>')
     page=page.replace("<body>", "<body>"+icons)
-    structured=ld.product(p,listing(p),categories[p["category"]]["title"],groups.get(i,[]),boxes.get(i),gallery.get(i,[]))
     trail=[("index","Главная"),("catalog","Каталог"),(route,category),(i,name)]
     page=ld.inject(page,i,seo[i],"ItemPage",trail,structured)
     (ROOT/"products"/(i+".html")).write_text(page,encoding="utf-8")
@@ -496,19 +505,30 @@ def listing(p):
     if key in ("p67","p68","p69","p70"):hint=facts(p).get("Состав","").replace("/",", ").capitalize()
     return dict(name=name,variant=label,family=family[0] if family else key,hint=hint)
 
-def product_directory(cards):
-    """Plain links for every SKU, including sizes and products below the first screen."""
-    sections=[]
-    for group,(_,heading) in routes.items():
-        links=[]
-        for key,p in products.items():
-            if not p["available"] or categories[p["category"]]["group"]!=group:continue
-            card=cards[key]
-            label=card["name"]
-            if card["variant"] and card["variant"] not in label:label+=" · "+card["variant"]
-            links.append(f'<li><a href="products/{key}.html">{e(label)}</a></li>')
-        sections.append(f'<details><summary>{heading}</summary><ul>{"".join(links)}</ul></details>')
-    return '<section class="product-directory wrap" aria-label="Быстрый переход к товару"><h2>Все товары по разделам</h2>'+''.join(sections)+'</section>'
+def product_directory(cards, group="", prep=""):
+    """Expose every available size in its section, independently of JS filters."""
+    buckets = {}
+    for key,p in products.items():
+        item_group = categories[p["category"]]["group"]
+        if not p["available"] or (group and item_group != group):
+            continue
+        if prep and p["format"] != {"boiled":"Варёные", "live":"Живые"}[prep]:
+            continue
+        heading = routes[item_group][1]
+        if group in ("fish","seafood"):
+            heading = categories[p["category"]]["title"]
+        elif group == "crayfish":
+            heading = {"Варёные":"Варёные раки","Живые":"Живые раки"}.get(p["format"],"Специи")
+        elif group == "roe":
+            heading = "Чёрная икра" if "admiral" in p["title"].lower() else "Красная икра"
+        card = cards[key]
+        label = card["name"]
+        if card["variant"] and card["variant"] not in label:
+            label += " · " + card["variant"]
+        buckets.setdefault(heading,[]).append(f'<li><a href="products/{key}.html">{e(label)}</a></li>')
+    sections = "".join(f'<details><summary>{e(name)} ({len(links)})</summary><ul>{"".join(links)}</ul></details>' for name,links in buckets.items())
+    heading = "Все товары по разделам" if not group else "Все товары раздела"
+    return f'<section class="product-directory wrap" aria-label="Быстрый переход к товару"><h2>{heading}</h2>{sections}</section>'
 
 def preview(items, cards, group):
     """Stable, linked first row before the interactive list replaces it."""
@@ -574,9 +594,9 @@ def build_catalog():
         fields["tabs"]="".join(f'<span class="market-tab">{e(label)}</span>' for _,label in tabs[group])
         fields["preview"]=preview(items,cards,group)
         fields["layout"]=("comparison" if prep else "crayfish") if group=="crayfish" else "standard"
-        fields["directory"]=product_directory(cards) if key=="catalog" else ""
+        fields["directory"]=product_directory(cards, group, prep)
         if group=="crayfish":
-            fields["directory"]='<nav class="cray-links wrap" aria-label="Другие разделы раков"><a href="raki.html">Все раки</a><a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a></nav>'
+            fields["directory"]='<nav class="cray-links wrap" aria-label="Другие разделы раков"><a href="raki.html">Все раки</a><a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a></nav>'+fields["directory"]
         if key=="raki":
             fields["styles"]+='\n<link rel="stylesheet" href="portions.css?v='+revision("portions.css")+'">'
         fields["seotitle"]=e(seo[key]["title"])
@@ -594,6 +614,7 @@ build_catalog()
 for p in products.values():
     build(p)
 for path in ROOT.glob("*.html"):
+    if path.name=="404.html":continue
     original=read(path)
     page=with_pricing(original)
     if path.stem=="index":
@@ -611,5 +632,6 @@ for path in ROOT.glob("*.html"):
         if path.stem=="index" or path.stem in ld.SERVICE:
             updated=ld.inject(updated,path.stem,entry)
     if updated!=original:path.write_text(updated,encoding="utf-8")
-ld.write_sitemap(ROOT,seo)
+ld.write_sitemap(ROOT,[k for k in seo if k not in products or products[k]["available"]])
+(ROOT/"404.html").write_text(read("scripts/404.html").replace("@base@",e(ld.BASE)),encoding="utf-8")
 print("Built",len(products),"product pages")
