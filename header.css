@@ -50,7 +50,6 @@ footer .fc-materials nav,.market-page .shop-footer .fc-materials nav{
 }
 .fc-materials a{display:flex;align-items:center;min-height:44px;color:#052b72}
 .fc-materials a:hover{text-decoration:underline;text-underline-offset:4px}
-footer .fc-materials:has(+.legal){padding-bottom:16px}
 @media(max-width:760px){
   footer .fc-materials nav,.market-page .shop-footer .fc-materials nav{flex-direction:column;align-items:start}
 }

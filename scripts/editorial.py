@@ -70,7 +70,7 @@ def feature(key, products, crumbs):
             <a href="{e(item['link'])}">{item['name']}</a><span>{item['note']}</span><strong>{item['amount']}</strong>
           </div>
           <div class="catch-actions"><button hidden type="button" data-fast-buy="{item['sku']}" data-count="{item['qty']}">В корзину</button>
-          <a href="#catalog">Все варианты ↓</a></div>
+          <a href="#catalog">Все варианты</a></div>
         </div>
       </div>
     </section>"""
@@ -124,7 +124,7 @@ def roe_comparison(products):
            <div><h3>{name}</h3><p>{descriptions[name]}</p></div>
            <img src="{e(product['image'])}" alt="" width="144" height="144" loading="lazy">
            <div class="roe-price"><strong>{money(product['price'])} BYN <small>за 50 г</small></strong>
-           <a href="{href}" data-series="{sku}">Выбрать {name} →</a></div>
+           <a href="{href}" data-series="{sku}">Выбрать {name}</a></div>
         </article>""")
     return f"""<section class="market-wrap roe-compare" id="picker" aria-labelledby="picker-title">
         <h2 id="picker-title">Original или Premium?</h2>
@@ -150,8 +150,8 @@ def selection_guide(key,products):
     comparison=roe_comparison(products) if key=="chernaya-ikra" else picker.render(key)
     return comparison+consult.render(key,products)+f"""<section class="market-wrap catch-more" id="category-faq"><a href="products/{sku}.html?section={section}">
        <img src="{p['image']}" alt="" loading="lazy"><div><h2>{title}</h2><p>{body}</p>
-       <b>{money(p['price'])} BYN / {p['unit']} →</b></div></a>
-       <div class="catch-tips"><h2>{e(d["faq"])}</h2>{text}<a href="#catalog">Вернуться к товарам ↑</a></div></section>"""
+       <b>{money(p['price'])} BYN / {p['unit']}</b></div></a>
+       <div class="catch-tips"><h2>{e(d["faq"])}</h2>{text}<a href="#catalog">Вернуться к товарам</a></div></section>"""
 
 def reading(key,products,seo,pages):
     data=GUIDES[key]
@@ -166,7 +166,7 @@ def reading(key,products,seo,pages):
         cells=''.join(f'<tr><th scope="row">{row[0]}</th><td>{row[1]}</td><td>{row[2]}</td></tr>' for row in rows)
         return f'<table><thead><tr>{heads}</tr></thead><tbody>{cells}</tbody></table>'
     def tip(n,label,text):
-        return f'<a class="read-tip" href="products/p{n}.html"><img src="{products["p"+str(n)]["image"]}" width="166" height="128" alt="" loading="lazy"><span><b>{label}</b>{text}<strong>{price(n)} BYN / {products["p"+str(n)]["unit"]} →</strong></span></a>'
+        return f'<a class="read-tip" href="products/p{n}.html"><img src="{products["p"+str(n)]["image"]}" width="166" height="128" alt="" loading="lazy"><span><b>{label}</b>{text}<strong>{price(n)} BYN / {products["p"+str(n)]["unit"]}</strong></span></a>'
     if parent=='ikra':
         types=table(('Рыба','Вкус','С чем подать'),[(link(74,'Горбуша'),'Мягкий','Блины'),(link(81,'Кета'),'Деликатный','Тосты'),(link(87,'Нерка'),'С горчинкой','Драники')])
         sections=[
@@ -222,7 +222,7 @@ def reading(key,products,seo,pages):
       </div></header>
       <div class="market-wrap read-layout">
         <nav aria-label="Содержание статьи"><strong>В статье</strong>{toc}</nav>
-        <div class="read-body">{body}<a class="read-cta" href="{cta[0]}">{cta[1]} →</a></div>
+        <div class="read-body">{body}<a class="read-cta" href="{cta[0]}">{cta[1]}</a></div>
       </div>
     </article>"""
     crumbs=[('index','Главная'),(parent,pages[parent][0]),(key,data['label'])]

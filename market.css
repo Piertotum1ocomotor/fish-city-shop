@@ -304,6 +304,7 @@ html:has(.market-dialog[open]){overflow:hidden}
 #product-request .request-call{font-size:1.1rem;text-decoration:none}
 .market-page .market-state #catalog-status{overflow-wrap:anywhere}
 #catalog-grid:empty{display:none}
+#catalog-grid>.market-primary{grid-column:1/-1;justify-self:start;padding-inline:22px;white-space:normal}
 @media(max-width:900px){
   #product-request{gap:22px;grid-template-columns: .9fr 1.15fr}
 }
@@ -404,7 +405,12 @@ html:has(.market-dialog[open]){overflow:hidden}
 .advice-product{flex:1 0 120px;display:grid;gap:5px}
 .advice-item a,.advice-more{color:#052b72;font-weight:800;text-underline-offset:3px}
 .advice-name,.advice-more{font-size:1rem;text-decoration:underline}
-.advice-more{display:inline-block;margin-bottom:12px}
+.service-link,.advice-more,.advice-pick b{display:inline-flex;align-items:center;gap:7px}
+.advice-more{margin-bottom:12px}
+:is(.service-link,.advice-more,.advice-pick b,.fc-explore a,.offer-links a,.kit-actions a):after{
+  content:"";display:block;flex:none;width:16px;height:16px;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 8h12m-5-5 5 5-5 5' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;
+}
 .advice-pick{display:grid;gap:5px;padding:9px 12px;flex:1 0 116px;min-height:48px;font-size:.835rem;border-radius:10px;background:#f0f6f8;text-decoration:none}
 .advice-item small{font-size:.85rem}
 .advice-pick b{font-size:1rem}
@@ -422,13 +428,8 @@ html:has(.market-dialog[open]){overflow:hidden}
 .meal-controls label:not([hidden]){display:flex;align-items:center;gap:9px;min-width:0}
 .meal-controls label span,#fish-limit-note{font-size:.87rem;color:var(--muted);font-weight:650}
 .market-page .meal-controls select{
-  appearance:none;-webkit-appearance:none;cursor:pointer;
   border:1px solid #bcd1d9;border-radius:12px;min-height:44px;max-width:100%;
-  font:750 .9rem/1.2 Manrope,Arial,sans-serif;color:var(--navy);padding:0 42px 0 14px;
-  background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='8' viewBox='0 0 14 8'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23052b72' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 16px center;
-}
-@media(forced-colors:active){
-  .market-page .meal-controls select{appearance:auto;background-image:none;padding-right:12px}
+  font:750 .9rem/1.2 Manrope,Arial,sans-serif;color:var(--navy);padding-left:14px;
 }
 .market-page .meal-controls select.applied{background-color:var(--ice);border-color:#7abdd4}
 #fish-limit-note{margin:9px 0 0}

@@ -40,5 +40,5 @@ def render(key):
        <div class="kit-fields">{controls}</div></div>
        <div class="kit-result"><img width="160" height="140" alt="" loading="lazy">
          <div aria-live="polite" aria-atomic="true"><h3></h3><p></p><strong></strong></div>
-         <div class="kit-actions"><a class="kit-open">О товаре →</a><a href="#delivery-help">Рассчитать доставку ↓</a></div>
+         <div class="kit-actions"><a class="kit-open">О товаре</a><a href="#delivery-help">Рассчитать доставку</a></div>
        </div></section>"""

@@ -49,7 +49,7 @@
       const total = Number(pieces.value) * Number(size.value);
       tool.querySelector('b').textContent = pieces.value;
         result.textContent = total.toLocaleString('ru-RU') + ' кг · около ' + total * 20 + ' средних раков';
-        action.textContent = 'К варёным ракам по 40–60 г →';
+        action.textContent = 'К варёным ракам по 40–60 г';
         action.href = 'products/p9.html?weight=' + total + '&guests=' + pieces.value +
           '&meal=' + (size.value === '1' ? 'main' : 'side');
     }

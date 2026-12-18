@@ -658,7 +658,7 @@ window.fishCityCards = {
   },
   "p123": {
     "name": "Королевские креветки",
-    "variant": "50/70 · 0,45 кг",
+    "variant": "50/70 · 450 г",
     "family": "p125",
     "hint": ""
   },

@@ -51,7 +51,7 @@ def whole(p):
 routes = {"fish": ("ryba", "Рыба"), "seafood": ("moreprodukty", "Морепродукты"),
           "roe": ("ikra", "Икра"), "shrimp": ("krevetki", "Креветки"),
           "crayfish": ("raki", "Раки"), "gifts": ("podarochnye-nabory", "Наборы")}
-revisions = {k:revision(v) for k,v in dict(css="product.css", header="header.css", menu="header.js", cart="checkout.css", ui="product.js", shop="shop.js").items()}
+revisions = {k:revision(v) for k,v in dict(css="product.css", theme="theme.css", header="header.css", menu="header.js", cart="checkout.css", ui="product.js", shop="shop.js").items()}
 icons = read("assets/product-icons.svg").replace("<svg ", '<svg width="0" height="0" aria-hidden="true" style="position:absolute" ',1)
 # Variants correspond to distinct SKUs, even when their prices are the same.
 families = [
@@ -444,6 +444,18 @@ def with_checkout_scripts(page,prefix=""):
     dependencies="".join(f'<script src="{prefix}{name}?v={revision(name)}" defer></script>' for name in ("pricing.js","phone.js"))
     return page.replace(target, dependencies+target)
 
+# Share the service pages' header (including both search forms) and footer.
+shell=read("dostavka.html").replace(' aria-current="page"','')
+def product_fragment(tag):
+    start=shell.index("<"+tag+" ")
+    end=shell.index("</"+tag+">",start)+len(tag)+3
+    return re.sub(r'((?:href|action|src)=")(?=[a-z-]+\.html|assets/)', r'\1../', shell[start:end])
+
+store_header=product_fragment("header").replace('placeholder="Поиск продуктов"', 'placeholder="Поиск"')
+store_footer=product_fragment("footer")
+# The materials block is refreshed during each build, including the first run.
+store_footer=re.sub(r'(?:<div class="fc-materials">.*?</nav></div>)?</footer>',guide_footer("../")+"</footer>",store_footer)
+
 def build(p):
     i=p["id"]
     group=categories[p["category"]]["group"]
@@ -474,17 +486,15 @@ def build(p):
     upsell=""
     if cray and p["format"]=="Живые":
         upsell=f'<div class="cook"><img src="../assets/photos/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
-    fields=dict(revisions,materials=guide_footer("../"),id=i,cards=revision("catalog-cards.js"),title=e(seo[i]["title"]),
+    fields=dict(revisions,storeheader=store_header,storefooter=store_footer,icons=icons,id=i,cards=revision("catalog-cards.js"),title=e(seo[i]["title"]),
         meta=e(seo[i]["description"]),heading=heading,lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
         variants=variants(p,group),purchase=purchase(p,cray),crumbs=crumbs,upsell=upsell,pickup=pickup,
         facts=info(p,cray),recommendations=recs(p,group),
-        howmany='<button data-open="calc">Сколько взять?</button>' if cray else '<a href="../index.html#calculator">Сколько раков взять?</a>',
         calc=read("scripts/calculator.html") if cray else "")
     fields["class"]=page_type
     page=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template)
     page=with_checkout_scripts(page,"../")
     page=page.replace(f'<a href="../{route}.html">{category}</a>',f'<a href="../{route}.html" aria-current="location">{category}</a>')
-    page=page.replace("<body>", "<body>"+icons)
     trail=[("index","Главная"),("catalog","Каталог"),(route,category),(i,name)]
     page=ld.inject(page,i,seo[i],"ItemPage",trail,structured)
     (ROOT/"products"/(i+".html")).write_text(page,encoding="utf-8")
@@ -538,7 +548,7 @@ def product_directory(cards, group="", prep="", selection=None):
         buckets.setdefault(heading,[]).append(f'<li><a href="products/{key}.html">{e(label)}</a></li>')
     sections = "".join(f'<details><summary>{e(name)} ({len(links)})</summary><ul>{"".join(links)}</ul></details>' for name,links in buckets.items())
     heading = "Все товары по разделам" if not group else "Все товары раздела"
-    return f'<section class="product-directory wrap" aria-label="Быстрый переход к товару"><h2>{heading}</h2>{sections}</section>'
+    return f'<section class="product-directory market-wrap" aria-label="Быстрый переход к товару"><h2>{heading}</h2>{sections}</section>'
 
 def preview(items, cards, group):
     """Stable, linked first row before the interactive list replaces it."""
@@ -647,7 +657,7 @@ def build_catalog():
             for field in ("preview","directory"):
                 fields[field]=fields[field].replace('.html">',f'.html?section={key}">')
         if group=="crayfish":
-            fields["directory"]='<nav class="cray-links wrap" aria-label="Другие разделы раков"><a href="raki.html">Все раки</a><a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a></nav>'+fields["directory"]
+            fields["directory"]='<nav class="cray-links market-wrap" aria-label="Другие разделы раков"><a href="raki.html">Все раки</a><a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a></nav>'+fields["directory"]
         if key=="raki":
             fields["styles"]+='\n<link rel="stylesheet" href="portions.css?v='+revision("portions.css")+'">'
         fields["seotitle"]=e(seo[key]["title"])
@@ -664,9 +674,8 @@ def build_catalog():
         (ROOT/(key+".html")).write_text(ld.inject(html,key,seo[key],"CollectionPage",trail,items,cover),encoding="utf-8")
 
     # Reuse the store's service navigation, mobile search and cart on editorial pages.
-    shell=read("dostavka.html")
-    header=shell.split('</head>')[1].split('<main id="main">')[0].replace(' aria-current="page"','')
-    footer=shell.split('</main>')[1].replace(' aria-current="page"','')
+    header=shell.split('</head>')[1].split('<main id="main">')[0]
+    footer=shell.split('</main>')[1]
     for key,data in ed.GUIDES.items():
         story,trail,entity=ed.reading(key,products,seo,pages)
         head=template.split('<script src="catalog-cards.js')[0]

@@ -85,7 +85,7 @@ const orbitItems=[
 {title:'Варёные раки',kicker:'ГОТОВО К ПОДАЧЕ',image:'assets/photos/p146.webp',alt:'Варёные раки в деревянной коробке',copy:'Выберите размер и общий вес для ужина или компании.',facts:['5 размеров: от 20–40 г до 100+ г','Цена за килограмм; вес выбирается в карточке'],products:['p7','p9'],cta:'Выбрать варёных раков',href:document.getElementById('orbit-cta').getAttribute('href')},
 {title:'Рыба',kicker:'ДЛЯ ДОМАШНЕЙ КУХНИ',image:'assets/photos/p35.webp',alt:'Радужная форель на льду',copy:'Как приготовить радужную форель? Сравните целую рыбу, стейки и филе.',facts:['Живая, охлаждённая и замороженная рыба','Цена за кг или упаковку указана в карточке'],products:['p35','p52'],cta:'Подобрать форель',href:'forel.html'},
 {title:'Камчатский краб',kicker:'ЦЕЛЫЙ КРАБ И КОНЕЧНОСТИ',image:'assets/optimized/crab-cutout.webp',alt:'Целый варёно-мороженый камчатский краб',copy:'В разделе есть целый краб, конечности и салатное мясо.',facts:['Варёно-мороженые продукты','В подборке цена указана за килограмм'],products:['p110','p101'],cta:'Выбрать подачу краба',href:'kraby.html'},
-{title:'Креветки',kicker:'ВЫБЕРИТЕ КАЛИБР И ФАСОВКУ',image:'assets/photos/p122.webp',alt:'Очищенные креветки на льду',copy:'Сравните калибр, фасовку и способ обработки.',facts:['В подборке калибры 16/20 и 50/70','Упаковки 1 кг и 0,45 кг; цена за упаковку'],products:['p122','p123'],cta:'Выбрать креветки',href:'krevetki.html'},
+{title:'Креветки',kicker:'ВЫБЕРИТЕ КАЛИБР И ФАСОВКУ',image:'assets/photos/p122.webp',alt:'Очищенные креветки на льду',copy:'Сравните калибр, фасовку и способ обработки.',facts:['В подборке калибры 16/20 и 50/70','Цена указана за упаковку'],products:['p122','p123'],showPacks:true,cta:'Выбрать креветки',href:'krevetki.html'},
 {title:'Икра',kicker:'К СТОЛУ И В ПОДАРОК',image:'assets/photos/p78.webp',alt:'Икра горбуши Охотоморье',copy:'Какую икру взять на закуску? Сравните горбушу, кету и нерку в банках одного веса.',facts:['В подборке банки 110 г и 200 г','Цена указана за одну банку'],products:['p78','p79'],cta:'Сравнить красную икру',href:'krasnaya-ikra.html'}
 ];
 const orbitButtons=Array.from(document.querySelectorAll('[data-orbit]'));
@@ -101,7 +101,11 @@ function renderOrbitProducts(index){
   message.textContent=catalogFailed?'Открыть товары и цены в разделе':'Загружаем товары раздела…';
   if(catalogFailed)message.href=item.href;orbitProducts.replaceChildren(message);return;
  }
- const cards=item.products.map(id=>allProducts.find(product=>product.id===id)).filter(Boolean).map(product=>{
+ const products=item.products.map(id=>allProducts.find(product=>product.id===id)).filter(Boolean);
+ if(item.showPacks&&products.length===item.products.length){
+  orbitFacts.lastElementChild.textContent='Упаковки '+products.map(p=>p.format).join(' и ')+'. Цена за упаковку';
+ }
+ const cards=products.map(product=>{
   const link=document.createElement('a');link.className='orbit-product';link.href='products/'+product.id+'.html';
   const image=document.createElement('img');image.src=product.image.replace('assets/photos/','assets/small/photos/');image.alt='';image.width=120;image.height=100;image.loading='lazy';
   const copy=document.createElement('span'),name=document.createElement('strong'),price=document.createElement('span'),unit=document.createElement('small');
@@ -192,7 +196,8 @@ function displayCatalog({products}){
  renderOrbitProducts(orbitIndex);
 }
 document.addEventListener('fishcity:catalog',event=>displayCatalog(event.detail));
-window.loadFishCatalog().then(displayCatalog).catch(()=>{
+// Legacy catalogue links redirect before the home widgets initialise.
+window.loadFishCatalog?.().then(displayCatalog).catch(()=>{
  catalogFailed=true;
  renderOrbitProducts(orbitIndex);
 });

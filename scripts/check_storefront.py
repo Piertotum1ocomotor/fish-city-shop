@@ -16,6 +16,9 @@ assert {p.stem for p in pages if p.parent.name == "products"} == {item["id"] for
 for key in ("title", "description"):
     assert len({entry[key] for entry in seo.values()}) == len(pages), key
 by_id = {p["id"]: p for p in catalog}
+pack = by_id["p123"]
+assert pack["format"] == "450 г" and pack["title"].endswith(pack["format"])
+assert pack["format"] in pack["details"] and pack["format"] in seo["p123"]["title"]
 assert len({p["description"] for p in catalog}) == len(catalog)
 locations=ET.parse(root/"sitemap.xml").findall(".//{*}loc")
 assert sorted(v.text for v in locations) == sorted(url(k) for k in seo if k not in by_id or by_id[k]["available"])
@@ -61,7 +64,17 @@ for path in pages:
             assert f'href="{slug}.html" class="fc-' in main.split('id="recent-products"',1)[1],path
     # Beside the text wordmark only the standalone fish symbol should appear.
     logos = re.findall(r'<a class="(?:fc-brand|logo)"[^>]*>(.*?)</a>',html)
-    assert len(logos) == (2 if path.stem in by_id else 1), path
+    assert len(logos) == 1 and html.count('class="fc-header"') == 1, path
+    assert html.count('class="fc-menu-toggle"') == html.count('class="fc-find"') == 1, path
+    assert not re.search(r'[\u2190-\u2193]', unescape(html)), path
+    main_footer = html.split('<footer class="shop-footer">')[1].split('<div class="fc-materials">')[0]
+    assert re.findall(r'href="(?:\.\./)?([a-z]+)\.html"', main_footer) == ["index","catalog","dostavka","oplata","kontakty"], path
+    if path.stem in by_id:
+        assert 'data-product-catalog' in html and 'id="place"' in html, path
+        assert html.count('action="../catalog.html#catalog"') == 2, path
+        assert html.count('placeholder="Поиск"') >= 2, path
+    if 'id="catalog-search"' in html:
+        assert re.search(r'id="catalog-search"[^>]*placeholder="Поиск"',html), path
     assert all('assets/fish-mark.svg"' in logo and logo.count('Fish City') == 1 for logo in logos), path
     if path.stem == "index":
         for title, key in (("Варёные раки","p7"),("Живые раки","p6")):
@@ -161,7 +174,7 @@ for path in pages:
             picks=json.loads(unescape(re.search(r'data-picks="([^"]+)"',html)[1]))
             assert [item['sku'] for item in picks] == ['p'+str(n) for row in COLLECTIONS[key]['skus'] for n in row],path
             assert all(item['sku'] in targets and item['link'].startswith('products/'+item['sku']+'.html?section='+key+'&') for item in picks),path
-        directory=html.split('class="product-directory wrap"')[1].split("</section>")[0]
+        directory=html.split('class="product-directory market-wrap"')[1].split("</section>")[0]
         assert sorted(targets)==sorted(re.findall(r'href="products/([pu]\d+)\.html(?:\?section=[a-z-]+)?"',directory)),path
         entries = graph["ItemList"]["itemListElement"]
         valid = {url(k) for k in targets}

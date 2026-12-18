@@ -38,13 +38,13 @@ html:has(#order-dialog[open]){overflow:hidden}
 .fc-line-title:hover{color:var(--palette-primary);text-decoration:underline}
 .fc-hint,#order-dialog .fc-hint{color:var(--palette-muted);font-size:13px;line-height:1.48;font-weight:500;margin:0}
 .fc-line-name .fc-hint{margin-top:4px!important}
-#order-dialog .fc-variant{margin-top:8px;min-height:40px;font-size:14px;font-weight:700}
+#order-dialog .fc-variant{max-width:100%;margin-top:8px;min-height:40px;font-size:14px;font-weight:700}
 #order-dialog .fc-remove{background:none;position:relative;border:none;height:40px;width:40px;font:25px/1 Arial;color:var(--palette-muted);justify-self:end;margin:-8px 0 0;border-radius:50%}
 #order-dialog .fc-remove:hover{background:var(--palette-calculator);color:var(--palette-error)}
 .fc-line-controls{grid-area:2/2/3/4;display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between}
 #order-dialog .basket-picker{gap:4px;border:0;background:var(--palette-paper);border-radius:30px}
 #order-dialog .basket-picker input{background:transparent;min-height:41px;width:50px;text-align:center;padding:3px 0;border:0;color:var(--palette-ink);font-variant-numeric:tabular-nums}
-#order-dialog .order-quantity-label{gap:0;margin-right:5px;font-size:13px}
+#order-dialog .order-quantity-label{gap:8px;margin-right:5px;font-size:13px}
 #order-dialog .order-step{background:var(--palette-footer);color:var(--palette-primary);width:42px;height:42px;line-height:1;font-weight:700}
 #order-dialog .order-step:hover:not(:disabled){background:var(--palette-hero)}
 #order-dialog .order-step:disabled{opacity:.5}
@@ -106,7 +106,7 @@ html:has(#order-dialog[open]){overflow:hidden}
  .fc-estimate strong{font-size:21px}
  .fc-fields,.fc-review{margin-bottom:20px}
  .fc-fields{gap:12px 8px}
- #order-dialog .fc-variant{font-size:16px;padding-inline:8px}
+ #order-dialog .fc-variant{font-size:16px;padding-left:8px}
  .fc-fields .fc-entry:has(#co-phone),.fc-fields .fc-entry:has(#co-name){grid-column:1/-1}
  .fc-review-line{grid-template-columns:54px 1fr;gap:3px 12px}
  .fc-review-line .fc-cart-photo{grid-area:1/1/3/2}
@@ -174,7 +174,7 @@ html:has(#order-dialog[open]){overflow:hidden}
   .recent-heading{margin-bottom:8px}
 }
 
-#order-dialog select{height:46px;appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%),linear-gradient(135deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:7px 8px;background-repeat:no-repeat}
+#order-dialog select{height:46px;appearance:none;-webkit-appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%),linear-gradient(135deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:7px 8px;background-repeat:no-repeat}
 
 .fc-order-notice{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;background:var(--palette-calculator);border-radius:12px;padding:6px 16px;margin-bottom:19px;font-size:14px}
 #order-dialog .fc-call{font-size:14px;justify-self:start}

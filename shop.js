@@ -206,7 +206,7 @@
     return type ? 'Икра · ' + roeLabels[type] : '';
   }
   function productName(product) {
-    if (product.fish) return product.title;
+    if (product.fish || product.title.endsWith(product.format)) return product.title;
     return [product.title, product.format].filter(Boolean).join(' — ');
   }
 
@@ -552,7 +552,7 @@
     if(elsewhere){
       const next=categoryUrl('','');
       next.searchParams.set('q',submittedQuery);next.hash='catalog';
-      const link=node('a','advice-more','Все результаты в каталоге →');
+      const link=node('a','advice-more','Все результаты в каталоге');
       link.href=next.href;
       panel.append(link);
     }
@@ -575,7 +575,7 @@
           const a=productLink('advice-pick',p,caption,context);
           const url=new URL(a.href);
           url.searchParams.set('weight',kg);url.searchParams.set('guests',query.guests);url.searchParams.set('meal',meal);
-          a.href=url.href;a.append(node('b','',decimal.format(kg)+' кг →'));row.append(a);
+          a.href=url.href;a.append(node('b','',decimal.format(kg)+' кг'));row.append(a);
         }
       }
       list.append(row);
@@ -1072,7 +1072,7 @@
   }
 
   function updateProductPage() {
-    const returnLink = productPage.parentElement.querySelector('[data-product-catalog]');
+    let returnLink = productPage.parentElement.querySelector('[data-product-catalog]');
     const here = new URL(location.href);
     const back = new URL('catalog.html#catalog', siteRoot);
     for (const key of filterKeys) {
@@ -1086,10 +1086,20 @@
         back.pathname = new URL(page + '.html',siteRoot).pathname;
         back.searchParams.set('variant',productPage.dataset.productPurchase);
         returnLink.textContent = collections[page];
-        returnLink.parentElement.classList.add('collection-trail');
         returnLink.nextElementSibling.after(returnLink);
       } else if ([...Object.values(routes),'varenye-raki','zhivye-raki'].includes(page)) {
         back.pathname = new URL(page + '.html',siteRoot).pathname;
+        const category = returnLink.nextElementSibling;
+        if (category.pathname === back.pathname) {
+          // The category itself is the return link, with the original filters.
+          category.setAttribute('data-product-catalog','');
+          returnLink.removeAttribute('data-product-catalog');
+          returnLink = category;
+        } else {
+          returnLink.textContent = page === 'varenye-raki' ? 'Варёные раки' :
+            page === 'zhivye-raki' ? 'Живые раки' : 'Каталог';
+          category.after(returnLink);
+        }
       }
     }
     returnLink.href = back.href;
@@ -1728,9 +1738,6 @@
       updateFilters();
       search.blur();
     });
-    const small=matchMedia('(max-width:340px)');
-    const setHint=()=>{search.placeholder=small.matches?'Поиск':search.getAttribute('aria-label')};
-    setHint();small.addEventListener('change',setHint);
     wireFacets();wireMenu();
     sort.addEventListener('change', () => {selections.clear();updateFilters()});
 
@@ -1820,10 +1827,9 @@
     }
     if (status) status.textContent = failed ? 'Каталог не загрузился.' : 'Загружаем каталог…';
     if (catalog && failed) {
-      grid.replaceChildren(node('p','','Каталог не загрузился.'),
-        button('market-primary','Повторить загрузку',loadFishCatalog));
+      grid.replaceChildren(button('market-primary','Повторить загрузку',loadFishCatalog));
     } else if (catalog && state === 'loading' && grid.querySelector('button.market-primary')) {
-      grid.replaceChildren(node('p','','Загружаем каталог…'));
+      grid.replaceChildren();
     }
     if (productPage) {
       byId('purchase-error').hidden = !failed;
@@ -1849,7 +1855,7 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const response = await fetch(new URL('catalog-data.json?v=67795a17428f', siteRoot), {signal:controller.signal});
+      const response = await fetch(new URL('catalog-data.json?v=4724e7dac3c0', siteRoot), {signal:controller.signal});
       if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
       const data = await response.json();
       if (!Array.isArray(data.categories) || !Array.isArray(data.products) || !data.products.length) throw new Error('Invalid catalog');
