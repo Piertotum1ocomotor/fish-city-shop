@@ -14,6 +14,10 @@ def read(path):
 def revision(path):
     return hashlib.sha256((ROOT / path).read_bytes()).hexdigest()[:12]
 
+def guide_footer(prefix=""):
+    links="".join(f'<a href="{prefix}{e(key)}.html">{e(data["label"])}</a>' for key,data in ed.GUIDES.items())
+    return f'<div class="fc-materials"><h2 id="fc-materials-title">Полезные материалы</h2><nav aria-labelledby="fc-materials-title">{links}</nav></div>'
+
 data = json.loads(read("catalog-data.json"))
 products = {p["id"]: p for p in data["products"]}
 categories = {c["id"]: c for c in data["categories"]}
@@ -47,7 +51,7 @@ def whole(p):
 routes = {"fish": ("ryba", "Рыба"), "seafood": ("moreprodukty", "Морепродукты"),
           "roe": ("ikra", "Икра"), "shrimp": ("krevetki", "Креветки"),
           "crayfish": ("raki", "Раки"), "gifts": ("podarochnye-nabory", "Наборы")}
-revisions = {k:revision(v) for k,v in dict(css="product.css", cart="checkout.css", ui="product.js", shop="shop.js").items()}
+revisions = {k:revision(v) for k,v in dict(css="product.css", header="header.css", menu="header.js", cart="checkout.css", ui="product.js", shop="shop.js").items()}
 icons = read("assets/product-icons.svg").replace("<svg ", '<svg width="0" height="0" aria-hidden="true" style="position:absolute" ',1)
 # Variants correspond to distinct SKUs, even when their prices are the same.
 families = [
@@ -469,7 +473,7 @@ def build(p):
     upsell=""
     if cray and p["format"]=="Живые":
         upsell=f'<div class="cook"><img src="../assets/photos/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
-    fields=dict(revisions,id=i,cards=revision("catalog-cards.js"),title=e(seo[i]["title"]),
+    fields=dict(revisions,materials=guide_footer("../"),id=i,cards=revision("catalog-cards.js"),title=e(seo[i]["title"]),
         meta=e(seo[i]["description"]),heading=heading,lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
         variants=variants(p,group),purchase=purchase(p,cray),crumbs=crumbs,upsell=upsell,pickup=pickup,
         facts=info(p,cray),recommendations=recs(p,group),
@@ -594,6 +598,7 @@ def build_catalog():
     template=read("scripts/catalog.html")
     styles="\n".join(f'<link rel="stylesheet" href="{css}.css?v={revision(css+".css")}">' for css in ["style","header","shop","theme","checkout","market"])
     extra_style=f'<link rel="stylesheet" href="editorial.css?v={revision("editorial.css")}">'
+    editorial_script=f'<script src="editorial.js?v={revision("editorial.js")}" defer></script>'
     navitems=["catalog","raki","ryba","krevetki","moreprodukty","ikra","podarochnye-nabory"]
     for key,(name,group,prep,art) in pages.items():
         data=ed.COLLECTIONS.get(key)
@@ -620,9 +625,11 @@ def build_catalog():
                     cards=revision("catalog-cards.js"),finder=revision("catalog-search.js"),calculator=calc,art=images,artclass="art-"+(group or "all"),
                     bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),heart=icon("heart"),
                     search=icon("search"),placeholder="Поиск в разделе" if group else "Поиск по каталогу",**copy[key])
-        fields.update(explore=ed.related(key),scope="",lead="",modifier="")
+        fields.update(explore=ed.related(key,products),scope="",lead="",modifier="")
         if fields["explore"] or data:
             fields["styles"]+=extra_style
+        if data:
+            fields["styles"]+=editorial_script
         items=ld.listing(key,group,prep,selected,categories,cards)
         fields["tabs"]="".join(f'<span class="market-tab">{e(label)}</span>' for _,label in tabs[group])
         fields["preview"]=preview(items,cards,group)
@@ -630,13 +637,15 @@ def build_catalog():
         fields["directory"]=product_directory(cards, group, prep, selected)
         cover=None
         if data:
-            cover=products[data['items'][0]]['image']
-            fields.update(title=e(data["heading"]),lead=f'<p>{e(data["lead"])}</p>',modifier=" fc-collection",
-                          scope=f' data-collection="{key}" data-members="{" ".join(selected)}"',
-                          art=f'<img class="selection-photo" src="{e(cover)}" width="640" height="427" alt="">',
-                          tabs=ed.anchor(parent,{"roe":"Вся икра","seafood":"Все морепродукты","fish":"Вся рыба"}[group],"market-tab")
-                               +'<a href="#choose" class="market-tab">Советы по выбору</a>')
-            fields["guide"]=fields["guide"].replace('<section ','<section id="choose" ',1)
+            fields['feature'],cover=ed.feature(key,products,crumbs)
+            fields.update(scope=f' data-collection="{key}" data-members="{" ".join(selected)}"',
+                          tabs=ed.anchor(parent,{"roe":"Вся икра","seafood":"Все морепродукты","fish":"Вся рыба"}[group],"market-tab"))
+            fields['guide']+=fields['explore']
+            fields['explore']=''
+        if key=='catalog':
+            fields['guide']=fields['explore']+fields['guide']
+            fields['explore']=''
+        if data:
             for field in ("preview","directory"):
                 fields[field]=fields[field].replace('.html">',f'.html?section={key}">')
         if group=="crayfish":
@@ -646,7 +655,10 @@ def build_catalog():
         fields["seotitle"]=e(seo[key]["title"])
         fields["meta"]=e(seo[key]["description"])
         fields["sorticon"]='<svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M7 20V4m-4 4 4-4 4 4m6-4v16m-4-4 4 4 4-4"/></svg>'
-        html=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template)
+        layout=template
+        if data:
+            layout=layout[:layout.index('<div class="market-mast')]+'@feature@'+layout[layout.index('@explore@'):]
+        html=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],layout)
         trail=[("index","Главная")]
         if group:trail.append(("catalog","Каталог"))
         if parent:trail.append((parent,pages[parent][0]))
@@ -656,14 +668,14 @@ def build_catalog():
     # Reuse the store's service navigation, mobile search and cart on editorial pages.
     shell=read("dostavka.html")
     header=shell.split('</head>')[1].split('<main id="main">')[0].replace(' aria-current="page"','')
-    footer=shell.split('</main>')[1]
+    footer=shell.split('</main>')[1].replace(' aria-current="page"','')
     for key,data in ed.GUIDES.items():
         story,trail,entity=ed.reading(key,products,seo,pages)
         head=template.split('<script src="catalog-cards.js')[0]
-        head=head.replace('@styles@',styles+extra_style).replace('@seotitle@',e(seo[key]["title"])).replace('@meta@',e(seo[key]["description"]))
+        head=head.replace('@styles@',styles+extra_style+(editorial_script if 'read-tool' in story else '')).replace('@seotitle@',e(seo[key]["title"])).replace('@meta@',e(seo[key]["description"]))
         head+=f'<script src="shop.js?v={revisions["shop"]}" defer></script></head>'
-        html=head+header+'<main id="main">'+story+ed.related(key)+'</main>'+footer
-        page=ld.inject(html,key,seo[key],"WebPage",trail,entity,products[data['items'][0]]['image'])
+        html=head+header+'<main id="main">'+story+ed.related(key,products)+'</main>'+footer
+        page=ld.inject(html,key,seo[key],"WebPage",trail,entity,ed.full_image(products['p'+str(data['cover'])]))
         (ROOT/(key+".html")).write_text(page,encoding="utf-8")
 
 build_catalog()
@@ -674,6 +686,10 @@ for path in ROOT.glob("*.html"):
     if path.name=="404.html":continue
     original=read(path)
     page=with_pricing(original)
+    page,count=re.subn(r'(?:<div class="fc-materials">.*?</nav></div>)?</footer>',
+                       lambda _:guide_footer()+"</footer>",page)
+    if count!=1:
+        raise ValueError(f"Expected one footer in {path}")
     if path.stem=="index":
         page,count=re.subn(r'(<div class="product-grid" id="product-grid">).*?</div>(?=\s*<noscript>)',
                            lambda m:m[1]+"\n"+home_products()+"\n</div>",page,flags=re.S)

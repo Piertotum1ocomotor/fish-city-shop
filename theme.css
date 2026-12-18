@@ -34,7 +34,6 @@ body.food-palette .fc-header a:focus-visible,body.food-palette .fc-header button
 body.food-palette .fc-header .fc-socials a:hover{background-color:var(--palette-hover)}
 body.food-palette .fc-menu-toggle{color:var(--palette-ink);background-color:transparent;border-color:var(--palette-line)}
 body.food-palette .fc-categories a{border-color:var(--palette-line-soft)}
-body.food-palette .fc-mobile-utility{background-color:var(--palette-hero);color:var(--palette-ink)}
 body.food-palette .hero-shell{background-color:var(--palette-hero);color:var(--palette-ink)}
 body.food-palette .headline{color:var(--palette-ink)}
 body.food-palette .hero-arrow{color:var(--palette-ink);border-color:var(--palette-line);background-color:#ffffff12}
@@ -193,10 +192,6 @@ body.food-palette .fc-header a[aria-current="page"] {
  .fc-menu-title{display:none}
  .fc-menu-symbol{width:19px;display:grid;gap:4px}
  .fc-menu-symbol:before,.fc-menu-symbol:after,.fc-menu-symbol i{content:"";height:2px;border-radius:2px;background:currentColor}
- .fc-header.fc-is-open .fc-menu-symbol{transform:none}
- .fc-is-open .fc-menu-symbol i{opacity:0}
- .fc-is-open .fc-menu-symbol:before{transform:translateY(6px) rotate(45deg)}
- .fc-is-open .fc-menu-symbol:after{transform:translateY(-6px) rotate(-45deg)}
  .fc-navigation .quick-search{display:flex;max-width:none;margin:4px 0}
  .fc-navigation .quick-search input{height:44px;font-size:16px}
  .fc-navigation .quick-search button{height:44px;width:44px}

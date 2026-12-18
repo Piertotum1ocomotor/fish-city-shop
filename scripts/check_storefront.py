@@ -39,6 +39,9 @@ for path in pages:
     assert unescape(re.search(r"<title>(.*?)</title>", html)[1]) == seo[path.stem]["title"], path
     descriptions = re.findall(r'<meta name="description" content="([^"]+)"', html)
     assert [unescape(value) for value in descriptions] == [seo[path.stem]["description"]], path
+    footer=html.split('class="fc-materials"')
+    assert len(footer)==2 and all(f'{slug}.html"' in footer[1].split('</footer>')[0] for slug in GUIDES),path
+    assert ('editorial.js?v=' in html) == ('data-picks=' in html or 'class="read-tool"' in html),path
     assert html.count('pricing.js?v=') == 1 and html.index("pricing.js?v=") < html.index("shop.js?v="), path
     if path.parent.name=="products":
         assert 'id="purchase-options" disabled' in html
@@ -125,6 +128,7 @@ for path in pages:
         else:
             assert "offers" not in product, path
     elif key in GUIDES:
+        assert 'href="dostavka.html" aria-current="page"' not in html,path
         article = graph["Article"]
         assert article["headline"]==heading and article["url"]==url(key),path
         assert article["@id"]==page["mainEntity"]["@id"],path
@@ -140,6 +144,9 @@ for path in pages:
             targets=set(members(key,by_id))
             assert targets and set(re.search(r'data-members="([^"]+)"',html)[1].split())==targets,path
             assert f'data-collection="{key}"' in html,path
+            picks=json.loads(unescape(re.search(r'data-picks="([^"]+)"',html)[1]))
+            assert [item['sku'] for item in picks] == ['p'+str(n) for row in COLLECTIONS[key]['skus'] for n in row],path
+            assert all(item['sku'] in targets and item['link'].startswith('products/'+item['sku']+'.html?section='+key+'&') for item in picks),path
         directory=html.split('class="product-directory wrap"')[1].split("</section>")[0]
         assert sorted(targets)==sorted(re.findall(r'href="products/([pu]\d+)\.html(?:\?section=[a-z-]+)?"',directory)),path
         entries = graph["ItemList"]["itemListElement"]

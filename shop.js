@@ -1183,6 +1183,11 @@
     for (const link of orderLinks) link.setAttribute('aria-label', 'Корзина, позиций: ' + count);
 
     for (const control of document.querySelectorAll('[data-card-order-product]')) updateCardOrder(control);
+    for (const control of document.querySelectorAll('[data-fast-buy]')) {
+      const id = control.dataset.fastBuy;
+      control.hidden = !productFor(id)?.available;
+      control.textContent = order.has(id) ? 'Открыть корзину' : 'В корзину';
+    }
   }
 
   function rangeLabel([low,high]) {
@@ -1904,7 +1909,19 @@
     if (hasOrder) {
       order = readOrder();
       updateOrderMarkers();
+      document.addEventListener('fishcity:pick', updateOrderMarkers);
       document.addEventListener('click', event => {
+        const fast = event.target.closest('[data-fast-buy]');
+        if (fast) {
+          const id = fast.dataset.fastBuy;
+          const product = productFor(id);
+          if (!product?.available || !inCollection(id)) return;
+          const count = readQuantity(fast.dataset.count, countUnit(product));
+          if (count === null) return;
+          if (order.has(id)) openOrder(fast);
+          else setOrderQuantity(id, count);
+          return;
+        }
         const control = event.target.closest('[data-add-item]');
         if (!control) return;
         const product = productFor(control.dataset.addItem);

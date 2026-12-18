@@ -1,5 +1,56 @@
 .fc-header{background:#fff;color:#052b72;font-family:Manrope,Arial,sans-serif;position:relative;z-index:10}.fc-header *{box-sizing:border-box}.fc-wrap{width:min(1320px,calc(100% - 80px));margin-inline:auto}.fc-header a{color:inherit;text-decoration:none}.fc-header button{font:inherit;cursor:pointer}.fc-utility{background:#052b72;color:#fff}.fc-utility-inner,.fc-contact,.fc-socials,.fc-utility-links{display:flex;align-items:center}.fc-utility-inner{justify-content:space-between;min-height:44px;gap:20px}.fc-utility-links{gap:26px;font-size:14px}.fc-utility-links a{padding-block:10px}.fc-contact{gap:23px}.fc-phone{font-size:18px;font-weight:800;white-space:nowrap;letter-spacing:-.025em}.fc-socials{gap:4px}.fc-socials a{display:flex;align-items:center;justify-content:center;width:38px;height:38px}.fc-socials svg{width:21px;height:21px;display:block}.fc-primary{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:28px;min-height:86px}.fc-brand{display:flex;align-items:center;gap:9px;white-space:nowrap}.fc-brand img{width:54px;height:auto;display:block}.fc-brand>span{font-size:29px;font-weight:800;letter-spacing:-.06em;line-height:1}.fc-navigation{grid-column:2;grid-row:1;min-width:0}.fc-categories{display:flex;align-items:center;justify-content:center;gap:23px}.fc-categories a{font-size:14px;font-weight:700;line-height:1.25;padding-block:20px;max-width:120px}.fc-header .order-open{grid-column:3;grid-row:1;display:flex;align-items:center;justify-content:center;gap:10px;background:#052b72;color:white;border:0;border-radius:30px;padding:12px 17px;min-height:46px;font-size:14px;font-weight:800;white-space:nowrap}.fc-header #order-count{display:inline-flex;align-items:center;justify-content:center;min-width:23px;height:23px;padding-inline:5px;border-radius:50%;background:white;color:#052b72;font-size:12px}.fc-menu-toggle,.fc-mobile-utility{display:none}.fc-header a:hover{text-decoration:underline;text-underline-offset:5px}.fc-header .fc-brand:hover{text-decoration:none}.fc-header a:focus-visible,.fc-header button:focus-visible{outline:3px solid white;outline-offset:2px;box-shadow:0 0 0 5px #052b72}.fc-header .fc-socials a:hover{background:#ffffff20;border-radius:50%}
 @media(max-width:1200px){.fc-wrap{width:calc(100% - 48px)}.fc-primary{gap:20px}.fc-categories{gap:15px}.fc-brand>span{font-size:25px}.fc-brand img{width:45px}.fc-categories a{font-size:14px}.fc-utility-links{gap:20px}}
-@media(max-width:1000px){.fc-wrap{width:calc(100% - 32px)}.fc-utility-links{display:none}.fc-utility-inner{min-height:44px}.fc-contact{width:100%;justify-content:space-between;gap:10px}.fc-phone{font-size:17px}.fc-socials a{width:44px;height:44px}.fc-primary{grid-template-columns:1fr auto;gap:0 16px;min-height:0;padding-block:13px}.fc-brand{grid-column:1;grid-row:1}.fc-brand img{width:45px}.fc-brand>span{font-size:27px}.fc-header .order-open{grid-column:2;grid-row:1;min-height:44px;padding:10px 14px;gap:7px}.fc-menu-toggle{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;grid-row:2;width:100%;margin-top:12px;min-height:44px;border:1px solid #052b72;border-radius:0;background:transparent;color:#052b72;padding:10px 14px;font-size:14px;font-weight:800}.fc-menu-symbol{font-size:24px;line-height:1}.fc-navigation{display:none;grid-column:1/-1;grid-row:3;padding-block:8px 0}.fc-header.fc-is-open .fc-navigation{display:block}.fc-header.fc-is-open .fc-menu-symbol{transform:rotate(45deg)}.fc-categories{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;align-items:stretch}.fc-categories a{display:flex;align-items:center;min-height:50px;padding:12px 0;border-bottom:1px solid #052b7225;max-width:none;font-size:14px}.fc-mobile-utility{display:grid;grid-template-columns:1fr 1fr;gap:0 20px;margin-top:13px;background:#f0f6fc;padding:8px 14px}.fc-mobile-utility a{min-height:44px;display:flex;align-items:center;font-size:14px;font-weight:600}}
-@media(max-width:350px){.fc-brand img{width:38px}.fc-brand>span{font-size:24px}.fc-brand{gap:7px}.fc-header .order-open{padding:10px 12px}.fc-primary{gap:0 10px}.fc-phone{font-size:16px}.fc-socials a{width:42px}.fc-categories{gap:0 14px}}
+@media(max-width:1000px){.fc-wrap{width:calc(100% - 32px)}.fc-utility-links{display:none}.fc-utility-inner{min-height:44px}.fc-contact{width:100%;justify-content:space-between;gap:10px}.fc-phone{font-size:17px}.fc-socials a{width:44px;height:44px}.fc-primary{grid-template-columns:1fr auto;gap:0 16px;min-height:0;padding-block:13px}.fc-brand{grid-column:1;grid-row:1}.fc-brand img{width:45px}.fc-brand>span{font-size:27px}.fc-header .order-open{grid-column:2;grid-row:1;min-height:44px;padding:10px 14px;gap:7px}.fc-menu-toggle{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;grid-row:2;width:100%;margin-top:12px;min-height:44px;border:1px solid #052b72;border-radius:0;background:transparent;color:#052b72;padding:10px 14px;font-size:14px;font-weight:800}.fc-menu-symbol{font-size:24px;line-height:1}.fc-navigation{display:none}}
+@media(max-width:350px){.fc-brand img{width:38px}.fc-brand>span{font-size:24px}.fc-brand{gap:7px}.fc-header .order-open{padding:10px 12px}.fc-primary{gap:0 10px}.fc-phone{font-size:16px}.fc-socials a{width:42px}}
 @media(prefers-reduced-motion:reduce){.fc-header *{scroll-behavior:auto;transition:none!important}}
+
+/* The catalogue, services and product templates share a single mobile panel. */
+html:has(.fc-drawer[open]){overflow:hidden}
+dialog.fc-drawer{
+  margin:0 0 0 auto;inset:0;width:min(100%,420px);max-width:100%;
+  height:100vh;height:100dvh;max-height:100%;border:0;border-radius:0;padding:0;overflow:hidden;
+  color:#182b34;background:white;font:500 16px/1.35 Manrope,Arial,sans-serif;
+}
+.fc-drawer[open]{display:flex;flex-direction:column}
+.fc-drawer::backdrop{background:#10283880}
+.fc-drawer-head{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;border-bottom:1px solid #d7e2e7}
+.fc-drawer-head h2,.fc-materials h2{
+  margin:0;font:800 21px/1.3 Manrope,Arial,sans-serif;letter-spacing:-.03em;text-transform:none;color:#052b72;
+}
+.fc-drawer-head button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:#e2f6fc;color:#052b72;cursor:pointer}
+.fc-drawer .fc-navigation{
+  display:block;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px calc(24px + env(safe-area-inset-bottom));
+}
+.fc-drawer nav{display:block}
+.fc-drawer nav :is(a,button){
+  display:flex;align-items:center;min-height:44px;width:100%;max-width:none;padding:9px 0;
+  font:600 16px/1.35 Manrope,Arial,sans-serif;border:0;color:inherit;text-align:left;
+}
+.fc-drawer .fc-navigation .fc-categories a{font-size:16px;font-weight:800}
+.fc-drawer .fc-categories a::after{
+  content:"";width:7px;height:7px;transform:rotate(45deg);margin:0 5px 0 auto;
+  border:solid #54707f;border-width:2px 2px 0 0;
+}
+.fc-drawer .fc-navigation .fc-categories a:first-child{
+  background:#052b72;color:white;border-radius:24px;padding:12px 18px;min-height:48px;margin-bottom:8px;
+}
+.fc-drawer .fc-navigation .fc-categories a:first-child[aria-current]{text-decoration-color:currentColor}
+.fc-drawer .fc-categories a:first-child::after{border-color:white}
+.fc-drawer .fc-mobile-utility{border-top:1px solid #d7e2e7;margin-top:12px;padding-top:18px}
+.fc-drawer strong{display:block;color:#052b72;font-weight:800;font-size:18px;margin-bottom:5px}
+.fc-drawer:not(.fc-search-only) .quick-search,.fc-search-only nav{display:none}
+dialog.fc-search-only{height:auto;bottom:auto}
+.fc-drawer .fc-navigation :is(a,button):focus-visible,.fc-drawer .fc-drawer-head button:focus-visible{outline:3px solid #087ca4;outline-offset:2px;box-shadow:none}
+
+.fc-materials{width:min(1240px,91%);margin:auto;border-top:1px solid #052b7230;padding-top:22px}
+.shop-footer .fc-materials{margin-top:24px;border-color:#ffffff50}
+.shop-footer .fc-materials :is(h2,a){color:inherit}
+footer .fc-materials nav,.market-page .shop-footer .fc-materials nav{
+  display:flex;flex-wrap:wrap;gap:0 32px;margin:8px 0 0;font:700 15px/1.4 Manrope,Arial,sans-serif;
+}
+.fc-materials a{display:flex;align-items:center;min-height:44px;color:#052b72}
+.fc-materials a:hover{text-decoration:underline;text-underline-offset:4px}
+footer .fc-materials:has(+.legal){padding-bottom:16px}
+@media(max-width:760px){
+  footer .fc-materials nav,.market-page .shop-footer .fc-materials nav{flex-direction:column;align-items:start}
+}
