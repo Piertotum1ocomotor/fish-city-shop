@@ -1,5 +1,6 @@
 """Regenerate all static product pages from the Fish City catalogue. Python 3.10+."""
 import structured_data as ld
+import editorial as ed
 import hashlib
 import json
 import re
@@ -457,7 +458,11 @@ def build(p):
     crumbs=f'<a href="../{route}.html">{category}</a><span>{e(name)}</span>'
     price='<div class="unit unavailable">Временно нет в продаже</div>'
     if p["available"]:
-        price=f'<div class="unit"><strong id="rate">{money(p["price"])}</strong><span>/ {p["unit"]}</span></div>'
+        unit = f'<span>/ {p["unit"]}</span>'
+        if group == "roe":
+            grams = int(p["format"].removesuffix(" г"))
+            unit = f'<span>за банку</span><span>{money(p["price"]*100/grams)} за 100 г</span>'
+        price=f'<div class="unit"><strong id="rate">{money(p["price"])}</strong>{unit}</div>'
     photos,dots=photo_list(p,group,cray)
     pickup='<p><b>Самовывоз</b> — Минск, ул. Киевская, 12, пн–сб с 9:00 до 19:30. Заранее согласуйте время и уточните, можно ли забрать варёных раков или заказ со специями.</p>' if cray else ""
     shipping=detail("truck","Доставка и самовывоз" if cray else "Доставка",'<p id="delivery-note">В пределах МКАД — до 2 часов с оформления заказа. Точное время согласуем по телефону. Оплата при получении наличными или картой.</p>'+pickup+'<p><button class="text" data-open="delivery">Выбрать город доставки</button></p>','<span id="shipping-price">от 15 BYN</span>')
@@ -505,10 +510,10 @@ def listing(p):
     if key in ("p67","p68","p69","p70"):hint=facts(p).get("Состав","").replace("/",", ").capitalize()
     return dict(name=name,variant=label,family=family[0] if family else key,hint=hint)
 
-def product_directory(cards, group="", prep=""):
+def product_directory(cards, group="", prep="", selection=None):
     """Expose every available size in its section, independently of JS filters."""
     buckets = {}
-    for key,p in products.items():
+    for key,p in (products if selection is None else selection).items():
         item_group = categories[p["category"]]["group"]
         if not p["available"] or (group and item_group != group):
             continue
@@ -549,6 +554,23 @@ def preview_path(source):
     small=source.replace("assets/photos/", "assets/small/photos/").replace(".jpg",".webp")
     return small if (ROOT/small).is_file() else source
 
+def home_products():
+    # Keep the calculator anchor stable while the carousel fetches its data.
+    cards=[]
+    for key,category in (("p7","Варёные раки"), ("p35","Охлаждённая рыба"), ("p122","Креветки"), ("p78","Икра")):
+        item=products.get(key)
+        if not item or not item["available"]:
+            continue
+        title=e(item["title"])
+        price=f'{item["price"]:.2f}'.replace(".",",")
+        cards.append(
+            f'<a class="product" href="products/{key}.html"><div class="product-photo">'
+            f'<img src="{e(preview_path(item["image"]))}" alt="{title}" width="{item["imageWidth"]}" height="{item["imageHeight"]}" loading="lazy"></div>'
+            f'<span class="product-category">{category}</span><h3>{title}</h3>'
+            f'<p class="product-price">{price} BYN <small>/ {e(item["unit"])}</small></p>'
+            '<span class="text-link">Выбрать продукт</span></a>')
+    return "\n".join(cards)
+
 def build_catalog():
     tabs=json.loads(read("scripts/catalog-tabs.json"))
     cards={key:listing(p) for key,p in products.items()}
@@ -566,17 +588,25 @@ def build_catalog():
         "podarochnye-nabory":("Подарочные наборы", "gifts", "", ["crayfish-single","crab-cutout"])
     }
     copy=json.loads(read("scripts/catalog-copy.json"))
+    for key,data in ed.COLLECTIONS.items():
+        pages[key]=(data["label"],pages[data["parent"]][1],"",[])
+        copy[key]={"guide":ed.selection_guide(key,products)}
     template=read("scripts/catalog.html")
     styles="\n".join(f'<link rel="stylesheet" href="{css}.css?v={revision(css+".css")}">' for css in ["style","header","shop","theme","checkout","market"])
+    extra_style=f'<link rel="stylesheet" href="editorial.css?v={revision("editorial.css")}">'
     navitems=["catalog","raki","ryba","krevetki","moreprodukty","ikra","podarochnye-nabory"]
     for key,(name,group,prep,art) in pages.items():
+        data=ed.COLLECTIONS.get(key)
+        parent=data['parent'] if data else 'raki' if prep else None
+        selected=ed.members(key,products) if data else products
+        assert selected, key
         nav=""
         for link in navitems:
-            here=' aria-current="page"' if link==key else ' aria-current="location"' if prep and link=="raki" else ''
+            here=' aria-current="page"' if link==key else ' aria-current="location"' if link==parent else ''
             label="Наборы" if link=="podarochnye-nabory" else pages[link][0]
             nav+=f'<a href="{link}.html"{here}>{label}</a>'
         crumbs='<a href="catalog.html">Каталог</a>' if group else ""
-        if prep:crumbs+='<a href="raki.html">Раки</a>'
+        if parent:crumbs+=ed.anchor(parent,pages[parent][0])
         crumbs+=f'<span aria-current="page">{name}</span>'
         calc=read("scripts/portions.html") if key=="raki" else ""
         images=""
@@ -590,11 +620,25 @@ def build_catalog():
                     cards=revision("catalog-cards.js"),finder=revision("catalog-search.js"),calculator=calc,art=images,artclass="art-"+(group or "all"),
                     bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),heart=icon("heart"),
                     search=icon("search"),placeholder="Поиск в разделе" if group else "Поиск по каталогу",**copy[key])
-        items=ld.listing(key,group,prep,products,categories,cards)
+        fields.update(explore=ed.related(key),scope="",lead="",modifier="")
+        if fields["explore"] or data:
+            fields["styles"]+=extra_style
+        items=ld.listing(key,group,prep,selected,categories,cards)
         fields["tabs"]="".join(f'<span class="market-tab">{e(label)}</span>' for _,label in tabs[group])
         fields["preview"]=preview(items,cards,group)
         fields["layout"]=("comparison" if prep else "crayfish") if group=="crayfish" else "standard"
-        fields["directory"]=product_directory(cards, group, prep)
+        fields["directory"]=product_directory(cards, group, prep, selected)
+        cover=None
+        if data:
+            cover=products[data['items'][0]]['image']
+            fields.update(title=e(data["heading"]),lead=f'<p>{e(data["lead"])}</p>',modifier=" fc-collection",
+                          scope=f' data-collection="{key}" data-members="{" ".join(selected)}"',
+                          art=f'<img class="selection-photo" src="{e(cover)}" width="640" height="427" alt="">',
+                          tabs=ed.anchor(parent,{"roe":"Вся икра","seafood":"Все морепродукты","fish":"Вся рыба"}[group],"market-tab")
+                               +'<a href="#choose" class="market-tab">Советы по выбору</a>')
+            fields["guide"]=fields["guide"].replace('<section ','<section id="choose" ',1)
+            for field in ("preview","directory"):
+                fields[field]=fields[field].replace('.html">',f'.html?section={key}">')
         if group=="crayfish":
             fields["directory"]='<nav class="cray-links wrap" aria-label="Другие разделы раков"><a href="raki.html">Все раки</a><a href="varenye-raki.html">Варёные раки</a><a href="zhivye-raki.html">Живые раки</a></nav>'+fields["directory"]
         if key=="raki":
@@ -605,9 +649,22 @@ def build_catalog():
         html=re.sub(r"@([a-z]+)@",lambda m:fields[m[1]],template)
         trail=[("index","Главная")]
         if group:trail.append(("catalog","Каталог"))
-        if prep:trail.append(("raki","Раки"))
+        if parent:trail.append((parent,pages[parent][0]))
         trail.append((key,name))
-        (ROOT/(key+".html")).write_text(ld.inject(html,key,seo[key],"CollectionPage",trail,items),encoding="utf-8")
+        (ROOT/(key+".html")).write_text(ld.inject(html,key,seo[key],"CollectionPage",trail,items,cover),encoding="utf-8")
+
+    # Reuse the store's service navigation, mobile search and cart on editorial pages.
+    shell=read("dostavka.html")
+    header=shell.split('</head>')[1].split('<main id="main">')[0].replace(' aria-current="page"','')
+    footer=shell.split('</main>')[1]
+    for key,data in ed.GUIDES.items():
+        story,trail,entity=ed.reading(key,products,seo,pages)
+        head=template.split('<script src="catalog-cards.js')[0]
+        head=head.replace('@styles@',styles+extra_style).replace('@seotitle@',e(seo[key]["title"])).replace('@meta@',e(seo[key]["description"]))
+        head+=f'<script src="shop.js?v={revisions["shop"]}" defer></script></head>'
+        html=head+header+'<main id="main">'+story+ed.related(key)+'</main>'+footer
+        page=ld.inject(html,key,seo[key],"WebPage",trail,entity,products[data['items'][0]]['image'])
+        (ROOT/(key+".html")).write_text(page,encoding="utf-8")
 
 build_catalog()
 
@@ -618,6 +675,10 @@ for path in ROOT.glob("*.html"):
     original=read(path)
     page=with_pricing(original)
     if path.stem=="index":
+        page,count=re.subn(r'(<div class="product-grid" id="product-grid">).*?</div>(?=\s*<noscript>)',
+                           lambda m:m[1]+"\n"+home_products()+"\n</div>",page,flags=re.S)
+        if count!=1:
+            raise ValueError("Expected a single featured product grid on the home page")
         rates=[p["price"] for p in products.values() if p["available"] and p["category"]=="raki" and p["format"]=="Варёные"]
         caption=("От "+money(min(rates))+"/кг. " if rates else "")+"Варим с укропом и сушёным апельсином."
         page=re.sub(r'(<p data-hero-caption="0"[^>]*>).*?</p>',lambda m:m[1]+caption+"</p>",page)

@@ -185,34 +185,14 @@ motionPreference.addEventListener('change',()=>{
  heroRun++;clearTimeout(heroMetaTimer);heroEffects.forEach(effect=>effect.cancel());heroEffects=[];heroTransition=false;hero.removeAttribute('aria-busy');settleHero(availableHero(requestedScene),false);
  orbitEffects.forEach(effect=>effect.cancel());
 });
-const categoryNames={raki:'Варёные раки','ohlazhdennaya-ryba':'Охлаждённая рыба',krevetki:'Креветки',ikra:'Икра'};
 function displayCatalog({products}){
  if(allProducts===products)return;
  catalogFailed=false;
  allProducts=products;
  renderOrbitProducts(orbitIndex);
- const ids=['p7','p35','p122','p78'],grid=document.getElementById('product-grid');
- grid.replaceChildren();
- for(const id of ids){
- const p=products.find(p=>p.id===id);if(!p?.available)continue;
- const a=document.createElement('a');a.className='product';a.href=BASE+'products/'+p.id+'.html';
- const photo=document.createElement('div');photo.className='product-photo';
- const img=document.createElement('img');img.src=p.image.replace('assets/photos/','assets/small/photos/');img.alt=p.title;img.width=p.imageWidth;img.height=p.imageHeight;img.loading='lazy';photo.append(img);
- const category=document.createElement('span');category.className='product-category';category.textContent=categoryNames[p.category]||'Fish City';
- const title=document.createElement('h3');title.textContent=p.title;
- const price=document.createElement('p');price.className='product-price';price.textContent=new Intl.NumberFormat('ru-BY',{minimumFractionDigits:2,maximumFractionDigits:2}).format(p.price)+' BYN ';
- const unit=document.createElement('small');unit.textContent='/ '+p.unit;price.append(unit);
- const link=document.createElement('span');link.className='text-link';link.textContent='Выбрать продукт';
- a.append(photo,category,title,price,link);grid.append(a);
- }
 }
 document.addEventListener('fishcity:catalog',event=>displayCatalog(event.detail));
 window.loadFishCatalog().then(displayCatalog).catch(()=>{
  catalogFailed=true;
  renderOrbitProducts(orbitIndex);
- const link=document.createElement('a');
- link.className='button navy';
- link.href=BASE+'catalog.html';
- link.textContent='Открыть товары в каталоге';
- document.getElementById('product-grid').replaceChildren(link);
 });

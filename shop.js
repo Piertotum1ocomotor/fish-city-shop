@@ -31,6 +31,13 @@
   const sizesPage = Boolean(catalog?.dataset.catalogPreparation);
   const defaultGroup = catalog?.dataset.catalogGroup || '';
   const defaultPreparation = catalog?.dataset.catalogPreparation || '';
+  const collections = {
+    'krasnaya-ikra':'Красная икра', 'chernaya-ikra':'Чёрная икра', forel:'Форель',
+    kraby:'Крабы', 'stejki-i-file':'Стейки и филе', 'zhivaya-ryba':'Живая рыба'
+  };
+  const collection = catalog?.dataset.collection || '';
+  const members = new Set((catalog?.dataset.members || '').split(/\s+/));
+  const inCollection = id => !collection || members.has(id);
   const zoneKey = 'fish-city-shop-zone';
   const zones = {
     minsk: { label: 'Минск в пределах МКАД', fee: 15, payment: 'При получении наличными или картой', copy: 'В пределах МКАД — до 2 часов с оформления заказа. Точное время согласуем по телефону. Оплата при получении наличными или картой.' },
@@ -129,7 +136,7 @@
     return next;
   }
   function canonicalSection(params) {
-    if (!defaultGroup) return false;
+    if (!defaultGroup || collection) return false;
     // Calculations shared before the direct product links were introduced.
     const guests=Number(params.get('guests')), meal=params.get('meal');
     if (defaultPreparation==='boiled' && selectedWeight && Number.isInteger(guests) && guests<=999 &&
@@ -229,7 +236,7 @@
       label.textContent = priceLabel(product);
     } else {
       label.append(node('strong', '', currency.format(product.price) + ' BYN'));
-      if (product.unit) label.append(node('span', '', ' / ' + product.unit));
+      if (product.unit) label.append(node('span', '', product.category==='ikra' ? ' за банку' : ' / ' + product.unit));
     }
     return label;
   }
@@ -395,7 +402,8 @@
     cooked:p=>/вар[её]но-морож/i.test(p.title),breaded:p=>/панировк/i.test(p.title),
     raki:p=>/рак(?:ами|ов)/i.test(p.title),crab:p=>/краб/i.test(p.title),caviar:p=>/икр/i.test(p.title)
   };
-  let findProducts;
+  // Scope search and rendering together. The cart still needs the full products map.
+  let catalogItems = [], findProducts;
   let searchWeight=null;
   // null means browsing. An explicitly submitted blank search is the empty string.
   let submittedQuery=null;
@@ -428,11 +436,11 @@
     const cost=wholePrice(p);
     return cost!==null&&cost<=Number(fishLimit)*100;
   }
-  const allowsBudget=()=>group==='fish'&&!['stejki-i-file','holodnoe-kopchenie'].includes(categoryId);
+  const allowsBudget=()=>group==='fish'&&(!collection||catalogItems.some(p=>wholePrice(p)!==null))&&!['stejki-i-file','holodnoe-kopchenie'].includes(categoryId);
   function availableMeals(){
     return (menus[group]||[]).filter(key=>meals[key][1].some(n=>{
       const p=productFor('p'+n);
-      return p?.available && categories.get(p.category).group===group &&
+      return p?.available && inCollection(p.id) && categories.get(p.category).group===group &&
         (!categoryId||categoryId===p.category) && (!quick||specific[quick](p));
     }));
   }
@@ -614,7 +622,7 @@
   function activeFilters(){
     showMenu();
     const selected=preparation||quick||categoryId;
-    highlightTabs(byId('quick-options'),defaultGroup?selected:group);
+    if(!collection)highlightTabs(byId('quick-options'),defaultGroup?selected:group);
     highlightTabs(byId('quick-types'),selected);
     const tags=byId('filter-tags');
     tags.replaceChildren();
@@ -623,8 +631,9 @@
       b.setAttribute('aria-label','Снять фильтр · '+label);b.append(symbol('close'));tags.append(b);
     }
     // Old bookmarks can include restrictions no longer offered in the toolbar.
-    if(categoryId&&!quickSets[group]?.some(([k])=>k===categoryId))
+    if(categoryId&&(collection||!quickSets[group]?.some(([k])=>k===categoryId)))
       chip(categories.get(categoryId).title,()=>categoryId='');
+    if(collection&&quick)chip(quickSets[group].find(([k])=>k===quick)[1],()=>quick='');
     if(mealFilter)chip(meals[mealFilter][0],()=>mealFilter='');
     if(fishLimit)chip('До '+fishLimit+' BYN за рыбу',()=>fishLimit='');
     if(measure)chip('За '+measure,()=>measure='');
@@ -637,7 +646,7 @@
     reset.hidden=!(group!==defaultGroup||preparation!==defaultPreparation||categoryId||submittedQuery!==null||quick||tags.childElementCount);
   }
   function wireFacets(){
-    quickButtons();
+    if(!collection)quickButtons();
     byId('only-saved').onclick=()=>{onlySaved=!onlySaved;dismissBlankSearch();updateFilters()};
     const modal=byId('market-weight');
     modal.querySelector('.dismiss').onclick=()=>modal.close();
@@ -681,7 +690,7 @@
     const m=(p.format||p.title).match(/(\d+(?:[.,]\d+)?)\s*(кг|г)(?![а-я])/i);
     if(!m||!p.available||!(p.category==='ikra'||p.unit==='упак.'))return '';
     const grams=Number(m[1].replace(',','.'))*(m[2]==='кг'?1000:1);
-    return grams&&grams!==100 ? currency.format(p.price*100/grams)+' BYN за 100 г' : '';
+    return grams&&(p.category==='ikra'||grams!==100) ? currency.format(p.price*100/grams)+' BYN за 100 г' : '';
   }
   function describe(p,many){
     const info=listing(p);
@@ -722,7 +731,7 @@
   }
   function cardContext(){
     const params=currentFilters();
-    if(defaultGroup)params.section=groupPage(defaultGroup,defaultPreparation);
+    if(defaultGroup)params.section=collection||groupPage(defaultGroup,defaultPreparation);
     return params;
   }
   function priceAndAction(p){
@@ -885,7 +894,7 @@
 
   function readFilters() {
     const params = new URL(location.href).searchParams;
-    const requestedGroup = params.has('group') ? params.get('group') : catalog.dataset.catalogGroup || '';
+    const requestedGroup = collection ? defaultGroup : params.get('group') ?? defaultGroup;
     const requestedCategory = params.get('category') || '';
     group = groups.has(requestedGroup) ? requestedGroup : '';
     const requestedPreparation = params.has('preparation') ? params.get('preparation') : requestedGroup === catalog.dataset.catalogGroup ? catalog.dataset.catalogPreparation || '' : '';
@@ -949,7 +958,7 @@
     const query=findProducts(submittedQuery||'');
     const searching=submittedQuery!==null;
     searchWeight=query.weight;
-    const found=Array.from(products.values()).filter(p=>!searching||query.scores.has(p.id));
+    const found=catalogItems.filter(p=>!searching||query.scores.has(p.id));
     const base=found.filter(inScope);
     const scoped=base.filter(matchesMeal);
     matches=scoped.filter(p=>showUnavailable||p.available);
@@ -978,7 +987,7 @@
     activeFilters();
     const canBuy=matches.some(p=>p.available);
     const blocked=!canBuy&&(mealFilter||fishLimit)&&(!searching||base.some(p=>p.available));
-    const elsewhere=searching&&!canBuy&&!blocked&&found.some(p=>p.available);
+    const elsewhere=!collection&&searching&&!canBuy&&!blocked&&found.some(p=>p.available);
     let message='';
     if (!canBuy) {
       if(blocked)message='Нет подходящих вариантов. Измените выбор или снимите фильтр.';
@@ -1046,7 +1055,7 @@
         }
       }catch{}
       section.replaceChildren();
-      ids=ids.filter(id=>id!==current).slice(0,4);
+      ids=ids.filter(id=>id!==current&&inCollection(id)).slice(0,4);
       section.hidden=!ids.length;
       if(!ids.length)return;
       const top=node('div','recent-heading'),title=node('h2','','Вы смотрели');
@@ -1059,7 +1068,7 @@
       top.append(title,clear);
       const list=node('div','recent-items');
       for(const id of ids){
-        const p=productFor(id),link=productLink('recent-card',p,'');
+        const p=productFor(id),link=productLink('recent-card',p,'',collection?cardContext():null);
         const info=window.fishCityCards?.[id];
         const name=info?[info.name,info.variant].filter(Boolean).join(' · '):itemTitle(p);
         link.append(imageFor(p,'recent-image',true),node('strong','',name),node('span','',priceLabel(p)));
@@ -1083,7 +1092,15 @@
     if (!here.searchParams.has('q') && selectedWeight && isWeighedCrayfish(productFor(productPage.dataset.productPurchase))) back.searchParams.set('weight', selectedWeight);
     if (here.searchParams.has('section')) {
       const page = here.searchParams.get('section');
-      if ([...Object.values(routes),'varenye-raki','zhivye-raki'].includes(page)) back.pathname = new URL(page + '.html',siteRoot).pathname;
+      if (Object.hasOwn(collections, page)) {
+        back.pathname = new URL(page + '.html',siteRoot).pathname;
+        back.searchParams.set('variant',productPage.dataset.productPurchase);
+        returnLink.textContent = collections[page];
+        returnLink.parentElement.classList.add('collection-trail');
+        returnLink.nextElementSibling.after(returnLink);
+      } else if ([...Object.values(routes),'varenye-raki','zhivye-raki'].includes(page)) {
+        back.pathname = new URL(page + '.html',siteRoot).pathname;
+      }
     }
     returnLink.href = back.href;
 
@@ -1859,7 +1876,10 @@
         if(catalog)item.searchIndex=fishCitySearch.index(item,listing(item),entry.group);
         return [item.id,item];
       }));
-      if(catalog)findProducts=fishCitySearch.compile(Array.from(products.values()));
+      if(catalog){
+        catalogItems=Array.from(products.values()).filter(p=>inCollection(p.id));
+        findProducts=fishCitySearch.compile(catalogItems);
+      }
       if (!products.size || productPage && !productFor(productPage.dataset.productPurchase)) throw new Error('Missing products');
       return data;
     } finally {
@@ -1872,8 +1892,8 @@
       readFilters();
       const url = new URL(location.href);
       const legacyProduct = productFor(url.searchParams.get('product'));
-      if (legacyProduct) {
-        location.replace(productUrl(legacyProduct.id, currentFilters()));
+      if (legacyProduct && inCollection(legacyProduct.id)) {
+        location.replace(productUrl(legacyProduct.id, cardContext()));
         return;
       }
       if (url.searchParams.has('product')) {
@@ -1903,7 +1923,8 @@
     readFavorites();
     window.addEventListener('pageshow',event=>{if(event.persisted){readFavorites();render()}});
     const previousPosition = catalogPosition();
-    if(previousPosition&&products.has(previousPosition.product))selections.set(listing(productFor(previousPosition.product)).family,previousPosition.product);
+    const variant = previousPosition?.product || (collection && new URL(location.href).searchParams.get('variant'));
+    if(products.has(variant)&&inCollection(variant))selections.set(listing(productFor(variant)).family,variant);
     if (previousPosition) shown = previousPosition.shown;
     wireCatalogInteractions();
     render();

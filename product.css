@@ -342,3 +342,8 @@ a.size{text-decoration:none;color:inherit;text-align:center}
   .food-hint,#plan-desc{font-size:.82rem}
   .guest-step button{min-width:36px}
 }
+
+/* Collection return link and price per 100 g. */
+.crumbs.collection-trail{display:flex}
+.unit:has(span+span){flex-wrap:wrap}
+.unit span+span{flex-basis:100%;font-size:.93rem}

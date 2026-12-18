@@ -41,16 +41,17 @@
   </div>
 </header>
 <main id="main">
-  <div class="market-mast">
+  <div class="market-mast@modifier@">
     <div class="market-wrap mast-inner">
       <div class="mast-copy">
         <nav aria-label="Хлебные крошки" class="market-crumbs"><a href="index.html">Главная</a>@crumbs@</nav>
-        <div class="mast-title"><h1 id="catalog-title">@title@</h1></div>
+        <div class="mast-title"><h1 id="catalog-title">@title@</h1></div>@lead@
       </div>
       <div class="mast-art @artclass@" aria-hidden="true">@art@</div>
     </div>
   </div>
-  <section class="market-wrap market-list" id="catalog" data-catalog-group="@group@" data-catalog-preparation="@prep@" aria-labelledby="catalog-title">
+@explore@
+  <section class="market-wrap market-list" id="catalog"@scope@ data-catalog-group="@group@" data-catalog-preparation="@prep@" aria-labelledby="catalog-title">
     <div class="catalog-heading"></div>
     <div id="catalog-controls">
       <div class="market-bar" inert>

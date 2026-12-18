@@ -5,6 +5,7 @@ from pathlib import Path
 from structured_data import BASE, url
 from xml.etree import ElementTree as ET
 import os
+from editorial import COLLECTIONS, GUIDES, members
 
 root = Path(__file__).resolve().parents[1]
 pages = sorted(set(root.glob("*.html"))-{root/"404.html"}) + sorted((root / "products").glob("*.html"))
@@ -41,6 +42,8 @@ for path in pages:
     assert html.count('pricing.js?v=') == 1 and html.index("pricing.js?v=") < html.index("shop.js?v="), path
     if path.parent.name=="products":
         assert 'id="purchase-options" disabled' in html
+    elif path.stem in GUIDES:
+        assert '<article class="fc-story">' in html,path
     elif path.stem not in ("index","dostavka","oplata","kontakty"):
         assert 'class="preview-card" href="products/' in html and 'id="request-phone"' not in html
     # Beside the text wordmark only the standalone fish symbol should appear.
@@ -121,17 +124,26 @@ for path in pages:
                 assert ('class="fish-rate-note"' in choice) == (len(rates) > 1), path
         else:
             assert "offers" not in product, path
+    elif key in GUIDES:
+        article = graph["Article"]
+        assert article["headline"]==heading and article["url"]==url(key),path
+        assert article["@id"]==page["mainEntity"]["@id"],path
+        assert all(f'href="products/{sku}.html"' in html for sku in GUIDES[key]["items"] if by_id[sku]["available"]),path
     elif key not in {"index","dostavka","oplata","kontakty"}:
         assert page["@type"] == "CollectionPage", path
         section = {"raki":"crayfish","varenye-raki":"crayfish","zhivye-raki":"crayfish","ryba":"fish",
-                   "ikra":"roe","moreprodukty":"seafood","podarochnye-nabory":"gifts","krevetki":"shrimp","catalog":""}[key]
+                   "ikra":"roe","moreprodukty":"seafood","podarochnye-nabory":"gifts","krevetki":"shrimp","catalog":""}[COLLECTIONS[key]["parent"] if key in COLLECTIONS else key]
         prep={"varenye-raki":"Варёные","zhivye-raki":"Живые"}.get(key)
         targets={p["id"] for p in catalog if p["available"] and (not section or groups[p["category"]]==section)
                  and (not prep or p["format"]==prep)}
+        if key in COLLECTIONS:
+            targets=set(members(key,by_id))
+            assert targets and set(re.search(r'data-members="([^"]+)"',html)[1].split())==targets,path
+            assert f'data-collection="{key}"' in html,path
         directory=html.split('class="product-directory wrap"')[1].split("</section>")[0]
-        assert sorted(targets)==sorted(re.findall(r'href="products/([pu]\d+)\.html"',directory)),path
+        assert sorted(targets)==sorted(re.findall(r'href="products/([pu]\d+)\.html(?:\?section=[a-z-]+)?"',directory)),path
         entries = graph["ItemList"]["itemListElement"]
-        valid = {url(p["id"]) for p in catalog if p["available"]}
+        valid = {url(k) for k in targets}
         assert graph["ItemList"]["numberOfItems"] == len(entries) > 0, path
         assert len(set(e["url"] for e in entries)) == len(entries), path
         assert all(e["url"] in valid and e["position"] == i for i,e in enumerate(entries,1)), path

@@ -128,7 +128,7 @@ def listing(key, group, prep, products, categories, cards):
     return {"@type":"ItemList","@id":url(key)+"#items","numberOfItems":len(entries),"itemListElement":entries}
 
 
-def inject(html, key, meta, kind="WebPage", crumbs=None, main=None):
+def inject(html, key, meta, kind="WebPage", crumbs=None, main=None, cover=None):
     page = {"@type":kind,"@id":url(key)+"#page","url":url(key),"name":meta["title"],
             "description":meta["description"],"inLanguage":"ru-BY","isPartOf":entity(SITE)}
     shop=store(key in ("index","kontakty"))
@@ -165,8 +165,11 @@ def inject(html, key, meta, kind="WebPage", crumbs=None, main=None):
     image_key={"ryba":"p35","krevetki":"p122","ikra":"p81","moreprodukty":"p129",
                "podarochnye-nabory":"p146","zhivye-raki":"p6"}.get(key,"p7")
     image=main["image"][0] if kind=="ItemPage" else BASE+"assets/photos/"+image_key+".webp"
+    article = main and main.get("@type")=="Article"
+    if cover:
+        image=BASE+cover
     fields={"url":url(key),"title":meta["title"],"description":meta["description"],"image":image,
-            "site_name":"Fish City","locale":"ru_BY","type":"product" if kind=="ItemPage" else "website"}
+            "site_name":"Fish City","locale":"ru_BY","type":"product" if kind=="ItemPage" else "article" if article else "website"}
     social="".join(f'<meta property="og:{k}" content="{escape(v)}">' for k,v in fields.items())
     tags=f'<link rel="canonical" href="{escape(url(key))}">'+social+'<meta name="twitter:card" content="summary_large_image">'
     robots="noindex,nofollow"
