@@ -4,6 +4,8 @@ from html import escape as e
 from pathlib import Path
 from decimal import Decimal as D
 import structured_data as ld
+import consult
+import picker
 
 PAGES = json.loads(Path(__file__).with_suffix('.json').read_text(encoding="utf-8"))
 GUIDES = {k:v for k,v in PAGES.items() if v.get('article')}
@@ -17,17 +19,6 @@ def members(key, products):
             return p['category']=='ikra' and (('admiral' in p['title'].lower()) == (key=='chernaya-ikra'))
         return p['category']==key
     return {k:p for k,p in products.items() if p["available"] and includes(p)}
-
-def examples(products):
-    def price(key):
-        return D(str(products[key]["price"]))
-    def fmt(x):
-        return f'{x:.2f}'.replace('.',',')
-    small,large,trout=map(price,['p74','p75','p35'])
-    diff=2*small-large
-    savings=(f'Если нужны ровно 200 г, большая банка обойдётся на {fmt(diff)} BYN дешевле двух маленьких.' if diff>0 else '')
-    return dict(difference=savings,
-                trout=fmt(trout),trout_low=fmt(trout*D('0.8')),trout_high=fmt(trout*D('1.2')))
 
 def anchor(key,label,style=""):
     return f'<a href="{key}.html" class="{style}">{e(label)}</a>'
@@ -48,17 +39,18 @@ def feature(key, products, crumbs):
             assert sku in members(key,products),sku
             price=D(str(p['price']))
             qty=D('0.5') if number in (49,59) else D(1)
+            low=high=int((price*qty*100).quantize(D(1), rounding="ROUND_HALF_UP"))
             amount=money(price*qty)
             name=d['names'][i]
             note=d['notes'][i] if isinstance(d['notes'],list) else d['notes']
             if d['sizes']:
                 name+=' · '+d['sizes'][j]
-            grams=int(d['sizes'][j].split()[0]) if key.endswith('ikra') else 1
-            note=note.format(n=grams//10,price=money(price),rate=money(price*10/grams))
+            note=note.format(price=money(price))
             if number in (35,24,26,18,19):
                 low,high=('0.8','1.2') if number==35 else (j+1,j+2)
-                amount='–'.join(money(price*D(x)) for x in (low,high))
-            choices.append(dict(sku=sku,qty=str(qty),amount=amount+' BYN',name=name,note=note,
+                low,high=[int(price*100*D(x)) for x in (low,high)]
+                amount='–'.join(money(D(x)/100) for x in (low,high))
+            choices.append(dict(sku=sku,qty=str(qty),low=low,high=high,amount=amount+' BYN',name=name,note=note,
                                 src=p['image'],large=full_image(p),link=f'products/{sku}.html?section={key}&qty={qty}'))
     def buttons(title,opts):
         if not opts:
@@ -82,6 +74,11 @@ def feature(key, products, crumbs):
         </div>
       </div>
     </section>"""
+    html+=f"""<nav class="market-wrap offer-links" aria-label="На этой странице">
+        <a href="#picker" hidden data-picker-link>{picker.tools[key][0]}</a>
+        <a href="#delivery-help">Доставка и оплата</a>
+        <a href="#category-faq">Вопросы и ответы</a>
+      </nav>"""
     return html,item['large']
 
 def related(key,products):
@@ -108,10 +105,10 @@ def related(key,products):
 
 def selection_guide(key,products):
     d=COLLECTIONS[key]
-    text=''.join(f'<div><h3>{e(h)}</h3><p>{e(body.format(**examples(products)))}</p></div>' for h,body in d['paragraphs'])
+    text=''.join(f'<details{" open" if i==0 else ""}><summary>{e(h)}</summary><p>{e(body)}</p></details>' for i,(h,body) in enumerate(d['paragraphs']))
     special={
       'krasnaya-ikra':('p156','Три вида в одной коробке','Три банки по 100 г для дегустации за общим столом.'),
-      'chernaya-ikra':('p94','Начните с 30 г','Небольшая банка Premium на три порции по 10 г.'),
+      'chernaya-ikra':('p94','Миниатюра Premium','Осетровая икра Admiral Husso в самой компактной банке коллекции, 30 г.'),
       'forel':('p38','На большой стол','Охлаждённая потрошёная форель весом 4–5 кг.'),
       'zhivaya-ryba':('p25','Для небольшой духовки','У радужной форели есть и меньший размер, от 800 г до 1,2 кг.'),
       'kraby':('p107','Попробуйте краба-стригуна','Конечности опилио для тех, кто любит разбирать краба за столом.'),
@@ -121,10 +118,10 @@ def selection_guide(key,products):
     p=products[sku]
     section=key if sku in members(key,products) else p['category']
     assert p['available']
-    return f"""<section class="market-wrap catch-more"><a href="products/{sku}.html?section={section}">
+    return picker.render(key)+consult.render(key,products)+f"""<section class="market-wrap catch-more" id="category-faq"><a href="products/{sku}.html?section={section}">
        <img src="{p['image']}" alt="" loading="lazy"><div><h2>{title}</h2><p>{body}</p>
        <b>{money(p['price'])} BYN / {p['unit']} →</b></div></a>
-       <div class="catch-tips">{text}<a href="dostavka.html">Доставка по Минску и Беларуси →</a></div></section>"""
+       <div class="catch-tips"><h2>{e(d["faq"])}</h2>{text}<a href="#catalog">Вернуться к товарам ↑</a></div></section>"""
 
 def reading(key,products,seo,pages):
     data=GUIDES[key]
@@ -141,17 +138,17 @@ def reading(key,products,seo,pages):
     def tip(n,label,text):
         return f'<a class="read-tip" href="products/p{n}.html"><img src="{products["p"+str(n)]["image"]}" width="166" height="128" alt="" loading="lazy"><span><b>{label}</b>{text}<strong>{price(n)} BYN / {products["p"+str(n)]["unit"]} →</strong></span></a>'
     if parent=='ikra':
-        # The same serving example is used in the red roe selector.
-        sizes=table(('Горбуша','Банка, BYN','За 100 г, BYN'),[(link(n,f'{g} г'),price(n),price(n,D(100)/g)) for n,g in [(74,100),(75,200),(77,250),(76,500)]])
+        types=table(('Рыба','Вкус','С чем подать'),[(link(74,'Горбуша'),'Мягкий','Блины'),(link(81,'Кета'),'Деликатный','Тосты'),(link(87,'Нерка'),'С горчинкой','Драники')])
         sections=[
-            ('На сколько хватит одной банки?',f"""<p>Представьте десять тарталеток на блюде. С тонким слоем икры по 10 г вы как раз израсходуете стограммовую банку. Для щедрой подачи по 15 г потребуется 150 г. Из банки 200 г останется ещё 50 г — хватит на пять небольших бутербродов.</p>
-            <blockquote>Число закусок × граммы икры на одну закуску = вес покупки.</blockquote>
-            <p>Можно сначала наполнить одну тарталетку, взвесить порцию и умножить результат на количество гостей. Тогда размер самой тарталетки уже учтён.</p>"""),
-            ('Одна большая или две поменьше?',f"""<p>Сравним четыре фасовки икры горбуши. В последнем столбце цена банки разделена на её вес в граммах и умножена на 100.</p>{sizes}
-            <p>{e(examples(products)['difference'])} Две маленькие удобны, если планируете накрывать стол дважды и хотите открыть вторую банку позже.</p>
-            <p>Обратите внимание на тару. Здесь 100, 200 и 250 г продаются в стекле, а 500 г — в пластике. Если достаточно 100 г, стоимость всей покупки важнее низкой цены за грамм.</p>"""),
-            ('Как устроить дегустацию',f"""<p>Возьмите одинаковые банки по 100 г. В каталоге есть {link(74,'горбуша')}, {link(81,'кета')} и {link(87,'нерка')}. Разложите три вида на одинаковых кусочках хлеба и подпишите тарелки. По 10 г на кусочек — и у десяти гостей будет по три разных закуски.</p>{tip(156,'Для подарка','Три банки по 100 г в коробке')}""")]
-        cta=('krasnaya-ikra.html','Сравнить банки икры')
+            ('Горбуша, кета или нерка?',f"""<p>Если любите мягкий вкус и выбираете между кетой и горбушей, обратите внимание на текстуру. У кеты крупные икринки с нежной оболочкой, которые легко лопаются во рту. На тонком тосте хорошо чувствуется контраст между мягким зерном и хрустящим хлебом.</p>{types}
+            <p>Горбуша подходит для привычного сочетания со сливочным маслом. У нерки зерно мельче, а вкус заметно ярче. С ней хорошо сочетаются картофельные оладьи и сметана.</p>
+            <blockquote>Для домашней дегустации подайте три вида на одинаковой основе. Так легче заметить разницу во вкусе и текстуре.</blockquote>{tip(156,'Горбуша, кета и нерка','Три вида икры в отдельных банках в одной коробке')}"""),
+            ('Что искать на этикетке',f"""<p>Слова «икра лососёвая» объединяют несколько видов рыбы. Если вы ищете крупное зерно, проверьте, указана ли именно кета. Затем посмотрите, кто изготовил продукт и что входит в состав.</p>
+            <p>Например, у {link(75,'икры горбуши в стекле')} указан производитель «Лойд-Фиш» из Камчатского края. Помимо икры в составе есть соль, растительное масло, влагоудерживающий компонент Е422 и консерванты Е200 и Е211.</p>
+            <p>Читая этикетку другого производителя, сверяйте состав именно этой банки. У разных марок одного вида икры формулировки и ингредиенты могут отличаться.</p>"""),
+            ('Стекло, металл или бугельная банка?',f"""<p>В прозрачной банке можно рассмотреть зерно ещё до открытия. У металлической банки содержимое скрыто, поэтому особенно важны сведения на этикетке. У «Охотоморья» в металле есть {link(78,'горбуша')}, {link(84,'кета')} и {link(90,'нерка')}.</p>
+            <p>Для праздничной сервировки есть {link(86,'икра кеты с бугельной застёжкой')}. Крышка откидывается, и банку можно поставить на стол вместо икорницы. Для подарка любителю разных вкусов подойдёт набор из трёх видов.</p>""")]
+        cta=('krasnaya-ikra.html#picker','Подобрать икру по вкусу')
     elif parent=='krevetki':
         sizes=table(('Ваннамей','Вес пачки','За 1 кг, BYN'),[(link(n,a),b,price(n,c)) for n,a,b,c in [(118,'21/25 в панцире','500 г',2),(120,'16/20 в панцире','500 г',2),(122,'16/20 очищенные','1 кг',1)]])
         sections=[
@@ -172,11 +169,10 @@ def reading(key,products,seo,pages):
             <p>Если гостям нравится долго разбирать раков за разговором, выбирайте средних. Для подачи по нескольку крупных штук на тарелке подойдут отборные.</p>"""),
             ('Сколько заложить на ужин?',f"""<p>Для примера возьмём варёных раков по 40–60 г. Два килограмма к другим закускам стоят {price(9,2)} BYN. Четыре килограмма для отдельного ужина — {price(9,4)} BYN. Доставка считается отдельно.</p>{tip(9,'Варёные средние','40–60 г, около 20 штук в килограмме')}{tip(8,'Для своего рецепта','Живые раки того же размера')}""")]
         cta=('index.html#calculator','Рассчитать на компанию')
-    if parent in ('ikra','raki'):
-        roe=parent=='ikra'
-        caption='Сколько будет тарталеток?' if roe else 'Сколько человек за столом?'
-        start,limit=(10,30) if roe else (4,20)
-        factor='<option value="10">По 10 г</option><option value="15">По 15 г</option>' if roe else '<option value="0.5">Закуска · 500 г</option><option value="1">Ужин · 1 кг</option>'
+    if parent=='raki':
+        caption='Сколько человек за столом?'
+        start,limit=4,20
+        factor='<option value="0.5">Закуска · 500 г</option><option value="1">Ужин · 1 кг</option>'
         tool=f"""<div class="read-tool" data-portion="{parent}" hidden>
          <label for="pieces">{caption}</label>
          <div><input type="range" id="pieces" min="1" max="{limit}" value="{start}"><b>{start}</b>

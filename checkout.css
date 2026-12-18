@@ -179,3 +179,5 @@ html:has(#order-dialog[open]){overflow:hidden}
   #recent-products:not([hidden]){padding-block:21px}
   .recent-heading{margin-bottom:8px}
 }
+
+#order-dialog select{height:46px;appearance:none;-webkit-appearance:none;padding-right:34px;background-image:linear-gradient(45deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%),linear-gradient(135deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:7px 8px;background-repeat:no-repeat}

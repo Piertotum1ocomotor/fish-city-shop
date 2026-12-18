@@ -1177,7 +1177,30 @@
     document.dispatchEvent(new Event('fishcity:orderchange'));
   }
 
+  // Reuse the store checkout. An estimate must never replace a cart quantity silently.
+  const offerButton = byId('consult-checkout');
+  function selectedOffer() {
+    if (!offerButton || !collection || catalogState !== 'ready') return null;
+    const {offerItem:id,count,zone:destination} = offerButton.dataset;
+    const product = productFor(id);
+    if (!product?.available || !inCollection(id) || !['minsk','belarus'].includes(destination)) return null;
+    const quantity = readQuantity(count,countUnit(product));
+    if (quantity === null) return null;
+    return {id,quantity,destination,conflict:order.has(id) && order.get(id)!==quantity};
+  }
+  function updateOffer() {
+    if (!offerButton) return;
+    const offer = selectedOffer();
+    offerButton.disabled = !offer;
+    const note = byId('consult-cart-note');
+    if (!offer) note.textContent = 'Проверяем наличие и цену…';
+    else if (offer.conflict) note.textContent = 'В корзине уже есть этот товар в другом количестве. Проверьте количество в корзине перед оформлением.';
+    else if (pickup) note.textContent = 'Для этого товара нужна доставка. Проверьте способ получения в корзине.';
+    else if (order.size > Number(order.has(offer.id)) || oldItems.size) note.textContent = 'Здесь показана стоимость выбранного товара с доставкой. Проверьте весь заказ в корзине.';
+    else note.textContent = '';
+  }
   function updateOrderMarkers() {
+    updateOffer();
     const count = order.size + oldItems.size;
     if (orderCount.textContent !== String(count)) orderCount.textContent = count;
     for (const link of orderLinks) link.setAttribute('aria-label', 'Корзина, позиций: ' + count);
@@ -1469,7 +1492,7 @@
     date.min=now.day;
     const time=field('time','Желаемое время','time','');
     if (pickup) { time.min='09:00'; time.max='19:30'; }
-    panel.append(node('p','fc-hint fc-wide','Можно оставить дату и время пустыми. Точный интервал согласует менеджер.'));
+    panel.append(node('p','fc-hint fc-wide','Дату и время можно не указывать. Точное время согласуем по телефону.'));
     field('note','Комментарий','textarea','Например, подарок к семейному ужину',false,true);
     panel.append(node('small','fc-hint fc-wide','* Обязательные поля. Для примера можно ввести вымышленные данные.'));
     return panel;
@@ -1555,7 +1578,7 @@
       return false;
     }
     if (invalid || oldItems.size) {
-      error.textContent = oldItems.size ? 'Проверьте позиции из предыдущей корзины.' :
+      error.textContent = oldItems.size ? 'Проверьте товары в корзине.' :
         invalid.tagName==='SELECT' ? 'Выберите икру для каждого бокса.' : 'Уточните количество товара.';
       (invalid || orderContent.querySelector('.cart-review a'))?.focus();
       return false;
@@ -1618,7 +1641,7 @@
     const estimate=node('strong',''); estimate.id='order-fee';
     goods.append(node('span','',orderSummary().title),sum);
     fee.append(label,estimate);
-    panel.append(goods,fee,node('p','fc-hint fc-note','Точный вес, стоимость и время получения уточняются при подтверждении.'));
+    panel.append(goods,fee,node('p','fc-hint fc-note','Точный вес, стоимость и время получения согласуем по телефону.'));
     if (!checkoutStep) {
       const actions=contactActions();
       if(pickupConflict())actions.querySelector('.order-copy')?.remove();
@@ -1634,7 +1657,7 @@
     const label=node('span','');label.id='due-label';
     const amount=node('strong','');amount.id='order-estimate';
     summary.append(label,amount);
-    const next=button('fc-primary-action',['Оформить заказ','Проверить заказ','Отправить заявку'][checkoutStep],
+    const next=button('fc-primary-action',['Оформить заказ','Проверить заказ','Отправить заказ'][checkoutStep],
       ()=>{ if (checkoutStep<2) goToStep(checkoutStep+1); });
     next.disabled=checkoutStep===2;
     const error=node('p','fc-error');error.id='cart-error';error.setAttribute('role','alert');
@@ -1693,8 +1716,8 @@
       }
     } else {
       const note=node('div','fc-demo');
-      note.append(node('strong','',checkoutStep===1?'Пробное оформление':'Заявка не отправлена'),
-        node('p','',checkoutStep===1?'Данные останутся в этой вкладке. Отправка отключена.':'Это предварительный просмотр. Магазин не получит данные заказа.'));
+      note.append(node('strong','',checkoutStep===1?'Пробное оформление':'Заказ не отправлен'),
+        node('p','',checkoutStep===1?'Заказы пока не принимаем. Контактные данные останутся в этой вкладке.':'Отправка отключена. Вы можете проверить состав заказа и вернуться в корзину.'));
       main.append(note,checkoutStep===1?checkoutFields():reviewPanel());
     }
     body.append(main);
@@ -1836,6 +1859,10 @@
   function setCatalogState(state) {
     catalogState = state;
     const failed = state === 'failed';
+    if (offerButton) {
+      updateOffer();
+      if (failed) byId('consult-cart-note').textContent='Не удалось проверить цены. Обновите страницу или позвоните нам.';
+    }
     if (status) status.textContent = failed ? 'Каталог не загрузился.' : 'Загружаем каталог…';
     if (catalog && failed) {
       grid.replaceChildren(node('p','','Каталог не загрузился.'),
@@ -1867,7 +1894,7 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 15000);
     try {
-      const response = await fetch(new URL('catalog-data.json?v=c48e69a9705d', siteRoot), {signal:controller.signal});
+      const response = await fetch(new URL('catalog-data.json?v=67795a17428f', siteRoot), {signal:controller.signal});
       if (!response.ok) throw new Error('Catalog HTTP ' + response.status);
       const data = await response.json();
       if (!Array.isArray(data.categories) || !Array.isArray(data.products) || !data.products.length) throw new Error('Invalid catalog');
@@ -1909,6 +1936,21 @@
     if (hasOrder) {
       order = readOrder();
       updateOrderMarkers();
+      if (offerButton) {
+        document.addEventListener('fishcity:offerchange',updateOffer);
+        const reflectDestination = () => document.dispatchEvent(new CustomEvent('fishcity:destination',{detail:zone}));
+        document.addEventListener('fishcity:zonechange',reflectDestination);
+        reflectDestination();
+        offerButton.addEventListener('click', () => {
+          const offer = selectedOffer();
+          if (!offer) return;
+          const {id,quantity,destination,conflict} = offer;
+          if (!order.has(id)) setOrderQuantity(id,quantity);
+          if (!pickup) chooseZone(destination);
+          openOrder(offerButton);
+          if (!pickup && !conflict && !oldItems.size && order.size===1) goToStep(1);
+        });
+      }
       document.addEventListener('fishcity:pick', updateOrderMarkers);
       document.addEventListener('click', event => {
         const fast = event.target.closest('[data-fast-buy]');

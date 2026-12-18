@@ -630,6 +630,8 @@ def build_catalog():
             fields["styles"]+=extra_style
         if data:
             fields["styles"]+=editorial_script
+            fields["styles"]+=f'<link rel="stylesheet" href="consult.css?v={revision("consult.css")}">'
+            fields["styles"]+=f'<script src="consult.js?v={revision("consult.js")}" defer></script>'
         items=ld.listing(key,group,prep,selected,categories,cards)
         fields["tabs"]="".join(f'<span class="market-tab">{e(label)}</span>' for _,label in tabs[group])
         fields["preview"]=preview(items,cards,group)

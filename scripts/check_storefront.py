@@ -42,6 +42,7 @@ for path in pages:
     footer=html.split('class="fc-materials"')
     assert len(footer)==2 and all(f'{slug}.html"' in footer[1].split('</footer>')[0] for slug in GUIDES),path
     assert ('editorial.js?v=' in html) == ('data-picks=' in html or 'class="read-tool"' in html),path
+    assert 'заявк' not in html.lower(),path
     assert html.count('pricing.js?v=') == 1 and html.index("pricing.js?v=") < html.index("shop.js?v="), path
     if path.parent.name=="products":
         assert 'id="purchase-options" disabled' in html
@@ -141,6 +142,10 @@ for path in pages:
         targets={p["id"] for p in catalog if p["available"] and (not section or groups[p["category"]]==section)
                  and (not prep or p["format"]==prep)}
         if key in COLLECTIONS:
+            assert all(f'id="{part}"' in html for part in ('picker','delivery-help','category-faq','consult-checkout')),path
+            assert 'Оформить заказ</button>' in html,path
+            if key.endswith('-ikra'):
+                assert 'тарталет' not in html.lower() and html.count('class="catch-group"')==1,path
             targets=set(members(key,by_id))
             assert targets and set(re.search(r'data-members="([^"]+)"',html)[1].split())==targets,path
             assert f'data-collection="{key}"' in html,path
