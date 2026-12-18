@@ -5,10 +5,11 @@ const hero=document.querySelector('.hero');
 const heroScenes=Array.from(document.querySelectorAll('[data-hero-scene]'));
 const heroCaptions=Array.from(document.querySelectorAll('[data-hero-caption]'));
 const heroCta=document.getElementById('hero-cta');
+const heroCalculator=document.getElementById('hero-calculator');
 const heroStatus=document.getElementById('hero-status');
 const heroPosition=document.getElementById('hero-position');
 const heroItems=[
-{cta:'Выбрать раков',href:heroCta.getAttribute('href')},
+{cta:'Выбрать раков',href:heroCta.getAttribute('href'),showCalculator:true},
 {cta:'Выбрать рыбу',href:'ryba.html'},
 {cta:'Выбрать креветки',href:'krevetki.html'}
 ];
@@ -28,6 +29,7 @@ async function sceneReady(index){
 function availableHero(index,direction=1){for(let i=0;i<heroScenes.length;i++){const value=(index+i*direction+heroScenes.length*2)%heroScenes.length;if(!unavailableScenes.has(value))return value;}return activeScene;}
 function heroMetadata(index,announce){
  const item=heroItems[index];heroCta.textContent=item.cta;heroCta.href=item.href;heroPosition.textContent=String(index+1).padStart(2,'0')+' / 03';
+ heroCalculator.hidden=!item.showCalculator;
  heroScenes.forEach((scene,i)=>{scene.inert=i!==index;scene.setAttribute('aria-hidden',String(i!==index));});
  heroCaptions.forEach((caption,i)=>{caption.inert=i!==index;caption.setAttribute('aria-hidden',String(i!==index));});
  if(announce)heroStatus.textContent=item.cta+'. Слайд '+(index+1)+' из 3.';
