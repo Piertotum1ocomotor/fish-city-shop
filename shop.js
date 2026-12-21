@@ -1199,10 +1199,44 @@
     else if (order.size > Number(order.has(offer.id)) || oldItems.size) note.textContent = 'Здесь показана стоимость выбранного товара с доставкой. Проверьте весь заказ в корзине.';
     else note.textContent = '';
   }
+  // The shortcut shares the header's cart and follows the visible page, including history restores.
+  let updateFloatingCart;
+  function addFloatingCart(headerButton) {
+    const shortcut=button('fc-floating-cart','',event=>openOrder(event.currentTarget));
+    const badge=node('span','fc-floating-count','0');
+    shortcut.hidden=true;
+    shortcut.setAttribute('aria-haspopup','dialog');
+    shortcut.setAttribute('aria-controls',orderDialog.id);
+    shortcut.append(headerButton.querySelector('svg').cloneNode(true),node('span','fc-floating-label','Корзина'),badge);
+    document.body.append(shortcut);
+
+    let pastHeader=false, items=0;
+    const sync=()=>{ shortcut.hidden=!items||!pastHeader; };
+    function checkHeader(){
+      pastHeader=headerButton.getBoundingClientRect().bottom<=0;
+      sync();
+    }
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(checkHeader).observe(headerButton);
+    }else{
+      window.addEventListener('scroll',checkHeader,{passive:true});
+      window.addEventListener('resize',checkHeader);
+    }
+    window.addEventListener('pageshow',checkHeader);
+    checkHeader();
+    return count=>{
+      items=count;
+      badge.textContent=count;
+      shortcut.setAttribute('aria-label','Корзина, позиций: '+count);
+      sync();
+    };
+  }
+
   function updateOrderMarkers() {
     updateOffer();
     const count = order.size + oldItems.size;
     if (orderCount.textContent !== String(count)) orderCount.textContent = count;
+    updateFloatingCart?.(count);
     for (const link of orderLinks) link.setAttribute('aria-label', 'Корзина, позиций: ' + count);
 
     for (const control of document.querySelectorAll('[data-card-order-product]')) updateCardOrder(control);
@@ -1681,9 +1715,7 @@
         main.append(empty);
       }
     } else {
-      const note=node('div','fc-order-notice');
-      note.append(node('span','','Заказы через сайт пока не принимаем.'),callLink());
-      main.append(note,checkoutStep===1?checkoutFields():reviewPanel());
+      main.append(checkoutStep===1?checkoutFields():reviewPanel());
     }
     body.append(main);
     if (order.size) {
@@ -1793,6 +1825,7 @@
       });
       link.hidden = false;
     }
+    if(orderLinks.length) updateFloatingCart=addFloatingCart(orderLinks[0]);
     orderDialog.addEventListener('close', () => {
       checkoutStep = 0;
       orderContent.replaceChildren();

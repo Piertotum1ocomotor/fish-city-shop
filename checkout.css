@@ -176,5 +176,59 @@ html:has(#order-dialog[open]){overflow:hidden}
 
 #order-dialog select{height:46px;appearance:none;-webkit-appearance:none;padding-right:36px;background-image:linear-gradient(45deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%),linear-gradient(135deg,transparent 49%,#123452 50%,#123452 68%,transparent 69%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:7px 8px;background-repeat:no-repeat}
 
-.fc-order-notice{display:flex;align-items:center;flex-wrap:wrap;gap:0 12px;background:var(--palette-calculator);border-radius:12px;padding:6px 16px;margin-bottom:19px;font-size:14px}
 #order-dialog .fc-call{font-size:14px;justify-self:start}
+
+/* Keep the basket accessible after its header button has scrolled away. */
+button.fc-floating-cart {
+  position:fixed; z-index:20;
+  right:calc(clamp(18px,2vw,36px) + env(safe-area-inset-right));
+  bottom:calc(24px + env(safe-area-inset-bottom));
+  display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:52px; padding:0 17px; border:2px solid #fff; border-radius:50px;
+  background:#052b72; color:white; box-shadow:0 4px 18px #052b7238;
+  font:800 15px/1.2 Manrope,Arial,sans-serif; cursor:pointer;
+  touch-action:manipulation;
+}
+button.fc-floating-cart[hidden],body:has(dialog[open]) .fc-floating-cart{display:none}
+.fc-floating-cart svg.icon {
+  display:block; width:24px; height:24px; fill:none; stroke:currentColor;
+  stroke-linecap:round; stroke-linejoin:round; stroke-width:1.9;
+}
+.fc-floating-count {
+  min-width:24px; height:24px; padding-inline:5px; display:grid; place-items:center;
+  border-radius:16px; color:#052b72; background:#fff; font-size:13px; font-weight:800;
+}
+button.fc-floating-cart:focus-visible{outline:3px solid #052b72; outline-offset:3px}
+@media(hover:hover){button.fc-floating-cart:hover{background:#103f99}}
+html:has(.fc-floating-cart:not([hidden])){scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+@media(max-width:760px){
+  body:has(.fc-floating-cart:not([hidden]))::after {
+    content:""; display:block; height:calc(62px + env(safe-area-inset-bottom));
+  }
+  button.fc-floating-cart {
+    right:0; left:0; bottom:0; width:100%; min-height:calc(56px + env(safe-area-inset-bottom));
+    padding:0 14px env(safe-area-inset-bottom); border:0; border-radius:0;
+    box-shadow:0 -1px 0 white,0 -4px 16px #052b721c; font-size:16px;
+  }
+  .fc-floating-count{background:#afe4f2}
+  /* When the product action docks, share the row instead of stacking two bars. */
+  body:has(.buy.pinned) .fc-floating-cart {
+    left:auto; width:76px; height:calc(60px + env(safe-area-inset-bottom));
+    padding-inline:0; gap:5px; background:#afe4f2; color:#052b72;
+  }
+  body:has(.buy.pinned) .fc-floating-label{display:none}
+  body:has(.buy.pinned) .fc-floating-count{background:white}
+  body:has(.fc-floating-cart:not([hidden])) .buy.pinned #add {
+    right:76px; width:calc(100% - 76px); flex-direction:column; flex-wrap:nowrap;
+    box-shadow:0 -1px 0 white,0 -4px 16px #052b721c;
+    gap:2px; padding:0 5px env(safe-area-inset-bottom); min-height:calc(60px + env(safe-area-inset-bottom));
+  }
+  body:has(.fc-floating-cart:not([hidden])) .buy.pinned #add .icon,
+  body:has(.fc-floating-cart:not([hidden])) .buy.pinned #cost::before{display:none}
+  body:has(.fc-floating-cart:not([hidden])) .buy.pinned #cost{font-size:13px}
+  body:has(input:focus-visible,textarea:focus-visible):not(:has(.buy.pinned)) .fc-floating-cart{display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+  button.fc-floating-cart{transition:opacity .2s,transform .2s,background-color .2s}
+  @starting-style{button.fc-floating-cart{opacity:0;transform:translateY(6px)}}
+}

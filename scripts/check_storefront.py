@@ -46,6 +46,15 @@ for path in pages:
     assert len(footer)==2 and all(f'{slug}.html"' in footer[1].split('</footer>')[0] for slug in GUIDES),path
     assert ('editorial.js?v=' in html) == ('data-picks=' in html or 'class="read-tool"' in html),path
     assert 'заявк' not in html.lower(),path
+    assert html.count('id="order-count"') == html.count('id="order-dialog"') == 1, path
+    assert 'class="order-open"' in html and 'checkout.css?v=' in html, path
+    if path.stem == "index":
+        photos = re.findall(r'<a class="product" href="products/(\w+)\.html"><div class="product-photo">(<img [^>]+>)',html)
+        assert photos, path
+        for sku, tag in photos:
+            item = by_id[sku]
+            assert f'src="{item["image"]}"' in tag and 'srcset=' in tag and 'sizes=' in tag, sku
+            assert f'{item["imageFull"]} {item["fullWidth"]}w' in tag, sku
     for dependency in ("pricing.js?v=", "phone.js?v="):
         assert html.count(dependency)==1 and html.index(dependency)<html.index("shop.js?v="),path
     if path.parent.name=="products":

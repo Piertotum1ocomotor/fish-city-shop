@@ -580,7 +580,10 @@ def home_products():
         price=f'{item["price"]:.2f}'.replace(".",",")
         cards.append(
             f'<a class="product" href="products/{key}.html"><div class="product-photo">'
-            f'<img src="{e(preview_path(item["image"]))}" alt="{title}" width="{item["imageWidth"]}" height="{item["imageHeight"]}" loading="lazy"></div>'
+            # The square crop displays the short side of a landscape photo.
+            f'<img src="{e(item["image"])}" srcset="{e(item["image"])} {item["imageWidth"]}w, '
+            f'{e(item["imageFull"])} {item["fullWidth"]}w" sizes="(max-width: 820px) 75vw, min(37.5vw, 471px)" '
+            f'alt="{title}" width="{item["imageWidth"]}" height="{item["imageHeight"]}" loading="lazy" decoding="async"></div>'
             f'<span class="product-category">{category}</span><h3>{title}</h3>'
             f'<p class="product-price">{price} BYN <small>/ {e(item["unit"])}</small></p>'
             '<span class="text-link">Выбрать продукт</span></a>')
