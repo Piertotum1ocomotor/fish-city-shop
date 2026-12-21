@@ -129,7 +129,7 @@
   #quick-options .market-tab:not([aria-current],[aria-pressed=true]):hover,.market-tools button:hover,.to-calc:hover{background:#dcf4fb;color:var(--navy)}
 }
 #catalog-grid:is([data-layout=crayfish],[data-layout=comparison]){grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 38px}
-#catalog-grid .cray-choice .product-media{aspect-ratio:2.1}
+#catalog-grid .cray-choice .product-media{aspect-ratio:1.56}
 .cray-choice .product-title{font-size:1.65rem}
 .cray-recipe{margin-top:3px}
 .grade-caption{justify-content:space-between;margin-top:18px;gap:8px;font-size:.95rem}
@@ -139,7 +139,6 @@
 .cray-choice .rate strong{font-size:1.52rem}
 .cray-choice .product-order .product-add{padding-inline:24px}
 #catalog-grid .spice-line,#catalog-grid[data-layout=comparison] .cray-choice{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:4%;align-items:center}
-#catalog-grid[data-layout=comparison] .cray-choice .product-media{aspect-ratio:1.65}
 #catalog-grid .spice-line{grid-template-columns:160px 1fr;border-top:1px solid var(--line);padding-top:26px;gap:22px}
 .spice-line .market-body{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:30px}
 .spice-line .market-body .product-title{margin:0;align-self:end}
@@ -246,7 +245,6 @@ html:has(.market-dialog[open]){overflow:hidden}
   .market-page .order-subtotal{text-align:center}
   #catalog-grid:is([data-layout=crayfish],[data-layout=comparison]){grid-template-columns:1fr;gap:32px}
   #catalog-grid[data-layout=comparison] .cray-choice,#catalog-grid .cray-choice{display:flex;align-items:stretch;gap:0}
-  #catalog-grid .cray-choice .product-media{aspect-ratio:1.95}
   .market-page .cray-choice .product-title{font-size:1.42rem}
   .grade-options .grade-option{font-size:clamp(.74rem,3.15vw,.94rem);min-height:44px}
   .grade-caption{margin-top:14px}

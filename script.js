@@ -126,14 +126,19 @@ function chooseOrbit(index,moveFocus=false){
  const revision=++orbitRun;
  const image=new Image();
  image.alt=item.alt;
+ const source=allProducts?.find(product=>product.image===item.image);
+ if(source?.imageFull){
+  image.sizes=orbitImage.sizes;
+  image.srcset=source.image+' '+source.imageWidth+'w, '+source.imageFull+' '+source.fullWidth+'w';
+ }
  image.src=item.image;
  orbitImage.getAnimations().forEach(a=>a.cancel());
  image.decode().then(()=>{
   if(revision!==orbitRun)return;
-  orbitImage.src=image.src;orbitImage.alt=item.alt;
+  orbitImage.srcset=image.srcset;orbitImage.src=image.src;orbitImage.alt=item.alt;
   orbitPhoto.classList.toggle('is-cutout',index===2);
   effect(orbitImage,[{opacity:.45},{opacity:1}],180);
- }).catch(()=>{if(revision===orbitRun){orbitImage.alt='';orbitImage.removeAttribute('src')}});
+ }).catch(()=>{if(revision===orbitRun){orbitImage.alt='';orbitImage.removeAttribute('srcset');orbitImage.removeAttribute('src')}});
 
  document.getElementById('orbit-title').textContent=item.title;document.getElementById('orbit-kicker').textContent=item.kicker;document.getElementById('orbit-description').textContent=item.copy;
  orbitFacts.replaceChildren(...item.facts.map(fact=>{const row=document.createElement('li');row.textContent=fact;return row;}));

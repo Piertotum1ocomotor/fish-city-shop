@@ -132,6 +132,17 @@ for path in pages:
         assert product["sku"] == key and product["url"] == url(key), path
         assert product["description"] == p["description"].replace("\n"," "), path
         assert all(src.startswith(BASE) and (root/src[len(BASE):]).is_file() for src in product["image"]), path
+        shots = re.findall(r'<img [^>]*data-full="[^"]+"[^>]*>',html)
+        assert shots, path
+        for tag in shots:
+            photo = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
+            for field in ("src","data-thumb","data-full"):
+                assert (path.parent/photo[field]).is_file(), (path,field,photo[field])
+            assert "/small/" not in photo["src"], (path,photo["src"])
+            if photo["src"] != photo["data-full"]:
+                assert photo["data-full"]+" " in photo["srcset"] and photo["sizes"], path
+        for pic in re.findall(r'<article><a href="\w+\.html">(<img [^>]*>)',html):
+            assert "srcset=" in pic and "sizes=" in pic and "-full.webp " in pic, (path,pic)
         for shot in gallery.get(key, []):
             src = shot["file"]
             assert shot["source"].startswith("https://fish-city.by/wp-content/uploads/"), path

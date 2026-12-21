@@ -29,7 +29,8 @@
   if(page.classList.contains('album')){
     dots.forEach((dot,i)=>{
       const thumb=document.createElement('img');
-      thumb.src=shots.children[i].querySelector('img').src.replace('/assets/photos/','/assets/small/photos/');
+      const photo=shots.children[i].querySelector('img');
+      thumb.src=photo.dataset.thumb || photo.src;
       thumb.loading='lazy';thumb.alt='';dot.append(thumb);
     });
   }
@@ -189,7 +190,8 @@
         const card=el.closest('article');
         byId('extra-name').textContent=card.querySelector('h3').textContent;
         byId('extra-price').textContent=money(product.price)+' / кг';
-        byId('extra-photo').src=card.querySelector('img').src;
+        const photo=card.querySelector('img');
+        byId('extra-photo').src=photo.currentSrc || photo.src;
         showWeight(saved||stepFor(selected));
         picker.showModal();
         return;
@@ -340,7 +342,12 @@
         });
         const img=byId('grade-photo');
         const src=new URL(current.image,siteRoot).href;
-        if(img.src!==src)img.src=src;
+        if(img.src!==src){
+          img.dataset.thumb=src.replace('/assets/photos/','/assets/small/photos/');
+          img.srcset=img.dataset.thumb+' 360w, '+src+' '+current.imageWidth+'w, '+
+            new URL(current.imageFull,siteRoot).href+' '+current.fullWidth+'w';
+          img.src=src;
+        }
         img.parentElement.style.setProperty('--grade-image','url("'+src+'")');
         img.classList.toggle('largest',sizes.indexOf(current)===4);
         img.dataset.full=new URL(current.imageFull || current.image,siteRoot).href;

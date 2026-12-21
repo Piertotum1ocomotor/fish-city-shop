@@ -248,12 +248,24 @@
   function imageFor(product, className, lazy) {
     if (!product.image) return node('span', 'product-placeholder', 'Фото отсутствует');
     const image = node('img', className);
-    const cover = isWeighedCrayfish(product) ? 'assets/photos/'+(product.preparation==='boiled'?'dish':'live')+'.webp' : product.image;
+    const cray = isWeighedCrayfish(product);
+    const boiled = product.preparation==='boiled';
+    const cover = cray ? 'assets/photos/'+(boiled?'dish':'live')+'.webp' : product.image;
     if (lazy) image.loading = 'lazy';
     const small = cover.replace('assets/photos/', 'assets/small/photos/');
-    if (className === 'product-image' && small !== cover) {
-      image.sizes = '(max-width: 760px) 46vw, (max-width: 1150px) 30vw, 295px';
-      image.srcset = new URL(small,siteRoot).href + ' 360w, ' + new URL(cover,siteRoot).href + ' 640w';
+    // Match the static first row and reserve small-only images for cart icons.
+    const sizes = {
+      'product-image': cray ? '(max-width: 760px) 94vw, min(47vw, 640px)'
+        : '(max-width: 760px) 56vw, (max-width: 1150px) 35vw, min(27vw, 374px)',
+      'recent-image': '(max-width: 760px) min(61vw, 245px), min(24vw, 320px)',
+      'repeat-image': '(max-width: 820px) 75vw, min(37.5vw, 471px)'
+    }[className];
+    if (sizes && small !== cover) {
+      const full = cray ? (boiled ? 'assets/dish.webp' : 'assets/photos/live-full.webp') : product.imageFull;
+      const width = cray ? (boiled ? 1536 : 1229) : product.fullWidth;
+      image.sizes = sizes;
+      image.srcset = [[small,360],[cover,640],[full,width]]
+        .filter(([file,w])=>file && w).map(([file,w])=>new URL(file,siteRoot).href+' '+w+'w').join(', ');
     }
     image.src = new URL(small, siteRoot).href;
     image.alt = '';
@@ -2164,7 +2176,7 @@
       const opts={[isWeighedCrayfish(p)?'weight':'qty']:qty};
       if(validVariant&&line.roe)opts.roe=line.roe;
       const photo=productLink('product-photo',p,'',opts);
-      photo.append(imageFor(p,'',true));photo.setAttribute('aria-label',p.title);
+      photo.append(imageFor(p,'repeat-image',true));photo.setAttribute('aria-label',p.title);
       item.append(photo,node('h3','',[p.title,variantLabel(key)].filter(Boolean).join(' · ')));
       if(!p.available||p.price===null){
         const link=node('a','text-link','Перейти в раздел');

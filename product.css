@@ -65,6 +65,11 @@ dialog{border:none;margin:auto;max-width:calc(100% - 30px);max-height:92dvh;bord
 .single .main-pic{display:block;aspect-ratio:var(--photo-ratio,1.4)}
 .single .main-pic:after{display:none}
 .single .main-pic img{object-position:50% 50%}
+/* Leave room for the tails and pincers at both ends of the serving plate. */
+.boiled .shots .main-pic{aspect-ratio:1.5}
+@media(max-width:760px){
+  .boiled .shots .main-pic{height:auto;align-self:flex-start;aspect-ratio:1.56}
+}
 
 .zoom img{min-width:min(82vw,420px)}
 #photo-title{max-width:60ch}

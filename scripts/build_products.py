@@ -218,15 +218,30 @@ def variants(p,group):
         options+=f'<a class="chip" data-variant="{key}" href="{key}.html"{active}>{text}</a>'
     return f'<div class="label"><h2>{label}</h2></div><nav class="chips" aria-label="{label}">{options}</nav>'
 
+# A serving photo is shared by all sizes, but not by their size comparison shots.
+def serving(live):
+    if live:
+        return dict(image="assets/photos/live.webp",imageWidth=640,imageHeight=480,
+                    imageFull="assets/photos/live-full.webp",fullWidth=1229,fullHeight=922)
+    return dict(image="assets/photos/dish.webp",imageWidth=640,imageHeight=427,
+                imageFull="assets/dish.webp",fullWidth=1536,fullHeight=1024)
+
+def photo_sources(asset, sizes, prefix="../"):
+    regular, large = asset["image"], asset["imageFull"]
+    # Additional gallery photos already point at the original. Their 220px
+    # previews belong only in the row of thumbnails under the gallery.
+    if regular == large:
+        return ""
+    sources = {preview_path(regular):360, regular:asset["imageWidth"], large:asset["fullWidth"]}
+    srcset = ", ".join(f"{prefix}{path} {width}w" for path,width in sources.items())
+    return f'srcset="{srcset}" sizes="{sizes}"'
+
 def photo_list(p,group,cray):
     label='<span class="serves">'+icon("people")+'<span id="serves">На 2–4 человек</span></span>' if cray else ""
     expand='<span class="expand">'+icon("expand")+'</span>'
     live=cray and p["format"]=="Живые"
     if cray:
-        source={"image":"assets/photos/live.webp","imageWidth":640,"imageHeight":480,
-                "imageFull":"assets/photos/live-full.webp","fullWidth":1229,"fullHeight":922} if live else {
-                "image":"assets/photos/dish.webp","imageWidth":640,"imageHeight":427,
-                "imageFull":"assets/dish.webp","fullWidth":1536,"fullHeight":1024}
+        source=serving(live)
         alt="Живые узкопалые раки" if live else "Вариант подачи с укропом и апельсином"
         last=products["p16" if live else "p146"]
         badge="Специи для варки" if live else "Подарочный бокс"
@@ -248,17 +263,19 @@ def photo_list(p,group,cray):
     for n,(asset,alt,extra,attr) in enumerate(shots):
         cls="photo main-pic" if n==0 else "photo"
         url=img(asset)
-        if n:
-            url="../"+(asset["image"] if cray and n==1 else preview_path(asset["image"]))
-            if "loading=" not in attr:attr+=' loading="lazy"'
         full="../"+asset["imageFull"]
         width,height=asset["imageWidth"],asset["imageHeight"]
         layout=""
+        sizes="(max-width: 760px) 102vw, min(51vw, 650px)"
+        if cray:
+            sizes="(max-width: 760px) 100vw, "+("min(28vw, 330px)" if n else "min(62vw, 770px)")
         if n==0:
-            sizes="(max-width: 760px) calc(100vw - 36px), (max-width: 1150px) 46vw, "+("640px" if cray else "510px")
-            attr=(f'fetchpriority="high" srcset="../{preview_path(asset["image"])} 360w, {url} {width}w, {full} {asset["fullWidth"]}w" sizes="{sizes}"')
+            attr='fetchpriority="high"'
             if not cray:
                 layout=f' style="--photo-ratio:{asset["fullWidth"]}/{asset["fullHeight"]}"'
+        elif "loading=" not in attr:
+            attr+=' loading="lazy"'
+        attr=(attr.strip()+f' data-thumb="../{preview_path(asset["image"])}" '+photo_sources(asset,sizes)).strip()
         photo+=f'<button class="{cls}" data-large="{n}"{layout} aria-label="Увеличить фото · {alt}"><img src="{url}" data-full="{full}" width="{width}" height="{height}" alt="{alt}" {attr}>{extra}</button>'
         dots+=f'<button data-dot="{n}" aria-label="Фото {n+1}" aria-pressed="{str(not n).lower()}"></button>'
     return photo,('<div class="dots">'+dots+'</div>' if len(shots)>1 else "")
@@ -423,7 +440,9 @@ def cards(label,items,kind="extras",base=None,first=3):
                     f'aria-label="Выбрать вес · {e(name)}">Выбрать вес</button>')
         else:
             action=f'<button class="circle extra" data-extra="{i}" aria-label="Добавить · {e(name)}">{icon("plus")}</button>'
-        picture=f'<img src="../{preview_path(p["image"])}" alt="" loading="lazy">'
+        # Account for the horizontal crop of landscape shots on mobile.
+        sizes="(max-width: 760px) min(94vw, 450px), (max-width: 960px) 48vw, min(34vw, 420px)"
+        picture=f'<img src="{img(p)}" {photo_sources(p,sizes)} alt="" loading="lazy">'
         links.append(f'<article><a href="{i}.html">{picture}{extra}<h3>{e(name)}</h3>{hint}</a><div><b>{price} <small>/ {p["unit"]}</small></b>{action}</div></article>')
     if not links:return ""
     head=f'<h2>{e(label)}</h2>'
@@ -558,13 +577,13 @@ def preview(items, cards, group):
     for n,item in enumerate(items["itemListElement"][:2 if group=="crayfish" else 4]):
         key=item["url"].rsplit("/",1)[1].split(".")[0]
         p=products[key]
-        photo=p["image"]
-        if p["category"]=="raki" and key!="p16":
-            photo="assets/photos/"+("dish" if p["format"]=="Варёные" else "live")+".webp"
-        small=preview_path(photo)
+        cray=p["category"]=="raki" and key!="p16"
+        photo=serving(p["format"]=="Живые") if cray else p
+        small=preview_path(photo["image"])
+        sizes="(max-width: 760px) 94vw, min(47vw, 640px)" if cray else "(max-width: 760px) 56vw, (max-width: 1150px) 35vw, min(27vw, 374px)"
         priority='fetchpriority="high"' if n==0 else 'loading="lazy"'
         label=e(cards[key]["name"])
-        out.append(f'<a class="preview-card" href="products/{key}.html"><div class="product-media"><img class="product-image" src="{small}" srcset="{small} 360w, {photo} 640w" sizes="(max-width: 760px) 46vw, (max-width: 1150px) 30vw, 295px" {priority} alt=""></div><h3 class="product-title">{label}</h3></a>')
+        out.append(f'<a class="preview-card" href="products/{key}.html"><div class="product-media"><img class="product-image" src="{small}" {photo_sources(photo,sizes,"")} {priority} alt=""></div><h3 class="product-title">{label}</h3></a>')
     return "".join(out)
 
 def preview_path(source):
@@ -632,7 +651,7 @@ def build_catalog():
         calc=read("scripts/portions.html") if key=="raki" else ""
         images=""
         for n,food in enumerate(art):
-            img=f'<img class="food-{n}" src="assets/small/optimized/{food}.webp" alt="">'
+            img=f'<img class="food-{n}" src="assets/optimized/{food}.webp" alt="">'
             if key=="catalog" and n>0:
                 img='<picture><source media="(max-width:760px)" srcset="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">'+img+'</picture>'
             images+=img
