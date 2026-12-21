@@ -53,7 +53,7 @@
     selectedRoe=b.dataset.roe;
     roeButtons.forEach(option=>option.setAttribute('aria-pressed',String(option===b)));
   });
-  const waiting=all('#weight button,.extra,.save,[data-open="calc"],[data-open="compare"],#plan-open,[data-region]');
+  const waiting=all('#weight button,.extra,[data-open="calc"],[data-open="compare"],#plan-open,[data-region]');
   waiting.forEach(b=>b.disabled=true);
   byId('purchase-options').disabled=false;
 
@@ -96,28 +96,11 @@
     all('[data-region]').forEach(b=>b.onclick=()=>chooseZone(b.dataset.region));
     document.addEventListener('fishcity:zonechange',region);
     region();
-    const heart=document.querySelector('.save');
-    const lovedKey=()=>'fish-city-shop-loved-'+current.id;
     let timer;
-    const loved=new Map();
-    function stateHeart(){
-      let yes=loved.get(current.id);
-      if(yes===undefined)try{yes=localStorage.getItem(lovedKey())==='yes'}catch{}
-      heart.setAttribute('aria-pressed',String(Boolean(yes)));
-      heart.setAttribute('aria-label',yes?'Убрать из избранного':'Добавить в избранное');
-      heart.title=heart.getAttribute('aria-label');
-    }
     function toast(msg){
       const t=byId('toast');t.textContent=msg;t.classList.add('show');
       clearTimeout(timer);timer=setTimeout(()=>t.classList.remove('show'),2250);
     }
-    heart.onclick=()=>{
-      const yes=heart.getAttribute('aria-pressed')!=='true';
-      loved.set(current.id,yes);stateHeart();
-      try{if(yes)localStorage.setItem(lovedKey(),'yes');else localStorage.removeItem(lovedKey())}catch{}
-      toast(yes?'Добавлено в избранное':'Удалено из избранного');
-    };
-    stateHeart();
     // Keep each boiled size's recommendations in sync with the selected SKU.
     const shelves=new Map();
     if(byId('extras'))shelves.set(current.id,byId('extras'));
@@ -347,7 +330,6 @@
     }
     function render(keepText=false){
       const saved=quantityOf(key());
-      stateHeart();
       if(isCray){
         all('.size').forEach(b=>{
           b.setAttribute('aria-current',b.dataset.id===current.id?'page':'false');

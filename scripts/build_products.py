@@ -639,7 +639,7 @@ def build_catalog():
         images+='<img class="market-dill" src="assets/optimized/dill-sprig.webp" alt="">'
         fields=dict(title=name,nav=nav,crumbs=crumbs,group=group,prep=prep,styles=styles,icons=icons,shop=revisions["shop"],
                     cards=revision("catalog-cards.js"),finder=revision("catalog-search.js"),calculator=calc,art=images,artclass="art-"+(group or "all"),
-                    bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),heart=icon("heart"),
+                    bag=icon("basket"),plus=icon("plus"),minus=icon("minus"),close=icon("close"),
                     search=icon("search"),placeholder="Поиск в разделе" if group else "Поиск по каталогу",**copy[key])
         fields.update(explore=ed.related(key,products),scope="",lead="",modifier="")
         fields["explore"]+=ed.related(key,products,articles=True)
