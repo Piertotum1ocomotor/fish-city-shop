@@ -468,3 +468,45 @@ html:has(.market-dialog[open]){overflow:hidden}
 @media(max-width:760px){
  .market-page #catalog-grid .product-stepper{min-height:44px}
 }
+
+/* Only cards in the same mobile row share the space needed for each detail. */
+@media(max-width:760px){
+  #catalog-grid[data-layout=standard] .product-add{white-space:normal;text-align:center;overflow-wrap:anywhere}
+  #catalog-grid[data-layout=standard] .market-variant{min-height:44px;justify-content:space-between}
+  .fish-estimate summary{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 4px}
+  .fish-per-piece{display:contents}
+  .fish-per-piece span{grid-column:1/-1;overflow-wrap:anywhere}
+  .fish-help{grid-area:1/2}
+  @supports(grid-template-rows:subgrid){
+    /* Photo, name, optional weight label, variant, description, price, action. */
+    #catalog-grid[data-layout=standard]{row-gap:0}
+    #catalog-grid[data-layout=standard] :is(.product-card,.market-body,.market-spec,.fish-spec,.market-buy){
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      grid-template-rows:subgrid;
+      align-items:start;
+      gap:0;
+      min-width:0;
+    }
+    #catalog-grid[data-layout=standard]>.product-card{grid-row:span 7}
+    #catalog-grid[data-layout=standard]>.product-card:nth-child(n+3){margin-top:28px}
+    #catalog-grid[data-layout=standard] .market-body{grid-row:2/-1;align-self:stretch}
+    .market-body>.fish-spec{grid-row:2/5;align-self:stretch}
+    .fish-spec>.market-spec{grid-row:1/3;align-self:stretch;margin-top:0}
+    .fish-size-label,.fish-spec>.market-spec>:last-child{margin-top:7px}
+    .fish-spec>.market-meta:only-child{grid-row:1/-1}
+    .market-body>.market-spec{grid-row:3/5;align-self:stretch}
+    .market-body>.market-spec:has(>:only-child){grid-row:2/5}
+    .market-body>.market-spec>:only-child{grid-row:1/-1}
+    .market-body>.market-spec>.market-size:not(:only-child){align-self:center}
+    .market-body>.market-spec>:first-child+.market-meta{margin-top:4px}
+    #catalog-grid[data-layout=standard] .market-buy{
+      grid-row:5/-1;
+      align-self:stretch;
+      margin:0;
+      padding:10px 0 0;
+      row-gap:10px;
+    }
+    #catalog-grid[data-layout=standard] .market-alternative{display:flex;align-items:center;min-height:44px}
+  }
+}

@@ -272,6 +272,41 @@ for(const [w,h] of [[320,568],[375,670],[390,844],[430,932],[844,390],[768,1024]
  await first.locator('button.product-add').click();await noOverflow(p);eq(await first.evaluate(el=>el.offsetHeight),height);
  await p.finish()
 });
+// One long name must not push the controls below those in its neighbour.
+async function checkCardRows(p) {
+ const offsets=await p.locator(ready).evaluateAll(cards=>{
+  const issues=[];
+  for(let i=1;i<cards.length;i+=2){
+   const left=cards[i-1],right=cards[i];
+   for(const selector of ['.market-cover','.product-title','.fish-size-label','.market-variant','.fish-estimate',
+     '.market-spec>.market-meta:not(:only-child)','.rate','.product-order','.product-add:not([hidden]),.product-stepper:not([hidden])']){
+    const a=left.querySelector(selector),b=right.querySelector(selector);
+    if(a&&b&&Math.abs(a.getBoundingClientRect().top-b.getBoundingClientRect().top)>1)
+     issues.push([left.dataset.productId,right.dataset.productId,selector]);
+   }
+  }
+  return issues;
+ });
+ assert.deepEqual(offsets,[]);
+ await noOverflow(p);
+}
+await run('T10 mobile card rows',async()=>{
+ const p=await page(375,812);
+ for(const name of ['zhivaya-ryba','krevetki','ikra','catalog']){
+  await p.go(name+'.html');await see(p,ready);
+  while(await p.locator('#catalog-more').isVisible())await click(p,'#catalog-more');
+  for(const width of [320,375,390,430]){
+   await p.setViewportSize({width,height:812});await checkCardRows(p);
+  }
+  if(name==='zhivaya-ryba'){
+   const card=p.locator(ready).first();
+   await card.locator('select').selectOption({index:1});await checkCardRows(p);
+   await card.locator('summary').click();await checkCardRows(p);
+   await card.locator('.product-add').click();await checkCardRows(p);
+  }
+ }
+ await p.finish();
+});
 await run('T10 text resize and rotation',async()=>{
  const p=await page(390,844,{route:fakeOrders([],[])});
  for(const slug of ['index','krevetki','products/p9']){

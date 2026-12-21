@@ -396,3 +396,34 @@ a.size{text-decoration:none;color:inherit;text-align:center}
 @media(min-width:761px){
  .cray .label .text{margin-block:-11px}
 }
+
+/* Keep hints and purchase controls level as the mobile rail scrolls. */
+@media(max-width:760px){
+  @supports(grid-template-rows:subgrid){
+    .also .recs:has(article + article){
+      display:grid;
+      grid-template-columns:none;
+      grid-auto-flow:column;
+      grid-auto-columns:min(72vw,295px);
+      grid-template-rows:repeat(4,auto);
+      row-gap:0;
+    }
+    .also .recs:has(article + article) article,
+    .also .recs:has(article + article) article>a:first-child{
+      display:grid;
+      grid-template-columns:minmax(0,1fr);
+      grid-template-rows:subgrid;
+      align-items:start;
+      grid-row:1/-1;
+      min-width:0;
+      row-gap:0;
+    }
+    .also .recs:has(article + article) article>a:first-child{grid-row:1/4;align-self:stretch}
+    .also .recs .bonus{justify-self:start}
+    .also .recs article>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-self:stretch;gap:7px}
+    .also .recs article>div b{overflow-wrap:anywhere}
+  }
+}
+@media(max-width:370px){
+  .extras .recs:has(article + article){grid-auto-columns:78vw}
+}
