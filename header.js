@@ -27,6 +27,24 @@ guides.className='fc-mobile-utility';
 guides.insertAdjacentHTML('afterbegin','<strong>Полезные материалы</strong>');
 navigation.append(guides);
 
+// On the full catalogue, keep its filter buttons and their search state.
+const header=toggle.closest('.fc-header');
+const filters=document.querySelector('#catalog[data-catalog-group=""] #quick-options');
+const filterBar=filters?.parentElement;
+const sections=filters||navigation.querySelector('.fc-categories').cloneNode(true);
+if(!filters){
+  sections.removeAttribute('class');
+  sections.setAttribute('aria-label','Разделы каталога');
+}
+function revealSection(){
+  if(!mobile.matches)return;
+  const active=sections.querySelector('[aria-current],[aria-pressed="true"]');
+  if(!active)return;
+  const left=active.offsetLeft-sections.scrollLeft;
+  if(left<12||left+active.offsetWidth>sections.clientWidth-12)
+    sections.scrollLeft=active.offsetLeft-(sections.clientWidth-active.offsetWidth)/2;
+}
+
 function openDrawer(trigger,search=false){
   trigger.focus({preventScroll:true});
   drawer.classList.toggle('fc-search-only',search);
@@ -38,8 +56,17 @@ function openDrawer(trigger,search=false){
 }
 function syncLayout(){
   drawer.close();
-  if(mobile.matches)drawer.append(navigation);
-  else drawer.before(navigation);
+  if(mobile.matches){
+    drawer.append(navigation);
+    sections.classList.add('fc-section-strip');
+    header.append(sections);
+    requestAnimationFrame(revealSection);
+  }else{
+    drawer.before(navigation);
+    sections.classList.remove('fc-section-strip');
+    if(filters)filterBar.prepend(filters);
+    else sections.remove();
+  }
 }
 toggle.addEventListener('click',()=>openDrawer(toggle));
 close.addEventListener('click',()=>drawer.close());
@@ -57,4 +84,5 @@ find?.addEventListener('click',()=>{
 });
 mobile.addEventListener('change',syncLayout);
 syncLayout();
+if('ResizeObserver' in window)new ResizeObserver(revealSection).observe(sections);
 })();

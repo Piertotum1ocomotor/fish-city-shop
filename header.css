@@ -53,3 +53,71 @@ footer .fc-materials nav,.market-page .shop-footer .fc-materials nav{
 @media(max-width:760px){
   footer .fc-materials nav,.market-page .shop-footer .fc-materials nav{flex-direction:column;align-items:start}
 }
+
+/* A single native horizontal scroller under the compact header. */
+@media(max-width:1000px){
+  .fc-header :is(nav,#quick-options).fc-section-strip{
+    --edge:max(16px,4.5vw);
+    display:flex;
+    position:relative;
+    flex-wrap:nowrap;
+    justify-content:safe center;
+    gap:6px;
+    width:100%;
+    padding:0 var(--edge) 8px;
+    overflow-x:auto;
+    overscroll-behavior-x:contain;
+    scroll-padding-inline:var(--edge);
+    scrollbar-width:none;
+    mask-image:linear-gradient(to right,transparent,#000 12px,#000 calc(100% - 12px),transparent);
+  }
+  .fc-section-strip::-webkit-scrollbar{display:none}
+  .fc-header :is(nav,#quick-options).fc-section-strip > :is(a,.market-tab){
+    display:inline-flex;
+    flex:none;
+    align-items:center;
+    justify-content:center;
+    gap:7px;
+    white-space:nowrap;
+    min-height:44px;
+    padding:0 11px;
+    border:solid transparent;
+    border-width:3px 0;
+    border-radius:24px;
+    background:#e1f5fb padding-box;
+    color:#052b72;
+    font-size:14px;
+    font-weight:800;
+    line-height:1.25;
+    text-decoration:none;
+  }
+  .fc-header .fc-section-strip > :first-child::before{
+    content:"";
+    width:6px;
+    height:6px;
+    border-radius:1.5px;
+    margin:0 8px 8px 0;
+    background:currentColor;
+    box-shadow:8px 0,0 8px,8px 8px;
+  }
+  .fc-header :is(nav,#quick-options).fc-section-strip > :is(a,.market-tab):is([aria-current],[aria-pressed=true]){
+    background:#052b72 padding-box;
+    color:white;
+  }
+  .fc-header :is(nav,#quick-options).fc-section-strip > :focus-visible{
+    outline:2px solid #052b72;
+    outline-offset:-1px;
+    box-shadow:none;
+  }
+}
+@media(max-width:1000px) and (hover:hover){
+  .fc-header :is(nav,#quick-options).fc-section-strip > :is(a,.market-tab):not([aria-current],[aria-pressed=true]):hover{
+    background:#c9eef9 padding-box;
+  }
+}
+@media(max-width:760px){
+  .fc-header :is(nav,#quick-options).fc-section-strip{--edge:16px}
+}
+@media(max-width:390px){
+  .fc-header :is(nav,#quick-options).fc-section-strip{--edge:13px}
+}
