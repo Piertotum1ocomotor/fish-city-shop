@@ -1,5 +1,82 @@
 (() => {
 'use strict';
+// Build configuration. Only a trusted, same-origin order service enables checkout.
+const features=Object.freeze({
+  checkoutPath:'',
+  suggestions:true,
+  comparePacks:true,
+  previousOrders:false
+});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const easing='cubic-bezier(.2,.75,.3,1)';
+const effects=new Map();
+function effect(target,frames,duration){
+  effects.get(target)?.cancel();
+  if(reduce.matches||!target?.animate)return;
+  const animation=target.animate(frames,{duration,easing});
+  effects.set(target,animation);
+  animation.onfinish=animation.oncancel=()=>{
+    if(effects.get(target)===animation)effects.delete(target);
+  };
+}
+function flash(target,duration=160){
+  effect(target,[{backgroundColor:'#b8ebf9'},{backgroundColor:'transparent'}],duration);
+}
+reduce.addEventListener('change',()=>{for(const a of effects.values())a.cancel();effects.clear()});
+window.fishCityUI=Object.freeze({features,reduce,easing,effect,flash});
+
+// Keep focus inside the topmost modal, including on browsers that tab to browser chrome.
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Tab'||event.defaultPrevented)return;
+  const modal=document.activeElement.closest('dialog[open]');
+  if(!modal)return;
+  const items=Array.from(modal.querySelectorAll('a[href],input,select,textarea,button,[tabindex]'))
+    .filter(el=>el.tabIndex>=0&&!el.matches(':disabled')&&!el.closest('[inert]')&&el.getClientRects().length);
+  if(!items.length)return;
+  const first=items[0],last=items.at(-1);
+  if(!items.includes(event.target)||event.target===(event.shiftKey?first:last)){
+    event.preventDefault();
+    (event.shiftKey?last:first).focus();
+  }
+});
+function examples(input){
+  const form=input.form, holder=form.classList.contains('quick-search')?form:form.closest('.market-tools');
+  const list=document.createElement('div');
+  list.className='fc-examples';list.hidden=true;
+  list.setAttribute('role','group');list.setAttribute('aria-label','Примеры поиска');
+  for(const label of ['Раки на 5 человек','Креветки 16/20']){
+    const btn=document.createElement('button');
+    btn.textContent=label;btn.type='button';
+    btn.addEventListener('click',()=>{
+      input.value=label;list.hidden=true;
+      form.dataset.example='1';form.requestSubmit();
+    });
+    list.append(btn);
+  }
+  // Keep examples next to the form in tab order without changing its label.
+  form.after(list);
+  const refresh=()=>{list.hidden=Boolean(input.value.trim())};
+  input.addEventListener('focus',refresh);
+  input.addEventListener('input',refresh);
+  form.addEventListener('submit',()=>{list.hidden=true});
+  const region=holder===form?form.parentElement:holder;
+  region.addEventListener('focusout',e=>{
+    if(!list.contains(e.relatedTarget)&&!form.contains(e.relatedTarget)&&!touching)list.hidden=true;
+  });
+  let touching=false;
+  list.addEventListener('pointerdown',()=>{touching=true});
+  for(const name of ['pointerup','pointercancel'])document.addEventListener(name,()=>{touching=false});
+  document.addEventListener('pointerdown',e=>{
+    if(e.target!==input&&!list.contains(e.target))list.hidden=true;
+  });
+  region.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!list.hidden){
+      e.preventDefault();e.stopPropagation();input.focus({preventScroll:true});list.hidden=true;
+    }
+  });
+}
+if(features.suggestions)document.querySelectorAll('.fc-navigation .quick-search input,#catalog-search').forEach(examples);
+
 const toggle=document.querySelector('.fc-menu-toggle');
 const navigation=document.querySelector('.fc-navigation');
 if(!toggle||!navigation)return;
@@ -70,7 +147,11 @@ function syncLayout(){
 }
 toggle.addEventListener('click',()=>openDrawer(toggle));
 close.addEventListener('click',()=>drawer.close());
-drawer.addEventListener('close',()=>toggle.setAttribute('aria-expanded','false'));
+drawer.addEventListener('close',()=>{
+  toggle.setAttribute('aria-expanded','false');
+  const list=navigation.querySelector('.fc-examples');
+  if(list)list.hidden=true;
+});
 drawer.addEventListener('click',event=>{
   if(event.target.closest('a')||event.target===drawer)drawer.close();
 });

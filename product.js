@@ -225,7 +225,12 @@
     const unit=countUnit(current), step=stepFor(current);
     const add=byId('add'), buy=byId('buy'), spice=byId('spice-option');
     let weight=(isCray&&selectedWeight)||readQuantity(params.get('qty')||'',unit)||quantityOf(key())||(isCray?2:1);
-    let lastSaved=quantityOf(key());
+    let lastSaved=quantityOf(key()), announceTimer;
+    const calcPlan=()=>{
+      const people=Number(params.get('guests')), meal=params.get('meal');
+      return Number.isInteger(people)&&people>0&&people<=999&&['side','main'].includes(meal)&&
+        weight===people*(meal==='main'?1:.5);
+    };
     let wantSpice=Boolean(spice?.checked);
     const spiceAdded=byId('spice-added'), spiceHint=page.querySelector('.spice-hint');
     if(spiceAdded)spiceAdded.querySelector('button').onclick=e=>openOrder(e.currentTarget);
@@ -252,7 +257,10 @@
       url.pathname = new URL('products/'+current.id+'.html',siteRoot).pathname;
       if(isCray){
         url.searchParams.set('weight',String(weight));
-        url.searchParams.delete('guests');url.searchParams.delete('meal');
+        for(const k of ['guests','meal']){
+          if(calcPlan())url.searchParams.set(k,params.get(k));
+          else url.searchParams.delete(k);
+        }
       }
       else if(params.has('qty'))url.searchParams.set('qty',weight);
       if(type)url.searchParams.set('roe',type);
@@ -349,7 +357,10 @@
           b.href=url.href;
         });
         const img=byId('grade-photo');
-        img.src=new URL(current.image.replace('assets/photos/','assets/small/photos/'),siteRoot).href;
+        const src=new URL(current.image,siteRoot).href;
+        if(img.src!==src)img.src=src;
+        img.parentElement.style.setProperty('--grade-image','url("'+src+'")');
+        img.classList.toggle('largest',sizes.indexOf(current)===4);
         img.dataset.full=new URL(current.imageFull || current.image,siteRoot).href;
         img.width=current.imageWidth;
         img.height=current.imageHeight;
@@ -371,7 +382,8 @@
         a.href=url.href;
       });
       all('[data-roe]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.roe===type)));
-      byId('rate').textContent=money(current.price);
+      const rate=current.price==null?'Уточнить цену':money(current.price);
+      byId('rate').textContent=isCray?rate.replace(' BYN',' BYN')+'/кг':rate;
       byId('pieces').textContent=amountLabel();
       if(!keepText)input.value=num(weight);
       input.size=Math.max(1,input.value.length);
@@ -381,10 +393,24 @@
       byId('weight').firstElementChild.disabled=weight<=step;
       byId('weight').lastElementChild.disabled=weight>=maxQuantity;
       const pending=spice&&wantSpice&&!quantityOf('p16');
+      if(isCray){
+        const sum=byId('weight-total'),value=total(current,weight);
+        const text=value?value.replace(' BYN',' BYN')+' за '+num(weight)+' кг':'';
+        if(text!==sum.textContent){
+          if(sum.textContent&&text)window.fishCityUI.flash(sum);
+          sum.textContent=text;
+        }
+        byId('cost').classList.toggle('with-spice',Boolean(pending));
+      }
       const cost=pending?money((rangeCents(current,weight)[0]+rangeCents(productFor('p16'),1)[0])/100):total(current,weight);
-      if(byId('cost').textContent!==cost)byId('cost').textContent=cost;
-      add.disabled=Boolean(types&&!type);
-      const label=add.disabled?'Выберите икру':saved===weight&&!pending?'В корзине':saved?'Обновить':'В корзину';
+      const actionCost=pending?cost+' со специями':cost;
+      if(byId('cost').textContent!==actionCost)byId('cost').textContent=actionCost;
+      clearTimeout(announceTimer);
+      announceTimer=setTimeout(()=>{
+        byId('quantity-status').textContent=[num(weight)+' '+unit,amountLabel(),actionCost].filter(Boolean).join(', ');
+      },240);
+      add.disabled=current.price==null||Boolean(types&&!type);
+      const label=current.price==null?'Уточнить цену':add.disabled?'Выберите икру':saved===weight&&!pending?'В корзине':saved?'Обновить':'В корзину';
       if(byId('add-text').textContent!==label)byId('add-text').textContent=label;
       renderBundle();
     }
@@ -464,11 +490,21 @@
       const v=readQuantity(input.value,unit);
       if(v!==null){setQty(v,true);return}
       input.setAttribute('aria-invalid','true');
-      byId('quantity-error').textContent=unit==='кг'?'От 0,5 до 999 кг с шагом 0,5 кг.':'Введите целое число от 1 до 999.';
+      clearTimeout(announceTimer);
+      byId('quantity-status').textContent='';
+      if(isCray){
+        byId('weight-total').textContent='';
+        byId('serves').textContent='Укажите вес';
+        byId('quantity-error').textContent='';
+      }else showInvalid();
       byId('cost').textContent='';byId('pieces').textContent='';
       byId('bundle').hidden=true;
       add.disabled=true;
     };
+    function showInvalid(){
+      byId('quantity-error').textContent=unit==='кг'?'Введите от 0,5 до 999 кг с шагом 0,5 кг':'Введите целое число от 1 до 999.';
+    }
+    input.onblur=()=>{if(input.getAttribute('aria-invalid')==='true')showInvalid()};
     input.onchange=()=>{
       if(input.getAttribute('aria-invalid')==='true')return;
       // Replacing a tap target on blur can cancel the first tap in WebKit.
@@ -480,7 +516,8 @@
     all('.size').forEach(b=>b.onclick=e=>{
       if(e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
       e.preventDefault();
-      switchSize(productFor(b.dataset.id));
+      if(!add.disabled)switchSize(productFor(b.dataset.id));
+      else {input.focus();showInvalid()}
     });
     all('[data-roe]').forEach(b=>b.onclick=()=>{
       type=b.dataset.roe;lastSaved=quantityOf(key());weight=lastSaved||weight;
@@ -522,18 +559,20 @@
     }
     function compare(){
       const table=byId('comparison'),head=node('div','cols');
-      ['Один рак','В '+num(weight)+' кг','Цена за '+num(weight)+' кг'].forEach(t=>head.append(node('span','',t)));
+      const kg=num(weight)+' кг';
+      ['Один рак','В '+kg,'Цена за '+kg].forEach(t=>head.append(node('span','',t)));
       table.replaceChildren(head);
       sizes.forEach((p,i)=>{
-        const row=button('','',()=>{switchSize(p);byId('compare').close()});
+        const row=button('','',()=>{pendingSize=p;comparison.close()});
+        row.disabled=!p.available||p.price==null;
         row.setAttribute('aria-pressed',String(p===current));
         const label=node('strong','',names[i]);
         label.append(node('small','',sizeOf(p).weight));
-        row.append(label,node('span','',amount(p,weight)),node('span','',total(p,weight)));
+        row.append(label,node('span','',amount(p,weight)),node('span','',total(p,weight)||'Нет цены'));
         table.append(row);
       });
     }
-    let meal=params.get('meal')==='main'?'main':'side',guests=4;
+    let meal=calcPlan()?params.get('meal'):'side',guests=4;
     const planned=()=>guests*(meal==='main'?1:.5);
     function preview(){
       stepDisplay('visitors',guests,1,999,String(guests));
@@ -544,10 +583,36 @@
     }
     bindStep('visitors',d=>{guests=Math.min(999,Math.max(1,guests+d));preview()});
     all('[data-meal]').forEach(el=>el.onclick=()=>{meal=el.dataset.meal;preview()});
-    byId('apply').onclick=()=>{setQty(planned());byId('calc').close();byId('weight').scrollIntoView({block:'nearest'})};
+    byId('apply').onclick=()=>{
+      params.set('guests',guests);params.set('meal',meal);
+      setQty(planned());byId('calc').close();byId('weight').scrollIntoView({block:'nearest'})};
 
-    all('[data-open="compare"]').forEach(b=>b.onclick=()=>{compare();byId('compare').showModal()});
+    const comparison=byId('compare'),trigger=page.querySelector('[data-open="compare"]');
+    let pendingSize=null,returning=false;
+    function openComparison(){
+      compare();
+      comparison.showModal();
+      comparison.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
+    }
+    trigger.onclick=()=>{
+      if(input.getAttribute('aria-invalid')==='true'){input.focus();showInvalid();return}
+      history.pushState({...history.state,fcCompare:true},'');
+      openComparison();
+    };
+    comparison.addEventListener('close',()=>{
+      if(history.state?.fcCompare){returning=true;history.back()}
+      trigger.focus({preventScroll:true});
+    });
+    window.addEventListener('popstate',()=>{
+      if(history.state?.fcCompare){if(!comparison.open)openComparison();return}
+      if(!comparison.open&&!returning)return;
+      returning=false;
+      if(comparison.open)comparison.close();
+      if(pendingSize){const choice=pendingSize;pendingSize=null;switchSize(choice)}
+      else updateURL();
+    });
     all('[data-open="calc"]').forEach(b=>b.onclick=()=>{
+      if(calcPlan())meal=params.get('meal');
       if(weight%1)meal='side';
       if(weight>499.5&&weight%1===0)meal='main';
       guests=Math.min(999,Math.round(weight*(meal==='side'?2:1)));preview();

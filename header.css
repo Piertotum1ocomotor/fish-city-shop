@@ -121,3 +121,30 @@ footer .fc-materials nav,.market-page .shop-footer .fc-materials nav{
 @media(max-width:390px){
   .fc-header :is(nav,#quick-options).fc-section-strip{--edge:13px}
 }
+.fc-examples {display:flex;align-items:center;flex-wrap:wrap;gap:0 18px}
+.fc-examples[hidden],.fc-navigation>.fc-examples{display:none}
+.fc-drawer .fc-navigation>.fc-examples:not([hidden]){display:flex;margin:-6px 0 12px}
+.fc-header .fc-examples button,.market-tools .fc-examples button{
+  display:inline-flex;align-items:center;min-height:44px;padding:0 1px;
+  background:transparent;border:0;color:#052b72;font:700 14px/1.35 Manrope,sans-serif;
+  text-decoration:underline;text-underline-offset:4px;cursor:pointer;
+}
+.market-page .market-tools:has(.fc-examples:not([hidden])){flex-wrap:wrap;row-gap:0}
+.market-tools .fc-examples{order:10;flex:1 0 100%}
+@media(min-width:761px){
+  .market-page .market-tools:has(.fc-examples:not([hidden])){max-width:max-content}
+}
+body :is(.fc-header,.hero,.product-view,#calculator,.market-page,#order-dialog,.market-list) :is(button:not(.orbit-option,.photo),.button,.product-add,.size,.portion-choice){
+  transition:background-color .1s cubic-bezier(.2,.75,.3,1);
+}
+body :is(.fc-header,.hero,.product-view,#calculator,.market-page,#order-dialog,.market-list) :is(button,.button,.product-add,.size,.portion-choice):active:not(:disabled){
+  background-color:#bfe9f7!important;color:#052b72!important;
+  transition-duration:0s!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html:root,body *,body *::before,body *::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
+}
+.fc-contact{flex-wrap:wrap;row-gap:0}
+.fc-header .fc-phone{max-width:100%}
+.fc-drawer .fc-navigation{min-height:0}
+@media(max-width:370px){.fc-contact .fc-socials{margin-inline-start:auto}}

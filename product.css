@@ -349,3 +349,50 @@ a.size{text-decoration:none;color:inherit;text-align:center}
 
 .unit:has(span+span){flex-wrap:wrap}
 .unit span+span{flex-basis:100%;font-size:.93rem}
+#quantity-status{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
+.cray .cray-unit{flex-wrap:wrap;align-items:baseline;gap:3px 12px;min-height:2.25rem}
+#weight-total{border-radius:8px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#weight-total:empty{display:none}
+.cray #rate{white-space:nowrap}
+#cost.with-spice{font-size:.88rem;max-width:52%;line-height:1.25}
+.cray .label .text{min-height:44px;margin-block:-8px}
+.cray .label{flex-wrap:wrap;row-gap:14px}
+.cray .label .text span{white-space:nowrap}
+#grade-photo{position:relative;object-fit:contain;object-position:center;transform:none}
+.photo:has(#grade-photo)::before{content:"";position:absolute;inset:-8%;background:var(--grade-image) center/cover;filter:blur(9px)}
+#grade-photo.largest{object-position:50% 45%;max-height:100%}
+.cray #weight-total{word-spacing:.06em;letter-spacing:-.035em}
+.cray #scales{grid-template-columns:repeat(auto-fit,minmax(min(100%,3.25rem),1fr))}
+.cray #scales .size{min-width:0}
+.cray #scales .size span{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:761px){
+ .cray #scales{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(max-height:620px){
+ #compare{padding:12px}
+ #compare h2{font-size:1.35rem}
+ #compare .pophead{margin-bottom:6px}
+ #compare p{font-size:.84rem;line-height:1.35;margin-bottom:8px}
+ #compare .compare button{padding-block:6px;margin-top:4px}
+}
+.compare button{min-height:44px}
+.compare button span{overflow-wrap:anywhere}
+.compare button strong{font-size:clamp(.74rem,3.6vw,.95rem)}
+@media(max-width:400px){
+ .cray .long-compare{display:none}
+ .cray .cray-unit strong{font-size:1.35rem}
+ .cray .cray-unit #rate{font-size:.9rem}
+ .cray .label{column-gap:5px}
+ .cray .label h2{font-size:.93rem}
+ .cray .step button{width:44px;min-height:44px}
+ .cray .portions{gap:7px;flex-wrap:wrap}
+ #comparison :is(button,.cols){grid-template-columns:1.24fr .82fr 1fr;padding-inline:4px;gap:4px}
+}
+@media(max-width:355px){
+ .cray .cray-unit strong{font-size:1.19rem}
+ .cray .cray-unit{column-gap:8px}
+ .cray .cray-unit #rate{font-size:.83rem}
+}
+@media(min-width:761px){
+ .cray .label .text{margin-block:-11px}
+}

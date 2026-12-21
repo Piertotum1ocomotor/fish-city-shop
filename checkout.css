@@ -232,3 +232,21 @@ html:has(.fc-floating-cart:not([hidden])){scroll-padding-bottom:calc(90px + env(
   button.fc-floating-cart{transition:opacity .2s,transform .2s,background-color .2s}
   @starting-style{button.fc-floating-cart{opacity:0;transform:translateY(6px)}}
 }
+#order-dialog .fc-back{padding:0}
+#order-dialog .fc-back::before{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateX(2px) rotate(45deg)}
+#order-dialog .fc-demo{flex-basis:100%;margin:0;color:var(--palette-ink);font-size:14px;font-weight:600;line-height:1.4}
+#order-dialog .fc-cart-footer:has(.fc-demo){background:var(--palette-footer)}
+#order-dialog .fc-cart-footer:has(.fc-demo) .fc-estimate{flex-wrap:wrap}
+#order-dialog .fc-cart-footer{max-height:50dvh;overflow:auto}
+#order-dialog :is(.fc-text-link,.order-step,.fc-back,.dialog-close button){min-height:44px}
+#order-dialog :is(.order-step,.fc-back,.dialog-close button){min-width:44px}
+#order-dialog :is(button,a):focus-visible{outline:2px solid #03769e;outline-offset:1px}
+#order-dialog.fc-keyboard{top:var(--top);bottom:auto;height:var(--available);margin-block:0}
+.fc-keyboard .fc-progress{display:none}
+#order-dialog.fc-keyboard .fc-cart-footer{max-height:calc(var(--available)*.38);padding-block:4px}
+#order-dialog.fc-keyboard .fc-cart-header{min-height:54px;padding-block:4px}
+#order-dialog.fc-keyboard .dialog-close{top:4px}
+@media(max-height:470px){
+  #order-dialog .fc-cart-footer{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+  #order-dialog .fc-cart-footer .fc-primary-action{width:auto;max-width:100%}
+}

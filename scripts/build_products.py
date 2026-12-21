@@ -209,7 +209,7 @@ def variants(p,group):
         for j,key in enumerate(family):
             label=choice(products[key])
             options+=f'<a class="size" href="{key}.html" data-id="{key}" data-title="{e(seo[key]["title"])}" data-meta="{e(seo[key]["description"])}" aria-current="{"page" if key==i else "false"}"><svg style="height:{28+4*j}px" viewBox="0 0 64 72" aria-hidden="true"><use href="#cray"/></svg><span>{label}</span></a>'
-        return f'<div class="label"><h2>Вес одного рака</h2><button class="text" data-open="compare">{icon("ruler")}Как выбрать?</button></div><div id="scales" role="group" aria-label="Вес одного рака">{options}</div>'
+        return f'<div class="label"><h2>Вес одного рака</h2><button class="text" data-open="compare" aria-label="Сравнить размеры">{icon("ruler")}<span>Сравнить<span class="long-compare"> размеры</span></span></button></div><div id="scales" role="group" aria-label="Вес одного рака">{options}</div>'
     label={"fish":"Вес одной рыбы","roe":"Вес банки","gifts":"Раки в наборе","shrimp":"Калибр и вес упаковки"}.get(group,"Размер")
     options=""
     for key in family:
@@ -249,7 +249,7 @@ def photo_list(p,group,cray):
         cls="photo main-pic" if n==0 else "photo"
         url=img(asset)
         if n:
-            url="../"+preview_path(asset["image"])
+            url="../"+(asset["image"] if cray and n==1 else preview_path(asset["image"]))
             if "loading=" not in attr:attr+=' loading="lazy"'
         full="../"+asset["imageFull"]
         width,height=asset["imageWidth"],asset["imageHeight"]
@@ -308,9 +308,9 @@ def purchase(p,cray):
     if cray and p["format"]=="Живые" and products["p16"]["available"]:
         extra=f'<label class="spices"><input type="checkbox" id="spice-option"><span>Добавить специи для варки</span><b>+{money(products["p16"]["price"])}</b></label><div class="spices" id="spice-added" hidden><span></span><button type="button" class="text">Изменить</button></div><p class="spice-hint" hidden></p>'
     return f'''<div class="label"><h2 id="quantity-label">{label}</h2>{calc}</div>{portion_panel(p,guide) if guide else ""}
-<div class="portions"><div class="step" id="weight"><button data-by="-1" aria-label="Уменьшить количество">{icon("minus")}</button><strong><input id="quantity" aria-labelledby="quantity-label" maxlength="6" value="1" inputmode="numeric"><span id="unit"></span></strong><button data-by="1" aria-label="Увеличить количество">{icon("plus")}</button></div><div class="count" id="pieces" aria-live="polite"></div></div>
+<div class="portions"><div class="step" id="weight"><button data-by="-1" aria-label="Уменьшить количество">{icon("minus")}</button><strong><input id="quantity" aria-labelledby="quantity-label" maxlength="6" value="1" inputmode="numeric"><span id="unit"></span></strong><button data-by="1" aria-label="Увеличить количество">{icon("plus")}</button></div><div class="count" id="pieces"></div></div>
 <p id="quantity-error" role="alert"></p>{extra}
-<div class="buy" id="buy"><button class="primary" id="add" disabled>{icon("bag")}<span id="add-text">В корзину</span><span id="cost" aria-live="polite"></span></button></div>{after}
+<div class="buy" id="buy"><button class="primary" id="add" disabled>{icon("bag")}<span id="add-text">В корзину</span><span id="cost"></span></button><span id="quantity-status" aria-live="polite" aria-atomic="true"></span></div>{after}
 <button type="button" class="delivery-glance" data-open="delivery">{icon("truck")}<span id="delivery-glance">Минск в пределах МКАД · от 15 BYN · до 2 часов с оформления</span>{icon("down")}</button>
 <noscript><a class="text" href="tel:+375299737895">Позвонить для заказа</a></noscript>'''
 
@@ -480,6 +480,8 @@ def build(p):
             grams = int(p["format"].removesuffix(" г"))
             unit = f'<span>за банку</span><span>{money(p["price"]*100/grams)} за 100 г</span>'
         price=f'<div class="unit"><strong id="rate">{money(p["price"])}</strong>{unit}</div>'
+        if cray:
+            price=f'<div class="unit cray-unit"><strong id="weight-total"></strong><span id="rate">{money(p["price"])}/кг</span></div>'
     photos,dots=photo_list(p,group,cray)
     pickup='<p><b>Самовывоз</b> — Минск, ул. Киевская, 12, пн–сб с 9:00 до 19:30. Заранее согласуйте время и уточните, можно ли забрать варёных раков или заказ со специями.</p>' if cray else ""
     shipping=detail("truck","Доставка и самовывоз" if cray else "Доставка",'<p id="delivery-note">В пределах МКАД — до 2 часов с оформления заказа. Точное время согласуем по телефону. Оплата при получении наличными или картой.</p>'+pickup+'<p><button class="text" data-open="delivery">Выбрать город доставки</button></p>','<span id="shipping-price">от 15 BYN</span>')

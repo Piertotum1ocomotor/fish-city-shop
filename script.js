@@ -13,20 +13,16 @@ const heroItems=[
 {cta:'Выбрать рыбу',href:'ryba.html'},
 {cta:'Выбрать креветки',href:'krevetki.html'}
 ];
-const unavailableScenes=new Set();
-let activeScene=0,requestedScene=0,heroTransition=false,heroMetaTimer,heroEffects=[],heroRun=0;
+let activeScene=0,requestedScene=0,heroRun=0;
+const stage=hero.querySelector('.hero-stage');
+const {effect}=window.fishCityUI;
 async function sceneReady(index){
  const images=Array.from(heroScenes[index].querySelectorAll('img'));
- for (const image of images) {
-  if(image.dataset.source){
-   image.src=image.dataset.source;
-   delete image.dataset.source;
-  }
- }
- try {await Promise.all(images.map(image=>image.decode()));return true;}
- catch {unavailableScenes.add(index);return false;}
+ return Promise.all(images.map(img=>{
+  if(img.dataset.source&&(!img.getAttribute('src')||(img.complete&&!img.naturalWidth)))img.src=img.dataset.source;
+  return img.decode();
+ }));
 }
-function availableHero(index,direction=1){for(let i=0;i<heroScenes.length;i++){const value=(index+i*direction+heroScenes.length*2)%heroScenes.length;if(!unavailableScenes.has(value))return value;}return activeScene;}
 function heroMetadata(index,announce){
  const item=heroItems[index];heroCta.textContent=item.cta;heroCta.href=item.href;heroPosition.textContent=String(index+1).padStart(2,'0')+' / 03';
  heroCalculator.hidden=!item.showCalculator;
@@ -40,47 +36,51 @@ function settleHero(index,announce){
  heroCaptions.forEach((caption,i)=>caption.classList.toggle('is-active',i===index));
  heroMetadata(index,announce);
 }
-async function startHero(announce){
- if(heroTransition||requestedScene===activeScene)return;
- heroTransition=true;const token=++heroRun;
- let target=requestedScene;
- let ready=await sceneReady(target);
- while(target!==requestedScene&&token===heroRun){target=requestedScene;ready=await sceneReady(target);}
- if(token!==heroRun)return;
- if(!ready){requestedScene=activeScene;heroTransition=false;heroStatus.textContent='Фотография раздела временно недоступна. Можно открыть каталог продуктов.';return;}
- if(target===activeScene){heroTransition=false;return;}
- const from=activeScene,to=target;
- if(motionPreference.matches||!heroScenes[from].animate){settleHero(to,announce);heroTransition=false;if(requestedScene!==activeScene)startHero(announce);return;}
+async function startHero(direction){
+ const token=++heroRun;
+ const target=requestedScene=(requestedScene+direction+heroScenes.length)%heroScenes.length;
  hero.setAttribute('aria-busy','true');
-
- requestAnimationFrame(async()=>{
+ try{
+  await sceneReady(target);
+ }catch{
   if(token!==heroRun)return;
-  const timing={duration:1100,easing:'ease-in-out',fill:'forwards'};
-  const exitText=[{opacity:1},{opacity:0,offset:.48},{opacity:0}];
-  const enterText=[{opacity:0},{opacity:0,offset:.52},{opacity:1}];
-  heroEffects=[
-   heroScenes[from].animate([{opacity:1},{opacity:0}],timing),
-   heroScenes[to].animate([{opacity:0},{opacity:1}],timing),
-   heroScenes[from].querySelector('.headline').animate(exitText,timing),
-   heroScenes[to].querySelector('.headline').animate(enterText,timing),
-   heroCaptions[from].animate(exitText,timing),
-   heroCaptions[to].animate(enterText,timing)
-  ];
-  heroMetaTimer=setTimeout(()=>{if(token===heroRun)heroMetadata(to,announce);},550);
-  try{await Promise.all(heroEffects.map(effect=>effect.finished));}catch{return;}
-  if(token!==heroRun)return;
-  clearTimeout(heroMetaTimer);settleHero(to,announce);heroEffects.forEach(effect=>effect.cancel());heroEffects=[];
-  heroTransition=false;hero.removeAttribute('aria-busy');
-  if(requestedScene!==activeScene)startHero(announce);
-
- });
+  requestedScene=activeScene;
+  hero.removeAttribute('aria-busy');
+  heroStatus.textContent='Фото не загрузилось. Попробуйте переключить слайд ещё раз.';
+  return;
+ }
+ if(token!==heroRun)return;
+ hero.getAnimations({subtree:true}).filter(a=>a.id==='hero').forEach(a=>a.cancel());
+ const changed=activeScene!==target;
+ settleHero(target,true);
+ hero.removeAttribute('aria-busy');
+ if(changed&&!motionPreference.matches){
+  for(const el of [heroScenes[target],heroCaptions[target]]){
+   const animation=el.animate([{opacity:.7,transform:'translateX('+8*direction+'px)'},{opacity:1,transform:'none'}],
+    {duration:240,easing:window.fishCityUI.easing});
+   animation.id='hero';
+  }
+ }
 }
-function requestHero(index,announce=true){
- requestedScene=availableHero((index+heroScenes.length)%heroScenes.length,index<requestedScene?-1:1);
- if(!heroTransition)startHero(announce);
-}
-document.querySelector('.hero-prev').addEventListener('click',()=>requestHero(requestedScene-1));
-document.querySelector('.hero-next').addEventListener('click',()=>requestHero(requestedScene+1));
+hero.querySelector('.hero-prev').onclick=()=>startHero(-1);
+hero.querySelector('.hero-next').onclick=()=>startHero(1);
+let swipe;
+document.addEventListener('pointerdown',event=>{
+ if(!event.isPrimary)swipe=null;
+},{capture:true,passive:true});
+stage.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0||e.target.closest('a,button')||e.clientX<24||e.clientX>=innerWidth-24)return;
+ swipe={id:e.pointerId,x:e.clientX,y:e.clientY};
+ stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointerup',e=>{
+ if(!swipe||swipe.id!==e.pointerId)return;
+ const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;
+ swipe=null;
+ if(Math.abs(dx)>=36&&Math.abs(dx)>=1.5*Math.abs(dy))startHero(dx<0?1:-1);
+});
+for(const type of ['pointercancel','lostpointercapture'])stage.addEventListener(type,()=>{swipe=null});
+window.addEventListener('blur',()=>{swipe=null});
 const orbitItems=[
 {title:'Варёные раки',kicker:'ГОТОВО К ПОДАЧЕ',image:'assets/photos/p146.webp',alt:'Варёные раки в деревянной коробке',copy:'Выберите размер и общий вес для ужина или компании.',facts:['5 размеров: от 20–40 г до 100+ г','Цена за килограмм; вес выбирается в карточке'],products:['p7','p9'],cta:'Выбрать варёных раков',href:document.getElementById('orbit-cta').getAttribute('href')},
 {title:'Рыба',kicker:'ДЛЯ ДОМАШНЕЙ КУХНИ',image:'assets/photos/p35.webp',alt:'Радужная форель на льду',copy:'Как приготовить радужную форель? Сравните целую рыбу, стейки и филе.',facts:['Живая, охлаждённая и замороженная рыба','Цена за кг или упаковку указана в карточке'],products:['p35','p52'],cta:'Подобрать форель',href:'forel.html'},
@@ -91,7 +91,7 @@ const orbitItems=[
 const orbitButtons=Array.from(document.querySelectorAll('[data-orbit]'));
 const orbitWheel=document.querySelector('.orbit-wheel'),orbitPhoto=document.querySelector('.orbit-photo'),orbitImage=document.getElementById('orbit-image'),orbitPanel=document.getElementById('orbit-panel');
 const orbitProducts=document.getElementById('orbit-products'),orbitFacts=document.getElementById('orbit-facts');
-let orbitIndex=0,wheelTurn=0,orbitEffects=[],allProducts=null,catalogFailed=false;
+let orbitIndex=0,wheelTurn=0,orbitRun=0,allProducts=null,catalogFailed=false;
 const priceFormat=new Intl.NumberFormat('ru-BY',{minimumFractionDigits:2,maximumFractionDigits:2});
 function renderOrbitProducts(index){
  const item=orbitItems[index];
@@ -107,7 +107,7 @@ function renderOrbitProducts(index){
  }
  const cards=products.map(product=>{
   const link=document.createElement('a');link.className='orbit-product';link.href='products/'+product.id+'.html';
-  const image=document.createElement('img');image.src=product.image.replace('assets/photos/','assets/small/photos/');image.alt='';image.width=120;image.height=100;image.loading='lazy';
+  const image=document.createElement('img');image.src=index===0?product.image:product.image.replace('assets/photos/','assets/small/photos/');image.alt='';image.width=120;image.height=100;image.loading='lazy';
   const copy=document.createElement('span'),name=document.createElement('strong'),price=document.createElement('span'),unit=document.createElement('small');
   name.textContent=product.title;price.className='orbit-product-price';price.textContent=priceFormat.format(product.price)+' BYN ';unit.textContent='/ '+product.unit;price.append(unit);copy.append(name,price);
   if(!product.available){const status=document.createElement('span');status.className='orbit-stock';status.textContent='Сейчас недоступно';copy.append(status);}
@@ -123,15 +123,22 @@ function chooseOrbit(index,moveFocus=false){
  let delta=(-index*72-wheelTurn)%360;if(delta>180)delta-=360;if(delta<-180)delta+=360;wheelTurn+=delta;
  orbitWheel.style.setProperty('--wheel-turn',wheelTurn+'deg');
  orbitButtons.forEach((button,i)=>{button.setAttribute('aria-selected',String(i===index));button.tabIndex=i===index?0:-1;button.classList.toggle('selected',i===index);});
- orbitImage.src=item.image;orbitImage.alt=item.alt;orbitPhoto.classList.toggle('is-cutout',index===2);
+ const revision=++orbitRun;
+ const image=new Image();
+ image.alt=item.alt;
+ image.src=item.image;
+ orbitImage.getAnimations().forEach(a=>a.cancel());
+ image.decode().then(()=>{
+  if(revision!==orbitRun)return;
+  orbitImage.src=image.src;orbitImage.alt=item.alt;
+  orbitPhoto.classList.toggle('is-cutout',index===2);
+  effect(orbitImage,[{opacity:.45},{opacity:1}],180);
+ }).catch(()=>{if(revision===orbitRun){orbitImage.alt='';orbitImage.removeAttribute('src')}});
+
  document.getElementById('orbit-title').textContent=item.title;document.getElementById('orbit-kicker').textContent=item.kicker;document.getElementById('orbit-description').textContent=item.copy;
  orbitFacts.replaceChildren(...item.facts.map(fact=>{const row=document.createElement('li');row.textContent=fact;return row;}));
  renderOrbitProducts(index);
  const link=document.getElementById('orbit-cta');link.href=item.href;link.textContent=item.cta;orbitPanel.setAttribute('aria-labelledby','orbit-tab-'+index);
- orbitEffects.forEach(effect=>effect.cancel());orbitEffects=[];
- if(!motionPreference.matches){
-  orbitEffects.push(orbitPhoto.animate([{transform:'rotate(-12deg)',clipPath:'circle(8% at 48% 55%)'},{transform:'rotate(0)',clipPath:'circle(74% at 50% 50%)'}],{duration:800,easing:'ease-in-out'}));
- }
  if(moveFocus)orbitButtons[index].focus({preventScroll:true});
 }
 orbitButtons.forEach((button,index)=>{
@@ -170,24 +177,44 @@ function updateGuests(announce=true){
   guests.setAttribute('aria-invalid','true');error.textContent='Укажите целое число от 1 до 999.';for(const link of [sideChoice,mainChoice]){link.removeAttribute('href');link.setAttribute('aria-disabled','true');link.textContent='Выбрать вес';}less.disabled=more.disabled=false;document.getElementById('calc-status').textContent=error.textContent;
   document.dispatchEvent(new CustomEvent('fishcity:guests',{detail:{count:lastValid,previous:lastValid,valid:false}}));return;
  }
- const previous=lastValid;lastValid=count;guests.removeAttribute('aria-invalid');error.textContent='';less.disabled=count===1;more.disabled=count===999;
+ const state={count,kind:product==='p6'?'live':'boiled'};
+ const saved=history.state?.fcPortions;
+ if(saved?.count!==count||saved?.kind!==state.kind){
+  try{history.replaceState({...history.state,fcPortions:state},'')}catch{}
+ }
+ try{sessionStorage.setItem('fc-portions',JSON.stringify(state))}catch{}
+ const previous=announce?lastValid:count;lastValid=count;guests.removeAttribute('aria-invalid');error.textContent='';less.disabled=count===1;more.disabled=count===999;
 
  for(const [link,weight] of [[sideChoice,count/2],[mainChoice,count]]){link.removeAttribute('aria-disabled');link.href=BASE+'products/'+product+'.html?weight='+weight+'&guests='+count+'&meal='+(link===sideChoice?'side':'main');link.textContent='Выбрать '+format.format(weight)+' кг';}
  sideChoice.setAttribute('aria-label',sideChoice.textContent+' к другим блюдам');mainChoice.setAttribute('aria-label',mainChoice.textContent+' как главное блюдо');
  if(announce)document.getElementById('calc-status').textContent='К другим блюдам — '+format.format(count/2)+' кг. Раки как главное блюдо — '+count+' кг.';
- document.dispatchEvent(new CustomEvent('fishcity:guests',{detail:{count,previous,valid:true}}));
+ document.dispatchEvent(new CustomEvent('fishcity:guests',{detail:{count,previous,valid:true,kind:state.kind}}));
 }
 guests.addEventListener('input',()=>updateGuests());
 less.addEventListener('click',()=>{guests.value=String(Math.max(1,lastValid-1));updateGuests();});
 more.addEventListener('click',()=>{guests.value=String(Math.min(999,lastValid+1));updateGuests();});
 document.getElementById('guest-form').addEventListener('submit',event=>{event.preventDefault();updateGuests();});
-const returningGuests=Number(new URL(location.href).searchParams.get('guests'));
-if(Number.isInteger(returningGuests)&&returningGuests>=1&&returningGuests<=999)guests.value=String(returningGuests);
-updateGuests(false);
-window.addEventListener('pageshow',()=>updateGuests(false));
+function restoreGuests(event){
+ const url=new URL(location.href).searchParams;
+ const type=performance.getEntriesByType('navigation')[0]?.type;
+ const restoring=event?.persisted||type==='reload'||type==='back_forward';
+ const valid=n=>Number.isInteger(n)&&n>0&&n<=999;
+ let saved=restoring?history.state?.fcPortions:null;
+ if(restoring&&!valid(saved?.count)){
+  try{saved=JSON.parse(sessionStorage.getItem('fc-portions'))}catch{}
+ }
+ const number=Number(url.get('guests'));
+ const kind=(saved?.kind||url.get('kind')||url.get('preparation')||url.get('type'))==='live'?'live':'boiled';
+ guests.value=String(valid(saved?.count)?saved.count:valid(number)?number:4);
+ for(const button of cookingOptions)button.setAttribute('aria-pressed',String(button.dataset.kind===kind));
+ updateGuests(false);
+}
+restoreGuests();
+window.addEventListener('pageshow',e=>{
+ if(e.persisted)restoreGuests(e);else updateGuests(false);
+});
 motionPreference.addEventListener('change',()=>{
- heroRun++;clearTimeout(heroMetaTimer);heroEffects.forEach(effect=>effect.cancel());heroEffects=[];heroTransition=false;hero.removeAttribute('aria-busy');settleHero(availableHero(requestedScene),false);
- orbitEffects.forEach(effect=>effect.cancel());
+ if(motionPreference.matches)hero.getAnimations({subtree:true}).filter(a=>a.id==='hero').forEach(a=>a.cancel());
 });
 function displayCatalog({products}){
  if(allProducts===products)return;
