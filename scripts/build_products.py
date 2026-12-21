@@ -218,21 +218,42 @@ def variants(p,group):
         options+=f'<a class="chip" data-variant="{key}" href="{key}.html"{active}>{text}</a>'
     return f'<div class="label"><h2>{label}</h2></div><nav class="chips" aria-label="{label}">{options}</nav>'
 
-# A serving photo is shared by all sizes, but not by their size comparison shots.
+# Fish City's photos show the product across sizes. The second slide is
+# the size-specific photo and must stay in sync with the selected SKU.
 def serving(live):
     if live:
-        return dict(image="assets/photos/live.webp",imageWidth=640,imageHeight=480,
-                    imageFull="assets/photos/live-full.webp",fullWidth=1229,fullHeight=922)
-    return dict(image="assets/photos/dish.webp",imageWidth=640,imageHeight=427,
-                imageFull="assets/dish.webp",fullWidth=1536,fullHeight=1024)
+        return dict(image="assets/photos/fc-raki-board.webp",imageWidth=640,imageHeight=717,
+                    imageFull="assets/photos/fc-raki-board-full.webp",fullWidth=1080,fullHeight=1210)
+    return dict(image="assets/photos/fc-raki-pot.webp",imageWidth=640,imageHeight=427,
+                imageFull="assets/photos/fc-raki-pot-full.webp",fullWidth=1280,fullHeight=853)
+
+def channel_shot(name, width, height, alt):
+    return dict(file=f"assets/photos/fc-raki-{name}-full.webp", width=width, height=height, alt=alt)
+
+spice_shot=channel_shot("spices",959,1280,"Живой рак и пакет со специями для варки")
+gallery.setdefault("p16",[]).append(spice_shot)
+for sku, product in products.items():
+    if product["category"]=="raki" and product["format"]=="Живые":
+        gallery.setdefault(sku,[]).extend([
+            channel_shot("ice",659,878,"Два живых рака на льду с розмарином"),
+            channel_shot("detail",659,878,"Голова и клешни живого рака крупным планом"),
+            channel_shot("slate",1080,1210,"Живые раки на тёмной тарелке"),
+            channel_shot("linen",960,1280,"Живой рак на мешковине рядом с перцем и розмарином"),
+            channel_shot("catch",960,1280,"Живые раки разной окраски в голубой миске"),
+        ])
+
+def gallery_asset(shot):
+    return dict(image=shot["file"], imageFull=shot["file"], imageWidth=shot["width"], imageHeight=shot["height"])
 
 def photo_sources(asset, sizes, prefix="../"):
     regular, large = asset["image"], asset["imageFull"]
-    # Additional gallery photos already point at the original. Their 220px
-    # previews belong only in the row of thumbnails under the gallery.
-    if regular == large:
+    # Only the channel series has 360px previews suitable for the desktop
+    # grid. Keep the 220px previews of older galleries out of the slides.
+    if regular == large and not regular.startswith("assets/photos/fc-raki-"):
         return ""
-    sources = {preview_path(regular):360, regular:asset["imageWidth"], large:asset["fullWidth"]}
+    sources = {preview_path(regular):360, regular:asset["imageWidth"]}
+    if regular != large:
+        sources[large] = asset["fullWidth"]
     srcset = ", ".join(f"{prefix}{path} {width}w" for path,width in sources.items())
     return f'srcset="{srcset}" sizes="{sizes}"'
 
@@ -242,11 +263,11 @@ def photo_list(p,group,cray):
     live=cray and p["format"]=="Живые"
     if cray:
         source=serving(live)
-        alt="Живые узкопалые раки" if live else "Вариант подачи с укропом и апельсином"
-        last=products["p16" if live else "p146"]
+        alt="Три живых рака на деревянной доске" if live else "Раки варятся с лимоном и специями"
+        last=gallery_asset(spice_shot) if live else products["p146"]
         badge="Специи для варки" if live else "Подарочный бокс"
         shots=[(source,alt,label+expand,""),(p,e(p["title"]+" · "+p["format"]),"",'id="grade-photo"'),
-               (last,badge+" заказывается отдельно" if not live else "Смесь специй продаётся отдельно",'<span class="gift-label">'+badge+'</span>',"")]
+               (last,badge+" заказывается отдельно" if not live else spice_shot["alt"]+". Специи продаются отдельно",'<span class="gift-label">'+badge+'</span>',"")]
     else:
         shots=[(p,e(p["title"] if p["id"] not in boxes else title(p,group)+" · "+boxes[p["id"]][0]),expand,"")]
         if p["id"] == "p146":
@@ -254,7 +275,7 @@ def photo_list(p,group,cray):
             shots.append(({"image":heart,"imageFull":heart,"imageWidth":1280,"imageHeight":853},
                           "22 варёных рака S в деревянной коробке в форме сердца", "", 'loading="lazy"'))
     for shot in gallery.get(p["id"], []):
-        asset=dict(image=shot["file"], imageFull=shot["file"], imageWidth=shot["width"], imageHeight=shot["height"])
+        asset=gallery_asset(shot)
         entry=(asset,e(shot["alt"]),"",'loading="lazy"')
         if cray:shots.insert(-1,entry)
         else:shots.append(entry)
@@ -269,6 +290,8 @@ def photo_list(p,group,cray):
         sizes="(max-width: 760px) 102vw, min(51vw, 650px)"
         if cray:
             sizes="(max-width: 760px) 100vw, "+("min(28vw, 330px)" if n else "min(62vw, 770px)")
+            if live and 1<n<len(shots)-1:
+                sizes="(max-width: 760px) 100vw, min(14vw, 170px)"
         if n==0:
             attr='fetchpriority="high"'
             if not cray:
@@ -323,7 +346,7 @@ def purchase(p,cray):
         calc='<button type="button" class="text" id="plan-open" aria-controls="food-plan" aria-expanded="false">'+icon("calc")+'Сколько взять?</button>'
     extra=""
     if cray and p["format"]=="Живые" and products["p16"]["available"]:
-        extra=f'<label class="spices"><input type="checkbox" id="spice-option"><span>Добавить специи для варки</span><b>+{money(products["p16"]["price"])}</b></label><div class="spices" id="spice-added" hidden><span></span><button type="button" class="text">Изменить</button></div><p class="spice-hint" hidden></p>'
+        extra=f'<label class="spices"><input type="checkbox" id="spice-option"><img src="../{preview_path(spice_shot["file"])}" alt="" width="48" height="48" loading="lazy"><span>Добавить специи для варки</span><b>+{money(products["p16"]["price"])}</b></label><div class="spices" id="spice-added" hidden><span></span><button type="button" class="text">Изменить</button></div><p class="spice-hint" hidden></p>'
     return f'''<div class="label"><h2 id="quantity-label">{label}</h2>{calc}</div>{portion_panel(p,guide) if guide else ""}
 <div class="portions"><div class="step" id="weight"><button data-by="-1" aria-label="Уменьшить количество">{icon("minus")}</button><strong><input id="quantity" aria-labelledby="quantity-label" maxlength="6" value="1" inputmode="numeric"><span id="unit"></span></strong><button data-by="1" aria-label="Увеличить количество">{icon("plus")}</button></div><div class="count" id="pieces"></div></div>
 <p id="quantity-error" role="alert"></p>{extra}
@@ -482,6 +505,8 @@ def build(p):
     cray=group=="crayfish" and i!="p16"
     card=listing(p)
     structured=ld.product(p,card,categories[p["category"]]["title"],groups.get(i,[]),boxes.get(i),gallery.get(i,[]))
+    if cray:
+        structured["image"].insert(1,ld.BASE+serving(p["format"]=="Живые")["imageFull"])
     variant=structured["size"] if "isVariantOf" in structured else ""
     name=structured["name"] if variant else title(p,group)
     heading=e(name)
@@ -506,7 +531,7 @@ def build(p):
     shipping=detail("truck","Доставка и самовывоз" if cray else "Доставка",'<p id="delivery-note">В пределах МКАД — до 2 часов с оформления заказа. Точное время согласуем по телефону. Оплата при получении наличными или картой.</p>'+pickup+'<p><button class="text" data-open="delivery">Выбрать город доставки</button></p>','<span id="shipping-price">от 15 BYN</span>')
     upsell=""
     if cray and p["format"]=="Живые":
-        upsell=f'<div class="cook"><img src="../assets/photos/dish.webp" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
+        upsell=f'<div class="cook"><img src="../{preview_path(serving(False)["image"])}" alt="" loading="lazy"><div><b>Можем сварить и привезти</b><a class="text" id="cooked" href="p{int(i[1:])+1}.html">Выбрать варёных того же размера</a></div></div>'
     fields=dict(revisions,storeheader=store_header,storefooter=store_footer,icons=icons,id=i,cards=revision("catalog-cards.js"),title=e(seo[i]["title"]),
         meta=e(seo[i]["description"]),heading=heading,lead=e(lead),photos=photos,dots=dots,shipping=shipping,price=price,
         variants=variants(p,group),purchase=purchase(p,cray),crumbs=crumbs,upsell=upsell,pickup=pickup,
@@ -588,6 +613,8 @@ def preview(items, cards, group):
 
 def preview_path(source):
     small=source.replace("assets/photos/", "assets/small/photos/").replace(".jpg",".webp")
+    if source.startswith("assets/photos/fc-raki-"):
+        small=small.replace("-full.webp",".webp")
     return small if (ROOT/small).is_file() else source
 
 def home_products():

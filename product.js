@@ -26,7 +26,7 @@
   zoom.ontouchstart=e=>x=e.touches[0].clientX;
   zoom.ontouchend=e=>{const dx=x-e.changedTouches[0].clientX;if(Math.abs(dx)>45)slide(index+Math.sign(dx))};
   const dots=all('[data-dot]');
-  if(page.classList.contains('album')){
+  if(page.matches('.album, .cray')){
     dots.forEach((dot,i)=>{
       const thumb=document.createElement('img');
       const photo=shots.children[i].querySelector('img');
@@ -344,6 +344,8 @@
         const src=new URL(current.image,siteRoot).href;
         if(img.src!==src){
           img.dataset.thumb=src.replace('/assets/photos/','/assets/small/photos/');
+          const thumb=dots[1]?.querySelector('img');
+          if(thumb)thumb.src=img.dataset.thumb;
           img.srcset=img.dataset.thumb+' 360w, '+src+' '+current.imageWidth+'w, '+
             new URL(current.imageFull,siteRoot).href+' '+current.fullWidth+'w';
           img.src=src;

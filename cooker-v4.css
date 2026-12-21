@@ -25,5 +25,5 @@
 }
 @media(max-width:350px){.calculator .calculator-grid{padding-inline:14px}.calculator .calculator-heading h2{font-size:32px}.calculator .cooker-v4-stage{width:235px}.calculator .weight-result>span{font-size:14px}}
 .cooker-v4.is-live :is(.cooker-v4-glow,.cooker-v4-water,.cooker-v4-steam,.cooker-v4-splash,.cooker-v4-pot){display:none}
-.cooker-v4.is-live .cooker-v4-pile{inset:6% 4%;width:auto;height:auto;background:url('assets/photos/live.webp') center/cover;border-radius:16px}
+.cooker-v4.is-live .cooker-v4-pile{inset:6% 4%;width:auto;height:auto;background:url('assets/photos/fc-raki-board.webp') center/cover;border-radius:16px}
 .cooker-v4.is-live .cooker-v4-piece{display:none}

@@ -134,6 +134,13 @@ for path in pages:
         assert all(src.startswith(BASE) and (root/src[len(BASE):]).is_file() for src in product["image"]), path
         shots = re.findall(r'<img [^>]*data-full="[^"]+"[^>]*>',html)
         assert shots, path
+        if p["category"] == "raki" and key != "p16":
+            cover = "board" if p["format"] == "Живые" else "pot"
+            assert f'data-full="../assets/photos/fc-raki-{cover}-full.webp"' in shots[0], path
+            assert 'id="grade-photo"' in shots[1] and p["imageFull"] in shots[1], path
+            assert all("dish.webp" not in shot for shot in shots), path
+            assert all(BASE+src in product["image"] for src in
+                       re.findall(r'data-full="\.\./(assets/photos/fc-raki-(?!spices)[^"]+)"',html)), path
         for tag in shots:
             photo = dict(re.findall(r'([\w-]+)="([^"]*)"', tag))
             for field in ("src","data-thumb","data-full"):

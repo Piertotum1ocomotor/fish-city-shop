@@ -250,7 +250,7 @@
     const image = node('img', className);
     const cray = isWeighedCrayfish(product);
     const boiled = product.preparation==='boiled';
-    const cover = cray ? 'assets/photos/'+(boiled?'dish':'live')+'.webp' : product.image;
+    const cover = cray ? 'assets/photos/fc-raki-'+(boiled?'pot':'board')+'.webp' : product.image;
     if (lazy) image.loading = 'lazy';
     const small = cover.replace('assets/photos/', 'assets/small/photos/');
     // Match the static first row and reserve small-only images for cart icons.
@@ -261,8 +261,8 @@
       'repeat-image': '(max-width: 820px) 75vw, min(37.5vw, 471px)'
     }[className];
     if (sizes && small !== cover) {
-      const full = cray ? (boiled ? 'assets/dish.webp' : 'assets/photos/live-full.webp') : product.imageFull;
-      const width = cray ? (boiled ? 1536 : 1229) : product.fullWidth;
+      const full = cray ? cover.replace('.webp','-full.webp') : product.imageFull;
+      const width = cray ? (boiled ? 1280 : 1080) : product.fullWidth;
       image.sizes = sizes;
       image.srcset = [[small,360],[cover,640],[full,width]]
         .filter(([file,w])=>file && w).map(([file,w])=>new URL(file,siteRoot).href+' '+w+'w').join(', ');
@@ -270,8 +270,8 @@
     image.src = new URL(small, siteRoot).href;
     image.alt = '';
     image.decoding = 'async';
-    if (product.imageWidth) image.width = product.imageWidth;
-    if (product.imageHeight) image.height = product.imageHeight;
+    if (product.imageWidth) image.width = cray ? 640 : product.imageWidth;
+    if (product.imageHeight) image.height = cray ? (boiled ? 427 : 717) : product.imageHeight;
     return image;
   }
 
