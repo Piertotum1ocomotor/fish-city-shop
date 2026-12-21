@@ -28,6 +28,8 @@ html:has(#order-dialog[open]){overflow:hidden}
 .fc-progress .done span{background:var(--palette-hero);color:var(--palette-ink)}
 .fc-progress [aria-current] span{background:var(--palette-primary);color:white}
 .fc-progress [aria-current]{color:var(--palette-primary)}
+#order-dialog .fc-step-link{display:flex;align-items:center;gap:inherit;font:inherit;color:var(--palette-primary);border:0;background:transparent;padding:0;min-height:44px;margin-block:-9px;border-radius:6px}
+#order-dialog .fc-step-link:hover{text-decoration:underline;text-underline-offset:3px}
 .fc-cart-scroll{grid-row:3;overflow:auto;overscroll-behavior:contain;scroll-padding:20px;padding:24px 30px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(316px,38%);gap:30px;align-items:start}
 .fc-cart-scroll.only-main{grid-template-columns:1fr;align-items:center}
 .fc-lines{margin:0;list-style:none;padding:0}
@@ -234,9 +236,6 @@ html:has(.fc-floating-cart:not([hidden])){scroll-padding-bottom:calc(90px + env(
 }
 #order-dialog .fc-back{padding:0}
 #order-dialog .fc-back::before{content:"";width:10px;height:10px;border:solid currentColor;border-width:0 0 2px 2px;transform:translateX(2px) rotate(45deg)}
-#order-dialog .fc-demo{flex-basis:100%;margin:0;color:var(--palette-ink);font-size:14px;font-weight:600;line-height:1.4}
-#order-dialog .fc-cart-footer:has(.fc-demo){background:var(--palette-footer)}
-#order-dialog .fc-cart-footer:has(.fc-demo) .fc-estimate{flex-wrap:wrap}
 #order-dialog .fc-cart-footer{max-height:50dvh;overflow:auto}
 #order-dialog :is(.fc-text-link,.order-step,.fc-back,.dialog-close button){min-height:44px}
 #order-dialog :is(.order-step,.fc-back,.dialog-close button){min-width:44px}

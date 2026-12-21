@@ -1660,9 +1660,10 @@
   let returnY=0, reviewStamp='', leaving=false, closedByPop=false;
   let receipt='', sending=false, issue='', recovery=null;
   const channel=features.checkoutPath;
-  const online=Boolean(channel && crypto.randomUUID && /^\/(?!\/)/.test(channel) && new URL(channel,location.href).origin===location.origin);
+  // The endpoint controls only submission and recovery, never checkout navigation.
+  const canSendOrder=Boolean(channel && crypto.randomUUID && /^\/(?!\/)/.test(channel) && new URL(channel,location.href).origin===location.origin);
   const pendingKey='fish-city-checkout-attempt';
-  if(online)try{recovery=JSON.parse(sessionStorage.getItem(pendingKey))}catch{}
+  if(canSendOrder)try{recovery=JSON.parse(sessionStorage.getItem(pendingKey))}catch{}
   function rememberAttempt(value){
     recovery=value;
     try{
@@ -1686,7 +1687,7 @@
       [{transform:'translateX('+6*direction+'px)',opacity:.75},{transform:'none',opacity:1}],180);
   }
   function goToStep(step){
-    if(!online||sending||recovery||leaving||receipt)return;
+    if(sending||recovery||leaving||receipt)return;
     if(step<checkoutStep){
       if(owns(entry())&&entry().step===checkoutStep&&entry().depth===checkoutStep+1){
         leaving=true;
@@ -1717,7 +1718,7 @@
         if(orderDialog.open){closedByPop=true;orderDialog.close()}
         return;
       }
-      const max=!online||oldItems.size||pickupConflict()||
+      const max=oldItems.size||pickupConflict()||
         Array.from(order.keys()).some(k=>roeOptions.has(skuFor(k).id)&&!variantOf(k))?0:reviewStamp===basketStamp()?2:1;
       showStep(Math.min(state.step,max));
     }else if(orderDialog.open){
@@ -1730,7 +1731,7 @@
   // Only an opaque id and SKU/quantity pairs survive an interrupted connection.
   // Never POST an ambiguous attempt again. Reconcile it through GET first.
   async function submitOrder(){
-    if(!online||sending||receipt)return;
+    if(!canSendOrder||sending||receipt)return;
     const check=Boolean(recovery);
     if(!check){
       if(checkoutStep!==2||!canProceed()||reviewStamp!==basketStamp())return;
@@ -1839,15 +1840,13 @@
     const label=node('span','');label.id='due-label';
     const amount=node('strong','');amount.id='order-estimate';
     summary.append(label,amount);
-    const labelText=!online?'Продолжить покупки':sending?'Отправляем…':
+    const labelText=sending?'Отправляем…':
       recovery?'Проверить статус заказа':['Оформить заказ','Проверить заказ','Отправить заказ'][checkoutStep];
     const next=button('fc-primary-action',labelText,()=>{
-      if(!online)orderDialog.close();
-      else if(recovery||checkoutStep===2)submitOrder();
+      if(recovery||checkoutStep===2)submitOrder();
       else goToStep(checkoutStep+1);
     });
-    next.disabled=sending;
-    if(!online)footer.append(node('p','fc-demo','Это демоверсия. Отправка заказа на сайте пока недоступна'));
+    next.disabled=sending || (checkoutStep===2 && !canSendOrder);
     const error=node('p','fc-error');error.id='cart-error';error.setAttribute('role','alert');
     footer.append(error,summary,next);
     return footer;
@@ -1873,10 +1872,15 @@
     top.append(title);
     const steps=node('ol','fc-progress');
     steps.setAttribute('aria-label','Этапы оформления');
-    if (online&&order.size) {
+    if (order.size) {
       ['Корзина','Получение','Проверка'].forEach((text,i)=>{
         const li=node('li',i<=checkoutStep?'done':'');
-        li.append(node('span','',String(i+1)),text);
+        const number=node('span','',String(i+1));
+        if(i!==checkoutStep && i<=checkoutStep+1 && !sending && !recovery){
+          const link=button('fc-step-link',text,()=>goToStep(i));
+          link.prepend(number);
+          li.append(link);
+        }else li.append(number,text);
         if (i===checkoutStep) li.setAttribute('aria-current','step');
         steps.append(li);
       });
@@ -1903,7 +1907,7 @@
         const list=node('ul','fc-lines');
         for (const [key,qty] of order) list.append(orderRow(key,qty));
         main.append(list);
-        if(online)main.append(button('fc-text-link fc-continue','+ Продолжить покупки',()=>orderDialog.close()));
+        main.append(button('fc-text-link fc-continue','+ Продолжить покупки',()=>orderDialog.close()));
       } else {
         const empty=node('div','fc-empty');
         const image=node('img','');image.src=new URL('assets/optimized/crayfish-cutout.webp',siteRoot); image.alt='';

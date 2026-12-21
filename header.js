@@ -1,6 +1,6 @@
 (() => {
 'use strict';
-// Build configuration. Only a trusted, same-origin order service enables checkout.
+// Only submission requires a configured same-origin order service.
 const features=Object.freeze({
   checkoutPath:'',
   suggestions:true,

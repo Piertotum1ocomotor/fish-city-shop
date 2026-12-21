@@ -63,15 +63,45 @@ const checkout=async(p,phone='291111111')=>{
 };
 const cart=async p=>{await p.go('products/p9.html?weight=2.5');await see(p,'#add:enabled');await click(p,'#add');await step(p,0)};
 
-await run('T01 demo T05 shipping',async()=>{
- const p=await page(390,844);await cart(p);
- assert.match(await txt(p,'.fc-demo'),/Это демоверсия/);
- eq(await txt(p,next),'Продолжить покупки');assert.match(await txt(p,'#order-estimate'),/370/);
+await run('T01 checkout without endpoint T05 shipping',async()=>{
+ const writes=[];
+ const p=await page(390,844,{route:async(route,url)=>{
+  if(route.request().method()==='GET')return false;
+  writes.push(url);await route.abort();return true;
+ }});
+ const verifyStep=async(i)=>{
+  await step(p,i);
+  eq(await p.locator('.fc-progress li').count(),3);
+  eq(await p.locator('.fc-progress li[aria-current=step] span').innerText(),String(i+1));
+  assert.doesNotMatch(await txt(p,modal),/демоверси|демонстрацион|отправка заказа на сайте|заказы через сайт пока/i);
+  eq(await txt(p,next),['Оформить заказ','Проверить заказ','Отправить заказ'][i]);
+  eq(await p.locator(next).isDisabled(),i===2);
+ };
+ await cart(p);await verifyStep(0);
+ assert.match(await txt(p,'#order-estimate'),/370/);
  await p.selectOption('#order-zone','belarus');assert.match(await txt(p,'#order-estimate'),/375/);
  await p.selectOption('#order-zone','pickup');assert.match(await txt(p,'#order-estimate'),/355/);
- await submit(p);await p.waitForFunction(()=>!history.state?.fcCart);
+ await click(p,'.fc-progress li:nth-child(2) button');await verifyStep(1);
+ eq(await p.locator('#co-address').count(),0);
+ await p.fill('#co-phone','291111111');
+ await submit(p);await verifyStep(2);
+ await p.goBack();await verifyStep(1);
+ eq(await val(p,'#co-phone'),'291111111');
+ await p.goForward();await verifyStep(2);
+ await click(p,'.fc-progress li:first-child button');await verifyStep(0);
+ await click(p,'.fc-continue');await p.waitForFunction(()=>!history.state?.fcCart);
  await p.go('products/p78.html');await click(p,'#add:enabled');await step(p,0);
  assert.ok(await p.locator('#order-zone option[value=pickup]').isDisabled());
+ await p.selectOption('#order-zone','minsk');
+ await submit(p);await verifyStep(1);
+ await click(p,'.fc-progress li:last-child button');await see(p,'#error-phone:not(:empty)');
+ await p.fill('#co-phone','291111111');await p.fill('#co-address','Тестовый адрес 1');
+ await click(p,'.fc-progress li:last-child button');await verifyStep(2);
+ assert.match(await txt(p,'.fc-review'),/Тестовый адрес 1/);
+ await p.locator(next).evaluate(el=>el.click());
+ await verifyStep(2);
+ assert.deepEqual(writes,[]);
+ assert.ok(await p.evaluate(()=>![JSON.stringify(history.state),location.href,JSON.stringify(localStorage),JSON.stringify(sessionStorage)].join('').includes('Тестовый адрес')));
  await p.finish()
 });
 if(!live){
